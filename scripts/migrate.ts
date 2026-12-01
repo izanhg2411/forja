@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import { migrate } from 'drizzle-orm/neon-serverless/migrator';
 import * as schema from '../src/db/schema';
 import { seedBaseExercises } from '../src/db/seed-base';
-import { setupOwner } from '../src/lib/owner';
+import { applyOwnerFixes, setupOwner } from '../src/lib/owner';
 import type { DB } from '../src/db/index';
 
 async function main() {
@@ -15,6 +15,7 @@ async function main() {
   await migrate(db, { migrationsFolder: './drizzle' });
   await seedBaseExercises(db as unknown as DB);
   console.log('Dueño:', await setupOwner(db as unknown as DB));
+  console.log('Arreglos:', await applyOwnerFixes(db as unknown as DB));
   await pool.end();
   console.log('Migraciones aplicadas.');
 }

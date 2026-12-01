@@ -34,7 +34,7 @@ export const STANDARDS: Record<string, number> = {
   // Pecho
   'Press banca': 1.75, 'Press banca con agarre cerrado': 1.5, 'Press inclinado con barra': 1.5, 'Press declinado con barra': 1.8,
   'Press banca con mancuernas': 0.65, 'Press inclinado con mancuernas': 0.6, 'Aperturas con mancuernas': 0.35, 'Aperturas inclinadas con mancuernas': 0.32,
-  'Pullover con mancuerna': 0.45, 'Peck deck en máquina': 0.9, 'Press de pecho en máquina': 1.5, 'Press inclinado en máquina': 1.3,
+  'Pullover con mancuerna': 0.45, 'Peck deck en máquina': 0.9, 'Contractor en máquina': 0.9, 'Press de pecho en máquina': 1.5, 'Press inclinado en máquina': 1.3,
   'Cruces en polea alta': 0.4, 'Cruces en polea baja': 0.35, 'Cruces en polea a media altura': 0.38, 'Press inclinado en multipower': 1.5,
   'Fondos en paralelas': 1.9, 'Flexiones': 1.5,
   // Espalda

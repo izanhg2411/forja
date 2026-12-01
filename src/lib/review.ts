@@ -4,11 +4,12 @@ import { exercises, routineDays, routineItems, routines, sets, workouts, type Wo
 import { e1rm } from './calc';
 import { getOwnedWorkout, getWorkoutDetail } from './data';
 import { goalsFor, lastSessions, type Goal } from './goals';
+import { findSubstitutes } from './substitute';
 
 const fmt = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(n);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-export type DoneExercise = { exerciseId: number; name: string; sets: [number, number][]; records: number };
+export type DoneExercise = { exerciseId: number; name: string; muscle?: string; sets: [number, number][]; records: number };
 export type ReviewInput = {
   plan: Goal[] | null; // objetivos del día de la rutina (si sale de la rutina)
   done: DoneExercise[];
@@ -26,15 +27,23 @@ export function computeReview({ plan, done, previousBest, averageSets }: ReviewI
   const good: string[] = [], missing: string[] = [];
   const doneMap = new Map(done.map((d) => [d.exerciseId, d]));
   const totalSets = done.reduce((n, d) => n + d.sets.length, 0);
+  // máquina ocupada: otro ejercicio del mismo músculo cuenta en lugar del planeado
+  const subs = findSubstitutes((plan ?? []).map((g) => ({ exerciseId: g.exerciseId, muscle: g.muscle ?? '' })).filter((g) => g.muscle),
+    done.map((d) => ({ exerciseId: d.exerciseId, muscle: d.muscle ?? '', sets: d.sets.length })));
+  const forPlan = (g: Goal) => doneMap.get(subs.get(g.exerciseId) ?? g.exerciseId);
+  for (const [from, to] of subs) {
+    const g = plan!.find((x) => x.exerciseId === from)!;
+    good.push(`Has cambiado ${g.name} por ${doneMap.get(to)!.name}: cuenta para el plan.`);
+  }
 
   // 1) cumplimiento
   let completion: number;
   if (plan && plan.length) {
     const planned = plan.reduce((n, g) => n + g.sets, 0);
-    const got = plan.reduce((n, g) => n + Math.min(g.sets, doneMap.get(g.exerciseId)?.sets.length ?? 0), 0);
+    const got = plan.reduce((n, g) => n + Math.min(g.sets, forPlan(g)?.sets.length ?? 0), 0);
     completion = planned ? got / planned : 0;
     for (const g of plan) {
-      const n = doneMap.get(g.exerciseId)?.sets.length ?? 0;
+      const n = forPlan(g)?.sets.length ?? 0;
       if (n === 0) missing.push(`Te faltó ${g.name} (${g.sets} series).`);
       else if (n < g.sets) missing.push(`En ${g.name} hiciste ${n} de ${g.sets} series.`);
     }
@@ -65,7 +74,7 @@ export function computeReview({ plan, done, previousBest, averageSets }: ReviewI
   let hits = 0, withTarget = 0;
   for (const g of plan ?? []) {
     const s = g.suggestion;
-    const d = doneMap.get(g.exerciseId);
+    const d = doneMap.get(g.exerciseId); // los objetivos de peso son de esa máquina: con un sustituto no se comparan
     if (!s || s.reason === 'primera' || !d) continue;
     withTarget++;
     // cumplido si alguna serie llega al objetivo o lo supera en 1RM estimado (75 × 8 vale por 70 × 9)
@@ -99,7 +108,7 @@ export function computeReview({ plan, done, previousBest, averageSets }: ReviewI
 export async function goalsForWorkout(db: DB, userId: string, workoutId: number, routineDayId: number | null, date: string) {
   if (!routineDayId) return null;
   const items = await db.select({
-    exerciseId: routineItems.exerciseId, name: exercises.name, equipment: exercises.equipment, sets: routineItems.sets, reps: routineItems.reps,
+    exerciseId: routineItems.exerciseId, name: exercises.name, equipment: exercises.equipment, muscle: exercises.muscle, sets: routineItems.sets, reps: routineItems.reps,
   }).from(routineItems).innerJoin(routineDays, eq(routineDays.id, routineItems.dayId)).innerJoin(routines, eq(routines.id, routineDays.routineId))
     .innerJoin(exercises, eq(exercises.id, routineItems.exerciseId))
     .where(and(eq(routineItems.dayId, routineDayId), eq(routines.userId, userId))).orderBy(routineItems.position, routineItems.id);
@@ -120,7 +129,7 @@ export async function finishWorkout(db: DB, userId: string, workoutId: number) {
   const withSets = recent.map((r) => Number(r.n)).filter((n) => n > 0);
   const review = computeReview({
     plan,
-    done: detail.groups.map((g) => ({ exerciseId: g.exerciseId, name: g.name, sets: g.sets.map((s) => [s.weight, s.reps] as [number, number]), records: previousBest.has(g.exerciseId) ? g.sets.filter((s) => s.isRecord).length : 0 })),
+    done: detail.groups.map((g) => ({ exerciseId: g.exerciseId, name: g.name, muscle: g.muscle, sets: g.sets.map((s) => [s.weight, s.reps] as [number, number]), records: previousBest.has(g.exerciseId) ? g.sets.filter((s) => s.isRecord).length : 0 })),
     previousBest,
     averageSets: withSets.length ? withSets.reduce((a, b) => a + b, 0) / withSets.length : null,
   });

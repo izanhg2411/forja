@@ -139,7 +139,7 @@ export async function planForWorkout(db: DB, userId: string, workoutId: number, 
     .from(routineDays).innerJoin(routines, eq(routines.id, routineDays.routineId))
     .where(and(eq(routineDays.id, routineDayId), eq(routines.userId, userId))).limit(1);
   if (!day) return null;
-  const items = await db.select({ id: routineItems.id, exerciseId: routineItems.exerciseId, name: exercises.name, sets: routineItems.sets, reps: routineItems.reps })
+  const items = await db.select({ id: routineItems.id, exerciseId: routineItems.exerciseId, name: exercises.name, muscle: exercises.muscle, sets: routineItems.sets, reps: routineItems.reps })
     .from(routineItems).innerJoin(exercises, eq(exercises.id, routineItems.exerciseId))
     .where(eq(routineItems.dayId, day.id)).orderBy(asc(routineItems.position), asc(routineItems.id));
   const done = await db.select({ exerciseId: sets.exerciseId, n: sql<number>`count(*)::int` }).from(sets)

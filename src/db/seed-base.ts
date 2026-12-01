@@ -10,7 +10,7 @@ export const BASE_EXERCISES: Base[] = [
   // Pecho
   ...e('Pecho', 'Barra', 'Press banca', 'Press banca con agarre cerrado', 'Press inclinado con barra', 'Press declinado con barra'),
   ...e('Pecho', 'Mancuernas', 'Press banca con mancuernas', 'Press inclinado con mancuernas', 'Aperturas con mancuernas', 'Aperturas inclinadas con mancuernas', 'Pullover con mancuerna'),
-  ...e('Pecho', 'Máquina', 'Peck deck en máquina', 'Press de pecho en máquina', 'Press inclinado en máquina'),
+  ...e('Pecho', 'Máquina', 'Peck deck en máquina', 'Contractor en máquina', 'Press de pecho en máquina', 'Press inclinado en máquina'),
   ...e('Pecho', 'Polea', 'Cruces en polea alta', 'Cruces en polea baja', 'Cruces en polea a media altura'),
   ...e('Pecho', 'Multipower', 'Press inclinado en multipower'),
   ...e('Pecho', 'Peso corporal', 'Fondos en paralelas', 'Flexiones'),

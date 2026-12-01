@@ -121,3 +121,42 @@ describe('terminar entrenamiento (con base de datos)', () => {
     expect(cal.summary).toMatchObject({ done: 1, missed: 1 });
   });
 });
+
+describe('cambiar de máquina', () => {
+  it('otro ejercicio del mismo músculo cuenta en lugar del planeado', () => {
+    const plan = [{ ...goal(1, 'Press banca', 60, 8), muscle: 'Pecho' }, { ...goal(5, 'Peck deck en máquina', 30, 8), muscle: 'Pecho' }];
+    const r = computeReview({
+      plan,
+      done: [{ exerciseId: 1, name: 'Press banca', muscle: 'Pecho', sets: [[60, 8], [60, 8], [60, 8]], records: 0 },
+        { exerciseId: 9, name: 'Contractor en máquina', muscle: 'Pecho', sets: [[65, 8], [65, 8], [65, 8]], records: 0 }],
+      previousBest: new Map(), averageSets: null,
+    });
+    expect(r.good.join(' ')).toMatch(/Has cambiado Peck deck en máquina por Contractor en máquina/);
+    expect(r.missing.join(' ')).not.toMatch(/Te faltó Peck deck/);
+    expect(r.parts[0].points).toBe(4); // plan completo
+  });
+});
+
+describe('arreglo puntual del dueño', () => {
+  it('añade el contractor a su entrenamiento del 1 de diciembre una sola vez y pone nota', async () => {
+    const { applyOwnerFixes } = await import('@/lib/owner');
+    const { OWNER_ROUTINE } = await import('@/lib/templates');
+    const d = drizzle({ client: new PGlite(), schema });
+    await migrate(d, { migrationsFolder: './drizzle' });
+    const db = d as unknown as DB;
+    await seedBaseExercises(db);
+    const [{ id }] = await db.insert(schema.users).values({ name: 'Izan', email: 'izanelgarrapatoso@gmail.com', passwordHash: 'x' }).returning();
+    await applyTemplate(db, id, OWNER_ROUTINE);
+    const ex = Object.fromEntries((await listExercises(db, id)).map((e) => [e.name, e.id]));
+    const w = await startFromRoutine(db, id, 2, '2026-12-01');
+    for (const n of ['Press banca', 'Press inclinado con mancuernas', 'Extensión de tríceps en polea con barra recta', 'Extensión de tríceps unilateral en polea']) {
+      for (let i = 0; i < 3; i++) await addSet(db, id, w.id, { exerciseId: ex[n], weight: 30, reps: 10, rpe: null });
+    }
+    expect(await applyOwnerFixes(db)).toMatch(/añadidas 3 series, nota \d+/);
+    expect(await applyOwnerFixes(db)).toMatch(/ya estaba/);
+    const saved = (await listWorkouts(db, id)).find((x) => x.id === w.id)!;
+    expect(saved.setCount).toBe(15);
+    expect(saved.review!.good.join(' ')).toMatch(/Has cambiado Peck deck en máquina por Contractor en máquina/);
+    expect(saved.review!.missing.join(' ')).not.toMatch(/Te faltó/);
+  });
+});

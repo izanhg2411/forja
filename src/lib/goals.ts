@@ -63,11 +63,11 @@ export async function lastSessions(db: DB, userId: string, exerciseIds: number[]
 }
 
 export type Goal = {
-  exerciseId: number; name: string; equipment: string; sets: number; reps: string;
+  exerciseId: number; name: string; equipment: string; muscle?: string; sets: number; reps: string;
   range: { low: number; high: number } | null; suggestion: Suggestion | null; lastBestE1rm: number | null;
 };
 
-export type GoalItem = { exerciseId: number; name: string; equipment: string; sets: number; reps: string };
+export type GoalItem = { exerciseId: number; name: string; equipment: string; muscle?: string; sets: number; reps: string };
 
 /** Objetivos de cada ejercicio del día: series × reps de la rutina y peso sugerido. */
 export async function goalsFor(db: DB, userId: string, items: GoalItem[], date: string, excludeWorkoutId?: number): Promise<Goal[]> {

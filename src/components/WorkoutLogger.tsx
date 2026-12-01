@@ -7,13 +7,14 @@ import { ReviewCard } from './ReviewCard';
 import { e1rm, round1 } from '@/lib/calc';
 import { bigKg, kg, longDate } from '@/lib/format';
 import { ExerciseSelect } from './ExerciseSelect';
+import { findSubstitutes } from '@/lib/substitute';
 import { IconCopy, IconPlus, IconTimer, IconTrash, IconTrophy } from './icons';
 
 type SetRow = { id: number; exerciseId: number; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean; restSec?: number | null };
 type Group = { exerciseId: number; name: string; muscle: string; sets: SetRow[] };
 type Detail = { workout: Workout; groups: Group[] };
 type Last = Record<number, { weight: number; reps: number; date: string }>;
-type PlanItem = { id: number; exerciseId: number; name: string; sets: number; reps: string; goal?: string | null; target?: { weight: number; reps: number; up: boolean } | null };
+type PlanItem = { id: number; exerciseId: number; name: string; muscle?: string; sets: number; reps: string; goal?: string | null; target?: { weight: number; reps: number; up: boolean } | null };
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
@@ -29,7 +30,11 @@ export function WorkoutLogger({ initial, exercises, last, plan, review: initialR
   const [workout, setWorkout] = useState(initial.workout);
   const [groups, setGroups] = useState(initial.groups);
   // con plan: el primer ejercicio del plan que aún no esté completo; sin plan: el último usado
-  const doneOf = (gs: Group[], exId: number) => gs.find((g) => g.exerciseId === exId)?.sets.length ?? 0;
+  const rawDone = (gs: Group[], exId: number) => gs.find((g) => g.exerciseId === exId)?.sets.length ?? 0;
+  const subsOf = (gs: Group[]) => findSubstitutes((plan ?? []).filter((p) => p.muscle).map((p) => ({ exerciseId: p.exerciseId, muscle: p.muscle! })),
+    gs.map((g) => ({ exerciseId: g.exerciseId, muscle: g.muscle, sets: g.sets.length })));
+  // series hechas de un ejercicio del plan (o de su sustituto, si cambiaste de máquina)
+  const doneOf = (gs: Group[], exId: number) => rawDone(gs, subsOf(gs).get(exId) ?? exId);
   const firstEx = plan?.find((p) => doneOf(initial.groups, p.exerciseId) < p.sets)?.exerciseId
     ?? initial.groups.at(-1)?.exerciseId ?? plan?.[0]?.exerciseId ?? exercises[0]?.id ?? 0;
   const [exerciseId, setExerciseId] = useState(firstEx);
@@ -200,6 +205,7 @@ export function WorkoutLogger({ initial, exercises, last, plan, review: initialR
                     onClick={() => pick(p.exerciseId)}>
                     <span>{complete && <span className="check" aria-hidden="true">✓ </span>}{p.name}
                       <span className="meta" style={{ display: 'block' }}>{p.sets} × {p.reps}</span>
+                      {(() => { const sub = subsOf(groups).get(p.exerciseId); const g = sub && groups.find((x) => x.exerciseId === sub); return g ? <span className="meta" style={{ display: 'block', color: 'var(--good)' }}>↔ Cambiado por {g.name}</span> : null; })()}
                       {p.goal && <span className="meta" style={{ display: 'block', color: p.target?.up ? 'var(--accent)' : undefined }}>{p.target?.up ? '⬆ ' : '🎯 '}{p.goal}</span>}</span>
                     <span className="num" aria-label={`${done} de ${p.sets} series`}>{done}/{p.sets}</span>
                   </button>
