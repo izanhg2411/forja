@@ -12,6 +12,17 @@ rmSync(DIR, { recursive: true, force: true });
 if (await fetch(B).then(() => true, () => false)) { console.error(`El puerto ${PORT} ya está en uso.`); process.exit(1); }
 const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR }, stdio: 'ignore', detached: true });
 let browser, page;
+// registro inicial (género, nacimiento, altura, peso y privacidad)
+async function onboard(p, { privada = false } = {}) {
+  await p.waitForURL('**/bienvenida');
+  await p.getByText('Hombre', { exact: true }).click();
+  await p.fill('#pf-birth', '2004-05-10');
+  await p.fill('#pf-height', '178');
+  await p.fill('#pf-weight', '80');
+  if (privada) await p.getByRole('switch').first().check();
+  await p.getByRole('button', { name: 'Empezar' }).click();
+  await p.waitForURL('**/entrenar');
+}
 const ok = (cond, msg) => { if (!cond) throw new Error('FALLO: ' + msg); console.log('✓', msg); };
 
 try {
@@ -35,8 +46,12 @@ try {
   ok(await page.locator('p.error').textContent() === 'La contraseña necesita al menos 8 caracteres', 'valida la contraseña');
   await page.fill('#password', 'contraseña-larga');
   await page.click('button:has-text("Crear cuenta")');
-  await page.waitForURL('**/entrenar');
-  ok(await page.getByRole('heading', { name: 'Tu primer entrenamiento' }).isVisible(), 'registro y panel vacío');
+  await page.waitForURL('**/bienvenida');
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  await page.getByRole('alert').waitFor();
+  ok(true, 'la bienvenida pide los datos del perfil');
+  await onboard(page, { privada: true });
+  ok(await page.getByRole('heading', { name: 'Tu primer entrenamiento' }).isVisible(), 'registro, perfil inicial y panel vacío');
 
   await page.getByRole('button', { name: 'Empezar entrenamiento' }).first().click();
   await page.waitForURL(/\/entrenar\/\d+$/);
@@ -102,7 +117,14 @@ try {
   await page.goto(B + '/historial');
   ok(await page.getByText('noviembre de 2026').isVisible() && await page.getByText('octubre de 2026').isVisible(), 'los entrenamientos importados aparecen en el historial');
 
-  // amigos: otra persona se registra, busca y manda solicitud; la primera la acepta
+  // perfil propio con el cuerpo y los rangos
+  await page.goto(B + '/perfil');
+  await page.getByRole('heading', { name: 'Cuerpo y rangos' }).waitFor();
+  ok(await page.locator('svg.body-figure').isVisible(), 'el perfil dibuja el cuerpo');
+  ok(await page.locator('.rank-list li').count() >= 1, 'muestra el rango de los músculos entrenados');
+  const myProfile = page.url();
+
+  // seguir: otra persona se registra y pide seguir (la cuenta de la primera es privada)
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const p2 = await ctx2.newPage();
   await p2.goto(B + '/registro');
@@ -110,22 +132,34 @@ try {
   await p2.fill('#email', `amiga${Date.now()}@test.es`);
   await p2.fill('#password', 'contraseña-larga');
   await p2.click('button:has-text("Crear cuenta")');
-  await p2.waitForURL('**/entrenar');
-  await p2.goto(B + '/amigos');
+  await onboard(p2);
+  await p2.goto(B + '/social');
   await p2.fill('#buscar', 'Prueba');
-  await p2.getByRole('button', { name: 'Añadir' }).first().click();
+  await p2.getByRole('button', { name: 'Seguir' }).first().click();
   await p2.getByText('Solicitud enviada').first().waitFor();
-  ok(true, 'busca por nombre y envía solicitud de amistad');
-  await page.goto(B + '/amigos');
+  ok(true, 'busca por nombre y pide seguir a una cuenta privada');
+  await p2.goto(myProfile);
+  ok(await p2.getByText('Esta cuenta es privada.').isVisible(), 'sin aceptar, la cuenta privada no enseña su contenido');
+
+  await page.goto(B + '/social');
   ok(await page.locator('.tabbar .nav-badge').textContent() === '1', 'aparece el aviso de solicitud pendiente');
   await page.getByRole('button', { name: 'Aceptar' }).click();
-  await page.locator('.friend-item').first().waitFor();
-  ok((await page.locator('.friend-item').first().textContent()).includes('Amiga'), 'acepta y ya son amigos');
-  ok((await page.locator('.friend-item').first().textContent()).includes('Hace') || (await page.locator('.friend-item').first().textContent()).includes('Conectado'), 'se ve si está conectado');
+  await page.getByText('Quieren seguirte').waitFor({ state: 'detached' });
+  await p2.reload();
+  ok(await p2.getByRole('heading', { name: 'Cuerpo y rangos' }).isVisible(), 'al aceptar, el seguidor ve el perfil completo');
+
+  // la primera sigue a la segunda (pública: sin esperar)
+  await page.fill('#buscar', 'Amiga');
+  await page.getByRole('button', { name: 'Seguir' }).first().click();
+  await page.getByText('Siguiendo', { exact: true }).first().waitFor();
+  await page.reload();
+  ok((await page.locator('.friend-item').first().textContent()).includes('Amiga'), 'seguir una cuenta pública es inmediato');
+  ok(/Hace|Conectado/.test(await page.locator('.friend-item').first().textContent()), 'se ve si está conectado');
   await page.locator('.friend-item').first().click();
-  await page.waitForURL(/\/amigos\/[0-9a-f-]{36}$/);
-  ok(await page.getByRole('heading', { name: 'Racha' }).isVisible(), 'abre el perfil del amigo con su racha');
-  // un desconocido no puede ver perfiles ajenos
+  await page.waitForURL(/\/u\/[0-9a-f-]{36}$/);
+  ok(await page.getByText('Te sigue').isVisible() && await page.getByRole('heading', { name: 'Racha' }).isVisible(), 'perfil ajeno con racha y «te sigue»');
+
+  // un desconocido solo ve la cabecera del perfil privado
   const ctx3 = await browser.newContext();
   const p3 = await ctx3.newPage();
   await p3.goto(B + '/registro');
@@ -133,9 +167,9 @@ try {
   await p3.fill('#email', `x${Date.now()}@test.es`);
   await p3.fill('#password', 'contraseña-larga');
   await p3.click('button:has-text("Crear cuenta")');
-  await p3.waitForURL('**/entrenar');
-  await p3.goto(page.url());
-  ok(await p3.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'quien no es amigo no ve el perfil');
+  await onboard(p3);
+  await p3.goto(myProfile);
+  ok(await p3.getByText('Esta cuenta es privada.').isVisible() && await p3.locator('.body-figure').count() === 0, 'quien no te sigue no ve tu cuerpo ni tus entrenamientos');
   await ctx2.close(); await ctx3.close();
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();

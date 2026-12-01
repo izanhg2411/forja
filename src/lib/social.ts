@@ -1,6 +1,6 @@
-import { and, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, ne, sql } from 'drizzle-orm';
 import type { DB } from '@/db';
-import { friendships, routineDays, routineItems, routines, sets, users, workouts } from '@/db/schema';
+import { follows, routineDays, routineItems, routines, sets, users, workouts } from '@/db/schema';
 import { HttpError } from './data';
 import { computeStreak } from './streak';
 
@@ -10,7 +10,7 @@ export function isOnline(lastActiveAt: Date | null, now = new Date()) {
   return lastActiveAt != null && now.getTime() - lastActiveAt.getTime() < ONLINE_MS;
 }
 
-/** «Conectado», «hace 12 min», «hace 3 h», «ayer», «hace 5 días». */
+/** «Conectado ahora», «Hace 12 min», «Hace 3 h», «Ayer», «Hace 5 días». */
 export function lastSeenText(lastActiveAt: Date | null, now = new Date()) {
   if (!lastActiveAt) return 'Sin actividad';
   const min = Math.floor((now.getTime() - lastActiveAt.getTime()) / 60_000);
@@ -54,110 +54,151 @@ export async function userStreak(db: DB, userId: string, today: string) {
   return (await userStreaks(db, [userId], today)).get(userId)!;
 }
 
-// ---------- Amigos ----------
-
-const pair = (a: string, b: string) => or(
-  and(eq(friendships.requesterId, a), eq(friendships.addresseeId, b)),
-  and(eq(friendships.requesterId, b), eq(friendships.addresseeId, a)),
-);
-
-export async function relation(db: DB, me: string, other: string) {
-  const [f] = await db.select().from(friendships).where(pair(me, other)).limit(1);
-  if (!f) return { state: 'none' as const, id: null };
-  if (f.status === 'accepted') return { state: 'friends' as const, id: f.id };
-  return { state: f.requesterId === me ? ('sent' as const) : ('received' as const), id: f.id };
+/** Días con al menos una serie, para el calendario del perfil. */
+export async function trainedDays(db: DB, userId: string, since: string) {
+  const rows = await db.selectDistinct({ date: workouts.date }).from(workouts).innerJoin(sets, eq(sets.workoutId, workouts.id))
+    .where(and(eq(workouts.userId, userId), sql`${workouts.date} >= ${since}`));
+  return rows.map((r) => r.date);
 }
 
-export async function areFriends(db: DB, a: string, b: string) {
-  return (await relation(db, a, b)).state === 'friends';
+// ---------- Seguir ----------
+
+export type FollowState = 'none' | 'pending' | 'following';
+
+async function edge(db: DB, follower: string, following: string) {
+  const [f] = await db.select().from(follows).where(and(eq(follows.followerId, follower), eq(follows.followingId, following))).limit(1);
+  return f ?? null;
 }
 
-async function assertRealUser(db: DB, id: string) {
-  const [u] = await db.select({ id: users.id, isDemo: users.isDemo }).from(users).where(eq(users.id, id)).limit(1);
+export async function followState(db: DB, me: string, other: string): Promise<FollowState> {
+  const f = await edge(db, me, other);
+  return !f ? 'none' : f.status === 'accepted' ? 'following' : 'pending';
+}
+
+/** ¿Puede «viewer» ver el contenido del perfil de «owner»? */
+export async function canView(db: DB, viewer: { id: string; isAdmin: boolean }, owner: { id: string; isPrivate: boolean }) {
+  if (viewer.id === owner.id || viewer.isAdmin || !owner.isPrivate) return true;
+  return (await followState(db, viewer.id, owner.id)) === 'following';
+}
+
+async function realUser(db: DB, id: string) {
+  const [u] = await db.select({ id: users.id, isDemo: users.isDemo, isPrivate: users.isPrivate }).from(users).where(eq(users.id, id)).limit(1);
   if (!u || u.isDemo) throw new HttpError(404, 'Ese usuario no existe');
+  return u;
 }
 
-/** Busca por nombre (nunca por correo, para no exponerlo). No salen cuentas demo ni tú. */
-export async function searchUsers(db: DB, me: string, q: string) {
-  const term = q.trim().replace(/[%_\\]/g, '');
-  if (term.length < 2) return [];
-  const rows = await db.select({ id: users.id, name: users.name, lastActiveAt: users.lastActiveAt }).from(users)
-    .where(and(ilike(users.name, `%${term}%`), eq(users.isDemo, false), ne(users.id, me)))
-    .orderBy(users.name).limit(20);
-  const rels = rows.length ? await db.select().from(friendships)
-    .where(or(and(eq(friendships.requesterId, me), inArray(friendships.addresseeId, rows.map((r) => r.id))),
-      and(eq(friendships.addresseeId, me), inArray(friendships.requesterId, rows.map((r) => r.id))))) : [];
-  return rows.map((r) => {
-    const f = rels.find((x) => x.requesterId === r.id || x.addresseeId === r.id);
-    const state = !f ? 'none' : f.status === 'accepted' ? 'friends' : f.requesterId === me ? 'sent' : 'received';
-    return { id: r.id, name: r.name, state, online: state === 'friends' && isOnline(r.lastActiveAt) };
-  });
+/** Seguir: si la cuenta es privada queda como solicitud hasta que la acepte. */
+export async function follow(db: DB, me: string, other: string): Promise<FollowState> {
+  if (me === other) throw new HttpError(400, 'No puedes seguirte a ti');
+  const u = await realUser(db, other);
+  if (await edge(db, me, other)) throw new HttpError(409, 'Ya le sigues o tienes una solicitud enviada');
+  const status = u.isPrivate ? 'pending' : 'accepted';
+  await db.insert(follows).values({ followerId: me, followingId: other, status }).onConflictDoNothing();
+  return status === 'accepted' ? 'following' : 'pending';
 }
 
-/** Envía solicitud. Si el otro ya te la había mandado, quedáis como amigos. */
-export async function sendRequest(db: DB, me: string, other: string) {
-  if (me === other) throw new HttpError(400, 'No puedes agregarte a ti');
-  await assertRealUser(db, other);
-  const rel = await relation(db, me, other);
-  if (rel.state === 'friends') throw new HttpError(409, 'Ya sois amigos');
-  if (rel.state === 'sent') throw new HttpError(409, 'Ya le has enviado una solicitud');
-  if (rel.state === 'received') {
-    await db.update(friendships).set({ status: 'accepted' }).where(eq(friendships.id, rel.id!));
-    return 'friends';
-  }
-  await db.insert(friendships).values({ requesterId: me, addresseeId: other }).onConflictDoNothing();
-  return 'sent';
+/** Dejar de seguir (o cancelar la solicitud). */
+export async function unfollow(db: DB, me: string, other: string) {
+  const f = await edge(db, me, other);
+  if (!f) throw new HttpError(404, 'No sigues a esa persona');
+  await db.delete(follows).where(eq(follows.id, f.id));
 }
 
-export async function respondRequest(db: DB, me: string, other: string, accept: boolean) {
-  const rel = await relation(db, me, other);
-  if (rel.state !== 'received') throw new HttpError(404, 'No tienes ninguna solicitud de esa persona');
-  if (accept) await db.update(friendships).set({ status: 'accepted' }).where(eq(friendships.id, rel.id!));
-  else await db.delete(friendships).where(eq(friendships.id, rel.id!));
+export async function respondFollower(db: DB, me: string, follower: string, accept: boolean) {
+  const f = await edge(db, follower, me);
+  if (!f || f.status !== 'pending') throw new HttpError(404, 'No tienes ninguna solicitud de esa persona');
+  if (accept) await db.update(follows).set({ status: 'accepted' }).where(eq(follows.id, f.id));
+  else await db.delete(follows).where(eq(follows.id, f.id));
 }
 
-/** Quita la amistad o cancela la solicitud enviada. */
-export async function removeFriend(db: DB, me: string, other: string) {
-  const rel = await relation(db, me, other);
-  if (rel.state === 'none') throw new HttpError(404, 'No tienes relación con esa persona');
-  await db.delete(friendships).where(eq(friendships.id, rel.id!));
+/** Quitar a alguien de tus seguidores. */
+export async function removeFollower(db: DB, me: string, follower: string) {
+  const f = await edge(db, follower, me);
+  if (!f) throw new HttpError(404, 'Esa persona no te sigue');
+  await db.delete(follows).where(eq(follows.id, f.id));
+}
+
+/** Al hacer pública la cuenta, las solicitudes pendientes se aceptan. */
+export async function acceptAllPending(db: DB, me: string) {
+  await db.update(follows).set({ status: 'accepted' }).where(and(eq(follows.followingId, me), eq(follows.status, 'pending')));
+}
+
+export async function followCounts(db: DB, userId: string) {
+  const [r] = await db.select({
+    followers: sql<number>`count(*) filter (where ${follows.followingId} = ${userId} and ${follows.status} = 'accepted')::int`,
+    following: sql<number>`count(*) filter (where ${follows.followerId} = ${userId} and ${follows.status} = 'accepted')::int`,
+  }).from(follows).where(sql`${follows.followerId} = ${userId} or ${follows.followingId} = ${userId}`);
+  return { followers: Number(r?.followers ?? 0), following: Number(r?.following ?? 0) };
 }
 
 export async function pendingCount(db: DB, me: string) {
-  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(friendships)
-    .where(and(eq(friendships.addresseeId, me), eq(friendships.status, 'pending')));
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(follows)
+    .where(and(eq(follows.followingId, me), eq(follows.status, 'pending')));
   return Number(r.n);
 }
 
-export async function friendsOverview(db: DB, me: string, today: string, now = new Date()) {
-  const rows = await db.select().from(friendships).where(or(eq(friendships.requesterId, me), eq(friendships.addresseeId, me)))
-    .orderBy(desc(friendships.createdAt));
-  const ids = [...new Set(rows.map((r) => (r.requesterId === me ? r.addresseeId : r.requesterId)))];
-  const people = ids.length ? await db.select({ id: users.id, name: users.name, lastActiveAt: users.lastActiveAt }).from(users).where(inArray(users.id, ids)) : [];
-  const byId = new Map(people.map((p) => [p.id, p]));
-  const friendIds = rows.filter((r) => r.status === 'accepted').map((r) => (r.requesterId === me ? r.addresseeId : r.requesterId));
-  const streaks = await userStreaks(db, friendIds, today);
-  const last = friendIds.length ? await db.select({ userId: workouts.userId, date: sql<string>`max(${workouts.date})`, n: sql<number>`count(*)::int` })
-    .from(workouts).where(inArray(workouts.userId, friendIds)).groupBy(workouts.userId) : [];
-  const lastMap = new Map(last.map((l) => [l.userId, l]));
+type Person = { id: string; name: string; isPrivate: boolean; lastActiveAt: Date | null };
 
-  const friends = friendIds.map((id) => {
-    const p = byId.get(id)!;
-    return {
-      id, name: p.name, online: isOnline(p.lastActiveAt, now), lastSeen: lastSeenText(p.lastActiveAt, now),
-      streak: streaks.get(id)!, lastWorkout: lastMap.get(id)?.date ?? null, workouts: Number(lastMap.get(id)?.n ?? 0),
-    };
+async function people(db: DB, ids: string[]): Promise<Map<string, Person>> {
+  if (!ids.length) return new Map();
+  const rows = await db.select({ id: users.id, name: users.name, isPrivate: users.isPrivate, lastActiveAt: users.lastActiveAt }).from(users).where(inArray(users.id, ids));
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** Seguidores o seguidos (aceptados) de un usuario, con si tú les sigues. */
+export async function followList(db: DB, userId: string, kind: 'followers' | 'following', me: string) {
+  const rows = await db.select().from(follows)
+    .where(and(eq(kind === 'followers' ? follows.followingId : follows.followerId, userId), eq(follows.status, 'accepted')))
+    .orderBy(desc(follows.createdAt));
+  const ids = rows.map((r) => (kind === 'followers' ? r.followerId : r.followingId));
+  const ppl = await people(db, ids);
+  const mine = ids.length ? await db.select().from(follows).where(and(eq(follows.followerId, me), inArray(follows.followingId, ids))) : [];
+  return ids.map((id) => {
+    const m = mine.find((f) => f.followingId === id);
+    return { id, name: ppl.get(id)?.name ?? '?', state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
+  });
+}
+
+/** Busca por nombre (nunca por correo). No salen cuentas demo ni tú. */
+export async function searchUsers(db: DB, me: string, q: string) {
+  const term = q.trim().replace(/[%_\\]/g, '');
+  if (term.length < 2) return [];
+  const rows = await db.select({ id: users.id, name: users.name, isPrivate: users.isPrivate }).from(users)
+    .where(and(ilike(users.name, `%${term}%`), eq(users.isDemo, false), ne(users.id, me)))
+    .orderBy(users.name).limit(20);
+  const mine = rows.length ? await db.select().from(follows).where(and(eq(follows.followerId, me), inArray(follows.followingId, rows.map((r) => r.id)))) : [];
+  return rows.map((r) => {
+    const m = mine.find((f) => f.followingId === r.id);
+    return { id: r.id, name: r.name, isPrivate: r.isPrivate, state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
+  });
+}
+
+/** Pestaña Social: a quién sigues (con racha y conexión) y solicitudes recibidas. */
+export async function socialOverview(db: DB, me: string, today: string, now = new Date()) {
+  const out = await db.select().from(follows).where(eq(follows.followerId, me));
+  const inc = await db.select().from(follows).where(and(eq(follows.followingId, me), eq(follows.status, 'pending'))).orderBy(desc(follows.createdAt));
+  const followingIds = out.filter((f) => f.status === 'accepted').map((f) => f.followingId);
+  const pendingIds = out.filter((f) => f.status === 'pending').map((f) => f.followingId);
+  const ppl = await people(db, [...followingIds, ...pendingIds, ...inc.map((f) => f.followerId)]);
+  const streaks = await userStreaks(db, followingIds, today);
+  const last = followingIds.length ? await db.select({ userId: workouts.userId, date: sql<string>`max(${workouts.date})` })
+    .from(workouts).where(inArray(workouts.userId, followingIds)).groupBy(workouts.userId) : [];
+  const lastMap = new Map(last.map((l) => [l.userId, l.date]));
+  const following = followingIds.map((id) => {
+    const p = ppl.get(id)!;
+    return { id, name: p.name, online: isOnline(p.lastActiveAt, now), lastSeen: lastSeenText(p.lastActiveAt, now), streak: streaks.get(id)!, lastWorkout: lastMap.get(id) ?? null };
   }).sort((a, b) => Number(b.online) - Number(a.online) || b.streak.current - a.streak.current || a.name.localeCompare(b.name, 'es'));
-
-  const pend = (kind: 'received' | 'sent') => rows
-    .filter((r) => r.status === 'pending' && (kind === 'received' ? r.addresseeId === me : r.requesterId === me))
-    .map((r) => { const id = kind === 'received' ? r.requesterId : r.addresseeId; return { id, name: byId.get(id)?.name ?? '?' }; });
-
-  return { friends, received: pend('received'), sent: pend('sent') };
+  return {
+    following,
+    requests: inc.map((f) => ({ id: f.followerId, name: ppl.get(f.followerId)?.name ?? '?' })),
+    sent: pendingIds.map((id) => ({ id, name: ppl.get(id)?.name ?? '?' })),
+  };
 }
 
 export async function publicProfile(db: DB, id: string) {
-  const [u] = await db.select({ id: users.id, name: users.name, lastActiveAt: users.lastActiveAt, createdAt: users.createdAt, isDemo: users.isDemo })
-    .from(users).where(eq(users.id, id)).limit(1);
+  const [u] = await db.select({
+    id: users.id, name: users.name, lastActiveAt: users.lastActiveAt, createdAt: users.createdAt, isDemo: users.isDemo,
+    isPrivate: users.isPrivate, showBodyStats: users.showBodyStats, gender: users.gender, birthDate: users.birthDate, heightCm: users.heightCm,
+  }).from(users).where(eq(users.id, id)).limit(1);
   return u ?? null;
 }

@@ -7,6 +7,8 @@ import { pendingCount } from '@/lib/social';
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
   if (!user) redirect('/entrar');
+  // la primera vez, el registro de perfil (género, edad, altura y peso)
+  if (!user.onboardedAt && !user.isDemo) redirect('/bienvenida');
   return (
     <>
       <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} />

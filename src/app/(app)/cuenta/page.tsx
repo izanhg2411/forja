@@ -15,7 +15,7 @@ export default async function AccountPage() {
         <p><span className="muted">Nombre:</span> {user.name}</p>
         <p><span className="muted">Correo:</span> {user.email}</p>
         {user.isAdmin && <p><span className="badge">Administrador</span></p>}
-        <p style={{ marginTop: '0.4rem' }}><Link href="/ejercicios">Catálogo de ejercicios</Link> · <Link href="/amigos">Amigos</Link></p>
+        <p style={{ marginTop: '0.4rem' }}><Link href="/ejercicios">Catálogo de ejercicios</Link> · <Link href="/social">Social</Link> · <Link href={`/u/${user.id}`}>Mi perfil</Link></p>
         <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link>.</p>
       </section>
       <ImportExport />

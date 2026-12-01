@@ -58,3 +58,31 @@ export const routineStartSchema = z.object({ date: isoDate });
 export function firstError(e: z.ZodError): string {
   return e.issues[0]?.message ?? 'Datos no válidos';
 }
+
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+
+export const weightSchema = z.object({
+  date: isoDate.refine((d) => d <= today(), 'La fecha no puede ser futura'),
+  weightKg: z.coerce.number().min(25, 'Peso demasiado bajo').max(350, 'Peso demasiado alto'),
+});
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, 'El nombre necesita al menos 2 letras').max(60).optional(),
+  gender: z.enum(['hombre', 'mujer', 'otro']).nullable().optional(),
+  birthDate: isoDate.nullable().optional().refine((d) => {
+    if (!d) return true;
+    const y = Number(d.slice(0, 4)), now = Number(today().slice(0, 4));
+    return d <= today() && now - y >= 13 && now - y <= 100;
+  }, 'Fecha de nacimiento no válida (de 13 a 100 años)'),
+  heightCm: z.coerce.number().int('La altura en centímetros, sin decimales').min(120, 'Altura demasiado baja').max(230, 'Altura demasiado alta').nullable().optional(),
+  isPrivate: z.boolean().optional(),
+  showBodyStats: z.boolean().optional(),
+});
+
+export const onboardingSchema = profileSchema.extend({
+  gender: z.enum(['hombre', 'mujer', 'otro'], { message: 'Elige una opción' }),
+  birthDate: isoDate,
+  heightCm: z.coerce.number().int('La altura en centímetros, sin decimales').min(120, 'Altura demasiado baja').max(230, 'Altura demasiado alta'),
+  weightKg: z.coerce.number().min(25, 'Peso demasiado bajo').max(350, 'Peso demasiado alto'),
+  isPrivate: z.boolean(),
+});

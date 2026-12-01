@@ -218,3 +218,26 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .friend-item { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; text-decoration: none; }
 .friend-item:hover { border-color: #3b4048; }
 .nav-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.7rem; font-weight: 800; display: inline-grid; place-items: center; }
+
+/* ---------- Perfil ---------- */
+.profile-head { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+.avatar-lg { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 2.2rem; border: 3px solid; }
+.counts { display: flex; gap: 1.4rem; }
+.counts a, .counts span { text-decoration: none; display: grid; }
+.counts b { font-family: var(--display); font-stretch: 85%; font-size: 1.35rem; line-height: 1.1; }
+.counts small { color: var(--muted); font-size: 0.8rem; }
+.rank-chip { justify-self: start; display: inline-block; padding: 0.08rem 0.5rem; border-radius: 999px; border: 1px solid; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.rank-list li { display: grid; grid-template-columns: 6.5rem auto 1fr; gap: 0.6rem; align-items: center; font-size: 0.92rem; }
+.body-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+@media (max-width: 760px) { .body-grid { grid-template-columns: 1fr; } .rank-list li { grid-template-columns: 5.5rem auto; } .rank-list li > :last-child { grid-column: 1 / -1; margin-top: -0.2rem; } }
+.stat-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.stat-chips span { background: var(--card-2); border-radius: 10px; padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.switch input { width: 46px; height: 26px; accent-color: var(--accent); }
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.choice label { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--bg-2); font-weight: 600; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice input:checked + span { color: var(--accent-ink); }
+.choice label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.choice label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }

@@ -14,7 +14,9 @@ Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz,
 - **Panel**: racha de semanas seguidas, entrenamientos y volumen de los últimos 28 días, entrenamientos por semana y series por grupo muscular.
 - **Rutina semanal fija**: cada usuario guarda qué ejercicios hace cada día (series × repeticiones objetivo), puede copiar un día en otro y reordenar. El panel dice qué toca hoy y, al empezar, el entrenamiento muestra el plan y las series hechas de cada ejercicio.
 - **Catálogo de más de 100 ejercicios** con su agarre o variante, grupo muscular y material (barra, mancuernas, polea, máquina…), con buscador. Cada usuario puede añadir los suyos.
-- **Amigos**: buscador por nombre, solicitudes de amistad y perfil de cada amigo con sus entrenamientos completos (pesos, series, repeticiones y descansos), su rutina, su racha y si está conectado.
+- **Perfil con seguidores**: seguidores y seguidos, cuenta pública o privada (en la privada hay que aceptar a quien te sigue), racha, calendario de días entrenados, rutina y entrenamientos completos (pesos, series, repeticiones y descansos), y si está conectado.
+- **Cuerpo con rangos por músculo**: dibujo SVG de frente y de espalda que se adapta al género, la altura y el peso, con cada músculo coloreado según su rango (Hierro → Élite), calculado con la mejor marca de cada ejercicio respecto al peso corporal.
+- **Registro inicial y peso corporal**: género, fecha de nacimiento, altura y peso, con historial de peso editable. Edad, altura y peso solo se muestran si el usuario lo activa.
 - **Racha según la rutina**: los días de descanso no la rompen. Si fallas un día de entreno, la salvas entrenando en tu siguiente día de descanso; si no, se rompe.
 - **Importar y exportar en CSV** (Mi cuenta): trae tu historial de otra app o de tus notas, con revisión previa, sin duplicar lo que ya tengas; y descarga todos tus entrenamientos.
 - **Panel de administración** (solo para la cuenta del dueño): usuarios registrados, registros por día, actividad y los entrenamientos de cada usuario.

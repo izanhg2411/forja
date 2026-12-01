@@ -22,6 +22,20 @@
       "when": 1796136033591,
       "tag": "0002_amigos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796147364644,
+      "tag": "0003_perfil",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796147365149,
+      "tag": "0004_quitar_amistades",
+      "breakpoints": true
     }
   ]
 }

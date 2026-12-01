@@ -8,7 +8,7 @@ const LINKS = [
   { href: '/rutina', label: 'Rutina', Icon: IconRoutine },
   { href: '/historial', label: 'Historial', Icon: IconHistory },
   { href: '/progreso', label: 'Progreso', Icon: IconChart },
-  { href: '/amigos', label: 'Amigos', Icon: IconFriends },
+  { href: '/social', label: 'Social', Icon: IconFriends },
   { href: '/ejercicios', label: 'Ejercicios', Icon: IconList },
 ];
 // en el móvil caben 5 pestañas: Ejercicios se abre desde Rutina y desde Mi cuenta
@@ -34,12 +34,12 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0 }: { name: string; i
           <nav className="nav desktop" aria-label="Principal">
             {LINKS.map(({ href, label, Icon }) => (
               <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}
-                {href === '/amigos' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
+                {href === '/social' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
             ))}
           </nav>
           <div className="row" style={{ gap: '0.4rem' }}>
             {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-current={active('/admin') ? 'page' : undefined}><IconShield />Admin</Link>}
-            <Link href="/cuenta" className="muted user-link" title="Mi cuenta">{name}</Link>
+            <Link href="/perfil" className="muted user-link" title="Mi perfil">{name}</Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>
@@ -47,7 +47,7 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0 }: { name: string; i
       <nav className="tabbar" aria-label="Principal">
         {MOBILE.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} style={{ position: 'relative' }}><Icon />{label}
-            {href === '/amigos' && pending > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: '22%' }} aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
+            {href === '/social' && pending > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: '22%' }} aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
         ))}
       </nav>
     </>

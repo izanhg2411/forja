@@ -1,0 +1,78 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+export type ProfileValues = {
+  name: string; gender: 'hombre' | 'mujer' | 'otro' | null; birthDate: string | null; heightCm: number | null;
+  weightKg: number | null; isPrivate: boolean; showBodyStats: boolean;
+};
+
+/** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
+export function ProfileForm({ initial, mode }: { initial: ProfileValues; mode: 'bienvenida' | 'editar' }) {
+  const router = useRouter();
+  const [v, setV] = useState(initial);
+  const [error, setError] = useState('');
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const welcome = mode === 'bienvenida';
+  const set = <K extends keyof ProfileValues>(k: K, val: ProfileValues[K]) => { setV((x) => ({ ...x, [k]: val })); setOk(false); };
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    const body = welcome
+      ? { gender: v.gender, birthDate: v.birthDate, heightCm: v.heightCm, weightKg: v.weightKg, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats }
+      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats };
+    const res = await fetch(welcome ? '/api/perfil/bienvenida' : '/api/perfil', {
+      method: welcome ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    setBusy(false);
+    if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? 'No se pudo guardar');
+    if (welcome) { router.push('/entrenar'); router.refresh(); return; }
+    setOk(true);
+    router.refresh();
+  }
+
+  return (
+    <form className="card stack" onSubmit={save} noValidate>
+      {!welcome && (
+        <div className="field"><label htmlFor="pf-name">Nombre</label>
+          <input id="pf-name" className="input" value={v.name} maxLength={60} onChange={(e) => set('name', e.target.value)} /></div>
+      )}
+      <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="label" style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 600, marginBottom: '0.35rem' }}>Género (para el dibujo del cuerpo y los rangos)</legend>
+        <div className="choice">
+          {(['hombre', 'mujer', 'otro'] as const).map((g) => (
+            <label key={g}><input type="radio" name="gender" checked={v.gender === g} onChange={() => set('gender', g)} /><span>{g === 'hombre' ? 'Hombre' : g === 'mujer' ? 'Mujer' : 'Otro'}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <div style={{ display: 'grid', gridTemplateColumns: welcome ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: '0.7rem' }}>
+        <div className="field"><label htmlFor="pf-birth">Fecha de nacimiento</label>
+          <input id="pf-birth" type="date" className="input" value={v.birthDate ?? ''} onChange={(e) => set('birthDate', e.target.value || null)} /></div>
+        <div className="field"><label htmlFor="pf-height">Altura (cm)</label>
+          <input id="pf-height" className="input num" inputMode="numeric" value={v.heightCm ?? ''} onChange={(e) => set('heightCm', e.target.value ? Number(e.target.value) : null)} /></div>
+        {welcome && (
+          <div className="field"><label htmlFor="pf-weight">Peso (kg)</label>
+            <input id="pf-weight" className="input num" inputMode="decimal" value={v.weightKg ?? ''} onChange={(e) => set('weightKg', e.target.value ? Number(e.target.value.replace(',', '.')) : null)} /></div>
+        )}
+      </div>
+
+      <div>
+        <label className="switch">
+          <span><strong>Cuenta privada</strong><span className="dim" style={{ display: 'block', fontSize: '0.85rem' }}>
+            {v.isPrivate ? 'Solo te ven quienes aceptes como seguidores.' : 'Cualquiera puede seguirte y ver tu perfil y tus entrenamientos.'}</span></span>
+          <input type="checkbox" role="switch" checked={v.isPrivate} onChange={(e) => set('isPrivate', e.target.checked)} />
+        </label>
+        <label className="switch">
+          <span><strong>Mostrar edad, altura y peso en mi perfil</strong><span className="dim" style={{ display: 'block', fontSize: '0.85rem' }}>
+            El dibujo del cuerpo y los rangos se ven siempre; estos datos, solo si lo activas.</span></span>
+          <input type="checkbox" role="switch" checked={v.showBodyStats} onChange={(e) => set('showBodyStats', e.target.checked)} />
+        </label>
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {ok && <p role="status" style={{ color: 'var(--good)' }}>Guardado.</p>}
+      <button className="btn btn-primary" disabled={busy}>{busy ? 'Guardando…' : welcome ? 'Empezar' : 'Guardar cambios'}</button>
+    </form>
+  );
+}

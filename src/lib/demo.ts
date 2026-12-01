@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { and, eq, inArray, lt } from 'drizzle-orm';
 import type { DB } from '@/db';
-import { exercises, sets, users, workouts } from '@/db/schema';
+import { bodyWeights, exercises, sets, users, workouts } from '@/db/schema';
 import { shiftDate } from './data';
 import { applyTemplate } from './routine';
 import { DEMO_ROUTINE } from './templates';
@@ -42,6 +42,7 @@ export async function createDemoUser(db: DB, today: string, passwordHash: string
     email: `demo-${randomBytes(6).toString('hex')}@forja.demo`,
     passwordHash,
     isDemo: true,
+    gender: 'hombre', birthDate: '1999-04-12', heightCm: 178, isPrivate: false, showBodyStats: true, onboardedAt: new Date(),
   }).returning({ id: users.id });
 
   const names = [...new Set(PLANS.flatMap((p) => p.lifts.map((l) => l.name)))];
@@ -79,6 +80,10 @@ export async function createDemoUser(db: DB, today: string, passwordHash: string
       if (values.length) await db.insert(sets).values(values);
     }
   }
+  // peso: de 81 a 78,6 kg en 10 semanas
+  await db.insert(bodyWeights).values(Array.from({ length: 6 }, (_, i) => ({
+    userId: user.id, date: shiftDate(monday0, i * 14), weightKg: Math.round((81 - i * 0.5 + (i % 2) * 0.1) * 10) / 10,
+  })).filter((w) => w.date <= today));
   await applyTemplate(db, user.id, DEMO_ROUTINE);
   return user.id;
 }

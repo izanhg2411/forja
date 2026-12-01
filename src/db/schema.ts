@@ -11,6 +11,13 @@ export const users = pgTable('users', {
   isDemo: boolean('is_demo').notNull().default(false),
   isAdmin: boolean('is_admin').notNull().default(false),
   lastActiveAt: timestamp('last_active_at', { withTimezone: true }),
+  // perfil
+  gender: text('gender').$type<'hombre' | 'mujer' | 'otro'>(),
+  birthDate: date('birth_date', { mode: 'string' }),
+  heightCm: integer('height_cm'),
+  isPrivate: boolean('is_private').notNull().default(true), // privada hasta que el usuario elija
+  showBodyStats: boolean('show_body_stats').notNull().default(false),
+  onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);
 
@@ -85,19 +92,27 @@ export const routineItems = pgTable('routine_items', {
   reps: text('reps').notNull().default('8-12'),
 }, (t) => [index('routine_items_day_idx').on(t.dayId)]);
 
-// ---------- Amigos ----------
+// ---------- Seguir ----------
 
-/** Solicitud de amistad: pending hasta que el otro la acepta. Una fila por pareja. */
-export const friendships = pgTable('friendships', {
+/** A sigue a B. pending si B tiene la cuenta privada y aún no lo ha aceptado. */
+export const follows = pgTable('follows', {
   id: serial('id').primaryKey(),
-  requesterId: uuid('requester_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  addresseeId: uuid('addressee_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  status: text('status').$type<'pending' | 'accepted'>().notNull().default('pending'),
+  followerId: uuid('follower_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  followingId: uuid('following_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  status: text('status').$type<'pending' | 'accepted'>().notNull().default('accepted'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-  uniqueIndex('friendships_pair_idx').on(sql`least(${t.requesterId}, ${t.addresseeId})`, sql`greatest(${t.requesterId}, ${t.addresseeId})`),
-  index('friendships_addressee_idx').on(t.addresseeId),
+  uniqueIndex('follows_pair_idx').on(t.followerId, t.followingId),
+  index('follows_following_idx').on(t.followingId),
 ]);
+
+/** Historial de peso corporal (el último es el actual). */
+export const bodyWeights = pgTable('body_weights', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  date: date('date', { mode: 'string' }).notNull(),
+  weightKg: doublePrecision('weight_kg').notNull(),
+}, (t) => [uniqueIndex('body_weights_user_date_idx').on(t.userId, t.date)]);
 
 export type User = typeof users.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;

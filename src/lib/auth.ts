@@ -47,14 +47,14 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
-export type SessionUser = Pick<User, 'id' | 'name' | 'email' | 'isDemo' | 'isAdmin'>;
+export type SessionUser = Pick<User, 'id' | 'name' | 'email' | 'isDemo' | 'isAdmin' | 'onboardedAt'>;
 
 export async function getUser(): Promise<SessionUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
   const rows = await db
-    .select({ id: users.id, name: users.name, email: users.email, isDemo: users.isDemo, isAdmin: users.isAdmin, lastActiveAt: users.lastActiveAt })
+    .select({ id: users.id, name: users.name, email: users.email, isDemo: users.isDemo, isAdmin: users.isAdmin, onboardedAt: users.onboardedAt, lastActiveAt: users.lastActiveAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())))
