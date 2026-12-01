@@ -5,7 +5,10 @@ import { StartRoutineDay } from '@/components/StartRoutineDay';
 import { StartWorkout } from '@/components/StartWorkout';
 import { WorkoutList } from '@/components/WorkoutList';
 import { getUser } from '@/lib/auth';
-import { dashboard, listWorkouts, todayMadrid } from '@/lib/data';
+import { dashboard, listWorkouts, shiftDate, todayMadrid } from '@/lib/data';
+import { scoreColor } from '@/components/ReviewCard';
+
+const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 import { bigKg, dayMonth } from '@/lib/format';
 import { getRoutine, weekdayOf } from '@/lib/routine';
 import { goalsFor, goalText } from '@/lib/goals';
@@ -21,9 +24,21 @@ export default async function TrainPage() {
   const [stats, recent, routine, streak] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today)]);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
-  const next = routine && [1, 2, 3, 4, 5, 6].map((k) => routine.days.find((d) => d.weekday === ((wd - 1 + k) % 7) + 1)).find((d) => d && d.items.length);
   const todays = recent.find((w) => w.date === today);
-  const goals = plan?.items.length ? await goalsFor(db, user.id, plan.items, today, todays?.id) : [];
+  const doneToday = Boolean(todays?.finishedAt);
+  // próximo día de entreno (desde mañana), con su fecha
+  let nextDate: string | null = null;
+  for (let k = 1; k <= 7 && routine; k++) {
+    const d = shiftDate(today, k);
+    if (routine.days.find((x) => x.weekday === weekdayOf(d))?.items.length) { nextDate = d; break; }
+  }
+  const nextPlan = nextDate ? routine!.days.find((x) => x.weekday === weekdayOf(nextDate!))! : null;
+  // lo que se enseña: el plan de hoy mientras no lo hayas terminado; si no, el siguiente día de entreno
+  const showToday = Boolean(plan?.items.length) && !doneToday;
+  const shown = showToday ? plan : nextPlan;
+  const shownDate = showToday ? today : nextDate;
+  const goals = shown?.items.length && shownDate ? await goalsFor(db, user.id, shown.items, shownDate, showToday ? todays?.id : undefined) : [];
+  const when = (d: string) => (d === shiftDate(today, 1) ? 'Mañana' : `El ${DAYS[new Date(d + 'T12:00:00Z').getUTCDay()]}`);
   const maxWeek = Math.max(3, ...stats.weeks.map((w) => w.count));
   const maxMuscle = Math.max(1, ...stats.muscles.map((m) => m.sets));
 
@@ -32,9 +47,11 @@ export default async function TrainPage() {
       <div className="row between">
         <div>
           <p className="eyebrow">Hola, {user.name.split(' ')[0]}</p>
-          <h1>{todays ? 'Sigue donde lo dejaste' : stats.totalWorkouts ? '¿Qué toca hoy?' : 'Tu primer entrenamiento'}</h1>
+          <h1>{doneToday ? '¡Hecho por hoy!' : todays ? 'Sigue donde lo dejaste' : stats.totalWorkouts ? '¿Qué toca hoy?' : 'Tu primer entrenamiento'}</h1>
         </div>
-        {todays
+        {doneToday
+          ? <Link href={`/entrenar/${todays!.id}`} className="btn">Ver el de hoy{todays!.score != null && <span className="score-pill" style={{ background: scoreColor(todays!.score), width: '1.7rem', height: '1.7rem', minWidth: 0 }}>{todays!.score}</span>}</Link>
+          : todays
           ? <Link href={`/entrenar/${todays.id}`} className="btn btn-primary">Continuar el de hoy</Link>
           : plan?.items.length ? <StartRoutineDay weekday={wd} today={today} /> : <StartWorkout today={today} />}
       </div>
@@ -47,13 +64,22 @@ export default async function TrainPage() {
 
       <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
         <div className="row between">
-          <h2 id="hoy-toca">{plan?.items.length ? <>Objetivos de hoy: <span style={{ color: 'var(--accent)' }}>{plan.title || plan.label}</span></> : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
+          <h2 id="hoy-toca">{showToday ? <>Objetivos de hoy: <span style={{ color: 'var(--accent)' }}>{plan!.title || plan!.label}</span></>
+            : shown && nextDate ? <>{when(nextDate)} te toca: <span style={{ color: 'var(--accent)' }}>{shown.title || shown.label}</span></>
+            : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
           <Link href="/rutina" className="btn btn-ghost btn-sm">{routine ? 'Editar rutina' : 'Crear rutina'}</Link>
         </div>
-        {plan?.items.length ? (
+        {!showToday && routine && (doneToday || !plan?.items.length) && (
+          <p className="muted" style={{ fontSize: '0.92rem' }}>
+            {doneToday ? <>Hoy ya has entrenado{todays!.score != null && <> (nota <strong style={{ color: scoreColor(todays!.score) }}>{todays!.score}/10</strong>)</>}. </> : 'Hoy es tu día de descanso. '}
+            {nextDate && nextDate !== shiftDate(today, 1) && 'Mañana descansas. '}
+            {nextDate && <>Estos son tus objetivos para {nextDate === shiftDate(today, 1) ? 'mañana' : `el ${DAYS[new Date(nextDate + 'T12:00:00Z').getUTCDay()]}`}:</>}
+          </p>
+        )}
+        {shown?.items.length ? (
           <>
             <ol className="plan-list" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-              {plan.items.map((it) => {
+              {shown.items.map((it) => {
                 const g = goals.find((x) => x.exerciseId === it.exerciseId);
                 return (
                   <li key={it.id} className="plan-item" style={{ gridTemplateColumns: '1fr' }}>
@@ -65,8 +91,7 @@ export default async function TrainPage() {
             </ol>
           </>
         ) : routine ? (
-          <p className="muted">{next ? <>Lo siguiente es el <strong>{next.label.toLowerCase()}</strong>: {next.title || 'entrenamiento'} ({next.items.length} ejercicios). </> : 'Tu rutina aún no tiene ejercicios. '}
-            Si hoy quieres entrenar igualmente, empieza un entrenamiento libre.</p>
+          <p className="muted">Tu rutina aún no tiene ejercicios. Si hoy quieres entrenar igualmente, empieza un entrenamiento libre.</p>
         ) : (
           <p className="muted">Guarda tu semana fija (qué ejercicios haces cada día) y la app te dirá cada día lo que toca.</p>
         )}
