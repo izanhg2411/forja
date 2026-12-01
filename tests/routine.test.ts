@@ -11,7 +11,7 @@ import { addSet, HttpError, listExercises } from '@/lib/data';
 import { createDemoUser } from '@/lib/demo';
 import { isOwnerEmail, setupOwner } from '@/lib/owner';
 import {
-  addRoutineItem, applyTemplate, copyDay, getRoutine, planForWorkout, removeRoutineItem, setDayTitle, startFromRoutine, updateRoutineItem, weekdayOf,
+  addRoutineItem, applyTemplate, copyDay, copyRoutineTo, getRoutine, planForWorkout, removeRoutineItem, setDayTitle, startFromRoutine, updateRoutineItem, weekdayOf,
 } from '@/lib/routine';
 import { OWNER_ROUTINE } from '@/lib/templates';
 
@@ -118,6 +118,20 @@ describe('dueño y admin', () => {
     await applyTemplate(db, id, [{ weekday: 1, title: 'Extra', exercises: ['Sentadilla'] }]);
     await setupOwner(db);
     expect((await getRoutine(db, id))!.days[0].title).toBe('Extra');
+  });
+
+  it('el admin puede ponerle su rutina a otro usuario', async () => {
+    const [izan] = await db.select().from(schema.users).where(eq(schema.users.email, 'izanelgarrapatoso@gmail.com'));
+    const own = await db.insert(schema.exercises).values({ name: 'Mi ejercicio raro', muscle: 'Core', userId: izan.id }).returning();
+    await addRoutineItem(db, izan.id, 1, { exerciseId: own[0].id, sets: 2, reps: '10' });
+    const res = await copyRoutineTo(db, izan.id, beto);
+    expect(res.skipped).toBe(1); // su ejercicio propio no se copia
+    const r = (await getRoutine(db, beto))!;
+    expect(r.days[1]).toMatchObject({ title: 'Pecho y tríceps' });
+    expect(r.days.map((d) => d.items.length)).toEqual([1, 5, 6, 0, 6, 6, 6]);
+    const [{ id: vacio }] = await db.insert(schema.users).values({ name: 'Vacío', email: 'vacio@x.es', passwordHash: 'x' }).returning();
+    expect(await status(copyRoutineTo(db, vacio, beto))).toBe(409); // sin rutina no hay nada que copiar
+    await db.delete(schema.users).where(eq(schema.users.id, vacio));
   });
 
   it('el panel cuenta usuarios reales y separa las demos', async () => {

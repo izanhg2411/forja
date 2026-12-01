@@ -168,3 +168,24 @@ export async function applyTemplate(db: DB, userId: string, template: RoutineTem
     }
   }
 }
+
+/**
+ * Copia la rutina de un usuario a otro (sustituye la que tuviera).
+ * Solo se copian ejercicios del catálogo base: los propios del origen no los puede ver el destino.
+ */
+export async function copyRoutineTo(db: DB, fromUserId: string, toUserId: string) {
+  const src = await getRoutine(db, fromUserId);
+  if (!src || !src.days.some((d) => d.items.length)) throw new HttpError(409, 'No tienes rutina que copiar');
+  const base = new Set((await db.select({ id: exercises.id }).from(exercises).where(isNull(exercises.userId))).map((e) => e.id));
+  let skipped = 0;
+  await ensureRoutine(db, toUserId);
+  for (const d of src.days) {
+    await clearDay(db, toUserId, d.weekday);
+    await setDayTitle(db, toUserId, d.weekday, d.title);
+    for (const it of d.items) {
+      if (!base.has(it.exerciseId)) { skipped++; continue; }
+      await addRoutineItem(db, toUserId, d.weekday, { exerciseId: it.exerciseId, sets: it.sets, reps: it.reps });
+    }
+  }
+  return { skipped };
+}

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDb } from '@/db';
+import { CopyRoutineButton } from '@/components/CopyRoutineButton';
+import { getUser } from '@/lib/auth';
 import { adminUser } from '@/lib/admin';
 import { getWorkoutDetail, listWorkouts } from '@/lib/data';
 import { bigKg, kg, longDate } from '@/lib/format';
@@ -21,6 +23,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const [workouts, routine] = await Promise.all([listWorkouts(db, id, 60), getRoutine(db, id)]);
   const details = await Promise.all(workouts.slice(0, 30).map((w) => getWorkoutDetail(db, id, w.id)));
   const { user } = info;
+  const me = await getUser();
 
   return (
     <div className="stack" style={{ gap: '1.5rem' }}>
@@ -59,6 +62,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               ))}
             </ul>
           ) : <p className="muted">No tiene rutina guardada.</p>}
+          {me?.id !== user.id && !user.isDemo && (
+            <CopyRoutineButton userId={user.id} name={user.name} hasRoutine={Boolean(routine?.days.some((d) => d.items.length))} />
+          )}
         </section>
       </div>
 
