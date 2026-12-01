@@ -8,7 +8,9 @@ export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 const g = globalThis as unknown as { __forjaDb?: Promise<DB> };
 
 async function create(): Promise<DB> {
-  const url = process.env.DATABASE_URL;
+  // la integración de Neon en Vercel crea DATABASE_URL (y también POSTGRES_URL)
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url && process.env.VERCEL) throw new Error('Falta DATABASE_URL: conecta una base de datos de Neon al proyecto en Vercel.');
   if (url) {
     // Producción: PostgreSQL en Neon (las migraciones se aplican en el despliegue)
     const { Pool } = await import('@neondatabase/serverless');

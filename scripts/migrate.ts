@@ -7,7 +7,7 @@ import { seedBaseExercises } from '../src/db/seed-base';
 import type { DB } from '../src/db/index';
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url) { console.log('Sin DATABASE_URL: se omite la migración (en local se usa PGlite).'); return; }
   const pool = new Pool({ connectionString: url });
   const db = drizzle({ client: pool, schema });

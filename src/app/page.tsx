@@ -31,7 +31,7 @@ export default async function Home() {
               Forja guarda cada serie en segundos, detecta tus récords al momento y convierte tu historial
               en gráficas de progreso por ejercicio. Sin anuncios, sin cuentas de pago.
             </p>
-            <div className="row" style={{ marginTop: '1.6rem' }}>
+            <div className="row" style={{ marginTop: '1.6rem', alignItems: 'flex-start' }}>
               <DemoButton />
               <Link href="/registro" className="btn">Crear mi cuenta</Link>
             </div>
