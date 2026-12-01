@@ -39,12 +39,12 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0, today }: { name: st
                 {href === '/social' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
             ))}
           </nav>
-          <div className="row" style={{ gap: '0.4rem' }}>
+          <div className="header-actions">
             <Link href="/calendario" className="mini-cal" aria-label={`Calendario: hoy es ${Number(today.slice(8))} de ${MONTHS[Number(today.slice(5, 7)) - 1]}`} title="Calendario" aria-current={active('/calendario') ? 'page' : undefined}>
               <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
             </Link>
-            {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-current={active('/admin') ? 'page' : undefined}><IconShield />Admin</Link>}
-            <Link href="/perfil" className="muted user-link" title="Mi perfil">{name}</Link>
+            {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-sm">Admin</span></Link>}
+            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><span className="avatar-sm show-sm" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span></Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>
