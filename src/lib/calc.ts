@@ -1,10 +1,16 @@
 /** Cálculos de entrenamiento. Sin dependencias, para poder probarlos aislados. */
 
-/** 1RM estimado con la fórmula de Epley. Con 1 repetición es el propio peso. */
+/** Repeticiones que cuenta la fórmula: con más, la estimación deja de ser fiable y se dispara. */
+export const E1RM_MAX_REPS = 12;
+
+/**
+ * 1RM estimado con la fórmula de Epley. Con 1 repetición es el propio peso.
+ * Por encima de 12 repeticiones se calcula como 12 (60 kg × 24 no son 108 kg de máximo).
+ */
 export function e1rm(weight: number, reps: number): number {
   if (weight <= 0 || reps <= 0) return 0;
   if (reps === 1) return weight;
-  return round1(weight * (1 + reps / 30));
+  return round1(weight * (1 + Math.min(reps, E1RM_MAX_REPS) / 30));
 }
 
 export function round1(n: number): number {

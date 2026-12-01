@@ -8,3 +8,4 @@ next-env.d.ts
 !.env.example
 tests/output
 .vercel
+tests/fixtures/notas-izan.csv

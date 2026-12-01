@@ -20,7 +20,7 @@ export const BASE_EXERCISES: Base[] = [
   ...e('Espalda', 'Mancuernas', 'Remo con mancuerna a una mano', 'Remo con mancuernas en banco inclinado'),
   ...e('Espalda', 'Polea', 'Jalón al pecho con agarre abierto', 'Jalón al pecho con agarre cerrado', 'Jalón al pecho con agarre neutro', 'Jalón al pecho con agarre supino',
     'Jalón al pecho unilateral', 'Remo Gironda con agarre cerrado', 'Remo Gironda con agarre abierto', 'Remo en polea unilateral', 'Pullover en polea alta con cuerda'),
-  ...e('Espalda', 'Máquina', 'Remo en máquina', 'Remo en máquina unilateral', 'Jalón en máquina', 'Remo en T con soporte de pecho'),
+  ...e('Espalda', 'Máquina', 'Remo en máquina', 'Remo en máquina unilateral', 'Jalón en máquina', 'Remo en T con soporte de pecho', 'Remo alto unilateral', 'Lumbar en máquina'),
   ...e('Espalda', 'Peso corporal', 'Dominadas pronas', 'Dominadas supinas', 'Dominadas con agarre neutro', 'Hiperextensiones'),
 
   // Hombro
@@ -36,7 +36,7 @@ export const BASE_EXERCISES: Base[] = [
   ...e('Bíceps', 'Barra Z', 'Curl con barra Z', 'Curl predicador con barra Z'),
   ...e('Bíceps', 'Mancuernas', 'Curl con mancuernas', 'Curl martillo con mancuernas', 'Curl inclinado con mancuernas', 'Curl concentrado', 'Curl predicador con mancuerna'),
   ...e('Bíceps', 'Polea', 'Curl Bayesian en polea', 'Curl predicador en polea con barra recta', 'Curl en polea con barra recta', 'Curl martillo en polea con cuerda'),
-  ...e('Bíceps', 'Máquina', 'Curl predicador en máquina'),
+  ...e('Bíceps', 'Máquina', 'Curl predicador en máquina', 'Curl de bíceps unilateral en máquina'),
 
   // Tríceps
   ...e('Tríceps', 'Polea', 'Extensión de tríceps en polea con barra recta', 'Extensión de tríceps en polea con cuerda', 'Extensión de tríceps en polea con barra V',

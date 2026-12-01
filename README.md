@@ -16,6 +16,7 @@ Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz,
 - **Catálogo de más de 100 ejercicios** con su agarre o variante, grupo muscular y material (barra, mancuernas, polea, máquina…), con buscador. Cada usuario puede añadir los suyos.
 - **Amigos**: buscador por nombre, solicitudes de amistad y perfil de cada amigo con sus entrenamientos completos (pesos, series, repeticiones y descansos), su rutina, su racha y si está conectado.
 - **Racha según la rutina**: los días de descanso no la rompen. Si fallas un día de entreno, la salvas entrenando en tu siguiente día de descanso; si no, se rompe.
+- **Importar y exportar en CSV** (Mi cuenta): trae tu historial de otra app o de tus notas, con revisión previa, sin duplicar lo que ya tengas; y descarga todos tus entrenamientos.
 - **Panel de administración** (solo para la cuenta del dueño): usuarios registrados, registros por día, actividad y los entrenamientos de cada usuario.
 - **Privacidad**: página de privacidad y opción de borrar la cuenta con todos sus datos.
 - **Modo demo**: crea una cuenta temporal con 10 semanas de entrenamientos de ejemplo (con progresión, una semana de descarga y un día perdido). Se borra a las 24 horas.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DeleteAccount } from '@/components/DeleteAccount';
+import { ImportExport } from '@/components/ImportExport';
 import { getUser } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Mi cuenta' };
@@ -17,6 +18,7 @@ export default async function AccountPage() {
         <p style={{ marginTop: '0.4rem' }}><Link href="/ejercicios">Catálogo de ejercicios</Link> · <Link href="/amigos">Amigos</Link></p>
         <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link>.</p>
       </section>
+      <ImportExport />
       {!user.isDemo && <DeleteAccount />}
       {user.isDemo && <p className="muted">Esta es una cuenta de demostración: se borra sola a las 24 horas.</p>}
     </div>

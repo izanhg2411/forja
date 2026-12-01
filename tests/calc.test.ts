@@ -7,6 +7,10 @@ describe('e1rm (Epley)', () => {
     expect(e1rm(100, 5)).toBe(116.7);
     expect(e1rm(60, 10)).toBe(80);
   });
+  it('a partir de 12 repeticiones cuenta como 12 (la fórmula se dispara)', () => {
+    expect(e1rm(60, 24)).toBe(84);
+    expect(e1rm(60, 12)).toBe(e1rm(60, 30));
+  });
   it('devuelve 0 con peso o reps no válidos', () => {
     expect(e1rm(0, 10)).toBe(0);
     expect(e1rm(50, 0)).toBe(0);

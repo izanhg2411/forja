@@ -68,7 +68,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         </div>
         <ProgressChart points={prog.points} metric={metric} />
         <p className="dim" style={{ fontSize: '0.85rem' }}>
-          1RM estimado con la fórmula de Epley: peso × (1 + reps / 30). Es una estimación, no una prueba de máximo.
+          1RM estimado con la fórmula de Epley: peso × (1 + reps / 30), contando como máximo 12 repeticiones. Es una estimación, no una prueba de máximo.
         </p>
       </section>
 
