@@ -60,7 +60,7 @@ export async function createDemoUser(db: DB, today: string, passwordHash: string
       session++;
       const [w] = await db.insert(workouts).values({
         userId: user.id, date, title: plan.title,
-        notes: week === 9 && d === 0 ? 'Buenas sensaciones, la sentadilla subió rápida.' : '',
+        notes: week >= 8 && plan.title === 'Pierna' ? 'Buenas sensaciones, la sentadilla subió rápida.' : '',
       }).returning({ id: workouts.id });
       const values: (typeof sets.$inferInsert)[] = [];
       for (const lift of plan.lifts) {
