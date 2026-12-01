@@ -80,7 +80,7 @@ export const STANDARDS: Record<string, number> = {
 };
 
 // Ejercicios que no sirven para medir fuerza (tiempo, sin peso…)
-const SKIP = new Set(['Plancha (segundos)', 'Elevaciones de piernas colgado', 'Rueda abdominal', 'Crunch', 'Curl nórdico', 'Swing con kettlebell', 'Cargada de potencia']);
+export const SKIP = new Set(['Plancha (segundos)', 'Elevaciones de piernas colgado', 'Rueda abdominal', 'Crunch', 'Curl nórdico', 'Swing con kettlebell', 'Cargada de potencia']);
 
 const BY_EQUIPMENT: Record<string, number> = {
   'Barra': 1.2, 'Mancuernas': 0.4, 'Polea': 0.6, 'Máquina': 1.2, 'Multipower': 1.5, 'Barra Z': 0.8, 'Peso corporal': 1.5, 'Kettlebell': 0.5, 'Otro': 1.0,

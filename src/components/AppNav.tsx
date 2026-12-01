@@ -8,11 +8,12 @@ const LINKS = [
   { href: '/rutina', label: 'Rutina', Icon: IconRoutine },
   { href: '/historial', label: 'Historial', Icon: IconHistory },
   { href: '/progreso', label: 'Progreso', Icon: IconChart },
+  { href: '/coach', label: 'Coach', Icon: IconChart },
   { href: '/social', label: 'Social', Icon: IconFriends },
   { href: '/ejercicios', label: 'Ejercicios', Icon: IconList },
 ];
 // en el móvil caben 5 pestañas: Ejercicios se abre desde Rutina y desde Mi cuenta
-const MOBILE = LINKS.filter((l) => l.href !== '/ejercicios');
+const MOBILE = LINKS.filter((l) => l.href !== '/ejercicios' && l.href !== '/coach');
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 

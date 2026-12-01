@@ -46,6 +46,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     <div className="stack" style={{ gap: '1.5rem' }}>
       <div className="row between">
         <h1>Progreso</h1>
+        <Link href="/coach" className="btn btn-sm">🎯 Tu coach</Link>
         <ExercisePicker options={done.map((d) => ({ id: d.id, name: d.name, sessions: d.n }))} selected={selected.id} metric={metric} />
       </div>
 

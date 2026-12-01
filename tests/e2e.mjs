@@ -218,6 +218,9 @@ try {
   await page.waitForURL('**/entrenar');
   ok(await page.getByText('Estás en una cuenta de demostración').isVisible(), 'la demo entra con datos de ejemplo');
   ok(await page.locator('.workout-item').count() === 4, 'la demo muestra entrenamientos recientes');
+  await page.locator('.coach-card').click();
+  await page.waitForURL('**/coach');
+  ok(await page.getByRole('heading', { name: 'Tu próxima subida de rango' }).isVisible() && await page.locator('.vol-row').count() === 12, 'tu coach analiza el historial');
 
   ok(errors.length === 0, 'sin errores de JavaScript en la página');
   console.log('\nTodo correcto.');

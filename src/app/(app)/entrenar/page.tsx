@@ -6,6 +6,7 @@ import { StartWorkout } from '@/components/StartWorkout';
 import { WorkoutList } from '@/components/WorkoutList';
 import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, shiftDate, todayMadrid } from '@/lib/data';
+import { loadCoach } from '@/lib/coach';
 import { scoreColor } from '@/components/ReviewCard';
 
 const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -21,7 +22,7 @@ export default async function TrainPage() {
   const user = (await getUser())!;
   const db = await getDb();
   const today = todayMadrid();
-  const [stats, recent, routine, streak] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today)]);
+  const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
   const todays = recent.find((w) => w.date === today);
@@ -60,6 +61,14 @@ export default async function TrainPage() {
         <p className="card" role="status" style={{ borderColor: streak.status === 'at_risk' ? 'var(--bad)' : 'var(--accent)', color: streak.status === 'at_risk' ? 'var(--bad)' : 'var(--text)', padding: '0.8rem 1rem' }}>
           {streak.status === 'at_risk' ? '🔥 ' : ''}{streakMessage(streak, true, today)}
         </p>
+      )}
+
+      {coach.report.headline && coach.report.sessionsAnalyzed >= 3 && (
+        <Link href="/coach" className="card coach-card" style={{ borderColor: coach.report.headline.tone === 'good' ? 'var(--good)' : '#f5c542' }}>
+          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">{coach.report.headline.tone === 'good' ? '🎯' : '⚠️'}</span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>Tu coach</span>{coach.report.headline.text}</span>
+          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
+        </Link>
       )}
 
       <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
