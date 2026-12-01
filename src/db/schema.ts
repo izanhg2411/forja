@@ -9,6 +9,7 @@ export const users = pgTable('users', {
   email: text('email').notNull(),
   passwordHash: text('password_hash').notNull(),
   isDemo: boolean('is_demo').notNull().default(false),
+  isAdmin: boolean('is_admin').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);
 
@@ -18,13 +19,19 @@ export const sessions = pgTable('sessions', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 }, (t) => [index('sessions_user_idx').on(t.userId)]);
 
-export const MUSCLES = ['Pierna', 'Pecho', 'Espalda', 'Hombro', 'Brazo', 'Core', 'Cuerpo completo'] as const;
+export const MUSCLES = [
+  'Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Antebrazo',
+  'Cuádriceps', 'Femoral', 'Glúteo', 'Aductores', 'Gemelo', 'Core', 'Cuerpo completo',
+] as const;
+
+export const EQUIPMENT = ['Barra', 'Mancuernas', 'Polea', 'Máquina', 'Multipower', 'Barra Z', 'Peso corporal', 'Kettlebell', 'Otro'] as const;
 
 export const exercises = pgTable('exercises', {
   id: serial('id').primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }), // null = ejercicio base
   name: text('name').notNull(),
   muscle: text('muscle').notNull(),
+  equipment: text('equipment').notNull().default(''),
 }, (t) => [
   uniqueIndex('exercises_base_name_idx').on(sql`lower(${t.name})`).where(sql`${t.userId} is null`),
   uniqueIndex('exercises_user_name_idx').on(t.userId, sql`lower(${t.name})`).where(sql`${t.userId} is not null`),
@@ -36,6 +43,8 @@ export const workouts = pgTable('workouts', {
   date: date('date', { mode: 'string' }).notNull(),
   title: text('title').notNull().default(''),
   notes: text('notes').notNull().default(''),
+  // día de la rutina del que sale este entrenamiento (si lo hay)
+  routineDayId: integer('routine_day_id').references(() => routineDays.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('workouts_user_date_idx').on(t.userId, t.date)]);
 
@@ -49,7 +58,35 @@ export const sets = pgTable('sets', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('sets_workout_idx').on(t.workoutId), index('sets_exercise_idx').on(t.exerciseId)]);
 
+// ---------- Rutina semanal fija (una por usuario) ----------
+
+export const routines = pgTable('routines', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull().default('Mi rutina'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('routines_user_idx').on(t.userId)]);
+
+/** Un día de la semana de la rutina. weekday: 1 = lunes … 7 = domingo. Sin ejercicios = descanso. */
+export const routineDays = pgTable('routine_days', {
+  id: serial('id').primaryKey(),
+  routineId: integer('routine_id').notNull().references(() => routines.id, { onDelete: 'cascade' }),
+  weekday: integer('weekday').notNull(),
+  title: text('title').notNull().default(''),
+}, (t) => [uniqueIndex('routine_days_weekday_idx').on(t.routineId, t.weekday)]);
+
+export const routineItems = pgTable('routine_items', {
+  id: serial('id').primaryKey(),
+  dayId: integer('day_id').notNull().references(() => routineDays.id, { onDelete: 'cascade' }),
+  exerciseId: integer('exercise_id').notNull().references(() => exercises.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull().default(0),
+  sets: integer('sets').notNull().default(3),
+  reps: text('reps').notNull().default('8-12'),
+}, (t) => [index('routine_items_day_idx').on(t.dayId)]);
+
 export type User = typeof users.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;
 export type Workout = typeof workouts.$inferSelect;
 export type WorkoutSet = typeof sets.$inferSelect;
+export type RoutineDay = typeof routineDays.$inferSelect;
+export type RoutineItem = typeof routineItems.$inferSelect;

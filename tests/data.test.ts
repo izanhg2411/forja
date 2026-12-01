@@ -31,7 +31,7 @@ describe('datos', () => {
   it('siembra el catálogo base sin duplicados', async () => {
     const list = await listExercises(db, ana);
     expect(new Set(list.map((e) => e.name)).size).toBe(list.length);
-    expect(list.length).toBeGreaterThanOrEqual(18);
+    expect(list.length).toBeGreaterThanOrEqual(100);
   });
 
   it('registra series y marca récords', async () => {
@@ -64,8 +64,8 @@ describe('datos', () => {
   });
 
   it('ejercicios propios: visibles solo para su dueño, sin nombres repetidos', async () => {
-    const mine = await createExercise(db, ana, { name: 'Press Arnold', muscle: 'Hombro' });
-    expect(await status(createExercise(db, ana, { name: 'press arnold', muscle: 'Hombro' }))).toBe(409);
+    const mine = await createExercise(db, ana, { name: 'Remo Meadows', muscle: 'Espalda' });
+    expect(await status(createExercise(db, ana, { name: 'remo meadows', muscle: 'Espalda' }))).toBe(409);
     expect(await status(createExercise(db, ana, { name: 'PRESS BANCA', muscle: 'Pecho' }))).toBe(409);
     expect((await listExercises(db, beto)).some((e) => e.id === mine.id)).toBe(false);
     const w = await createWorkout(db, beto, { date: '2026-11-10', title: '' });

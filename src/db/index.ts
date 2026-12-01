@@ -25,6 +25,8 @@ async function create(): Promise<DB> {
   const db = drizzle({ client, schema });
   await migrate(db, { migrationsFolder: './drizzle' });
   await seedBaseExercises(db as unknown as DB);
+  const { setupOwner } = await import('@/lib/owner');
+  await setupOwner(db as unknown as DB);
   return db as unknown as DB;
 }
 

@@ -7,7 +7,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/entrar');
   return (
     <>
-      <AppNav name={user.name} isDemo={user.isDemo} />
+      <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} />
       <main className="app-main container">{children}</main>
     </>
   );

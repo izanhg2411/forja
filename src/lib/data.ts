@@ -22,7 +22,7 @@ async function assertExerciseVisible(db: DB, userId: string, exerciseId: number)
   if (!ex) throw new HttpError(404, 'Ese ejercicio no existe');
 }
 
-export async function createExercise(db: DB, userId: string, input: { name: string; muscle: string }) {
+export async function createExercise(db: DB, userId: string, input: { name: string; muscle: string; equipment?: string }) {
   const clash = await db.select({ id: exercises.id }).from(exercises).where(and(
     sql`lower(${exercises.name}) = lower(${input.name})`,
     or(isNull(exercises.userId), eq(exercises.userId, userId)),

@@ -52,6 +52,7 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
               aria-describedby={isLogin ? undefined : 'pw-help'} />
             {!isLogin && <span id="pw-help" className="dim" style={{ fontSize: '0.85rem' }}>Mínimo 8 caracteres.</span>}
           </div>
+          {!isLogin && <p className="dim" style={{ fontSize: '0.85rem' }}>Al crear la cuenta aceptas la <Link href="/privacidad">política de privacidad</Link>.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Un momento…' : isLogin ? 'Entrar' : 'Crear cuenta'}</button>
         </form>

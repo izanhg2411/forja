@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MUSCLES } from '@/db/schema';
+import { EQUIPMENT, MUSCLES } from '@/db/schema';
 
 const email = z.string().trim().toLowerCase().email('Escribe un correo válido').max(200);
 
@@ -34,7 +34,25 @@ export const setCreateSchema = z.object({
 export const exerciseCreateSchema = z.object({
   name: z.string().trim().min(2, 'El nombre necesita al menos 2 letras').max(60),
   muscle: z.enum(MUSCLES, { message: 'Elige un grupo muscular' }),
+  equipment: z.enum(EQUIPMENT, { message: 'Elige el material' }).optional().default('Otro'),
 });
+
+const reps = z.string().trim().min(1, 'Indica las repeticiones (p. ej. 8-12)').max(20, 'Demasiado largo');
+const plannedSets = z.coerce.number().int('Las series son un número entero').min(1, 'Al menos 1 serie').max(20, 'Máximo 20 series');
+
+export const routineDaySchema = z.object({ title: z.string().trim().max(60) });
+export const routineItemCreateSchema = z.object({
+  exerciseId: z.coerce.number().int().positive('Elige un ejercicio'),
+  sets: plannedSets.optional().default(3),
+  reps: reps.optional().default('8-12'),
+});
+export const routineItemUpdateSchema = z.object({
+  sets: plannedSets.optional(),
+  reps: reps.optional(),
+  move: z.enum(['up', 'down']).optional(),
+});
+export const routineCopySchema = z.object({ from: z.coerce.number().int().min(1).max(7) });
+export const routineStartSchema = z.object({ date: isoDate });
 
 /** Primer mensaje de error legible de una validación de Zod. */
 export function firstError(e: z.ZodError): string {

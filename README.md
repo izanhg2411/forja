@@ -12,7 +12,10 @@ Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz,
 - **Récords automáticos**: calcula el 1RM estimado con la fórmula de Epley (peso × (1 + reps / 30)) y marca cada serie que supera tu mejor marca anterior.
 - **Progreso**: gráfica por ejercicio (1RM estimado, peso máximo o volumen), récords, cambio desde el inicio y tabla de sesiones.
 - **Panel**: racha de semanas seguidas, entrenamientos y volumen de los últimos 28 días, entrenamientos por semana y series por grupo muscular.
-- **Catálogo de ejercicios**: 18 ejercicios base y los que añada cada usuario.
+- **Rutina semanal fija**: cada usuario guarda qué ejercicios hace cada día (series × repeticiones objetivo), puede copiar un día en otro y reordenar. El panel dice qué toca hoy y, al empezar, el entrenamiento muestra el plan y las series hechas de cada ejercicio.
+- **Catálogo de más de 100 ejercicios** con su agarre o variante, grupo muscular y material (barra, mancuernas, polea, máquina…), con buscador. Cada usuario puede añadir los suyos.
+- **Panel de administración** (solo para la cuenta del dueño): usuarios registrados, registros por día, actividad y los entrenamientos de cada usuario.
+- **Privacidad**: página de privacidad y opción de borrar la cuenta con todos sus datos.
 - **Modo demo**: crea una cuenta temporal con 10 semanas de entrenamientos de ejemplo (con progresión, una semana de descarga y un día perdido). Se borra a las 24 horas.
 - **Instalable (PWA)** en el móvil, con página sin conexión.
 

@@ -40,7 +40,7 @@ try {
 
   await page.getByRole('button', { name: 'Empezar entrenamiento' }).first().click();
   await page.waitForURL(/\/entrenar\/\d+$/);
-  await page.selectOption("#exercise", { label: "Sentadilla" }, { timeout: 8000 });
+  await page.selectOption('#exercise', { label: 'Sentadilla · Barra' }, { timeout: 8000 });
   await page.fill('#weight', '80'); await page.fill('#reps', '5');
   await page.click('button:has-text("Guardar serie")');
   await page.locator('.set-table tbody tr').first().waitFor();
@@ -62,11 +62,32 @@ try {
   ok(await page.locator('#ex-pick option:checked').textContent() === 'Sentadilla (1 sesión)', 'progreso muestra el ejercicio');
   ok(await page.locator('svg.chart').isVisible(), 'dibuja la gráfica');
 
+  await page.goto(B + '/admin');
+  ok(await page.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'un usuario normal no ve el panel de admin');
+
+  await page.goto(B + '/rutina');
+  await page.getByRole('button', { name: 'Crear mi rutina' }).click();
+  const today = page.locator('.day-card.today');
+  await today.waitFor();
+  ok(await page.locator('.day-card').count() === 7, 'crea la rutina con los 7 días');
+  await today.locator('input[id^="title-"]').fill('Pierna');
+  await today.locator('input[id^="title-"]').blur();
+  await today.getByRole('button', { name: 'Ejercicio' }).click();
+  await today.getByRole('searchbox').fill('hack squat');
+  await today.getByRole('button', { name: 'Añadir', exact: true }).click();
+  await today.locator('.plan-item').first().waitFor();
+  ok((await today.locator('.plan-item').first().textContent()).includes('Hack squat'), 'añade un ejercicio buscándolo');
+  await today.getByRole('button', { name: 'Empezar el de hoy' }).click();
+  await page.waitForURL(/\/entrenar\/\d+$/);
+  await page.getByLabel('Plan de hoy').waitFor();
+  ok((await page.getByLabel('Plan de hoy').textContent()).includes('Hack squat'), 'el entrenamiento muestra el plan del día');
+  ok(await page.inputValue('#title') === 'Pierna', 'el entrenamiento toma el nombre del día');
+
   await page.goto(B + '/ejercicios');
-  await page.fill('#ex-name', 'Press Arnold');
+  await page.fill('#ex-name', 'Remo Meadows');
   await page.selectOption('#ex-muscle', 'Hombro');
   await page.click('button:has-text("Añadir")');
-  await page.getByText('Press Arnold').waitFor();
+  await page.getByText('Remo Meadows').waitFor();
   ok(true, 'crea un ejercicio propio');
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();

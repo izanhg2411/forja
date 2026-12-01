@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Comprobación rápida: sin cookie de sesión no se entra a la app.
 // La validación real de la sesión se hace en el servidor (getUser) en cada página y API.
-const PROTECTED = ['/entrenar', '/historial', '/progreso', '/ejercicios'];
+const PROTECTED = ['/entrenar', '/rutina', '/historial', '/progreso', '/ejercicios', '/cuenta', '/admin'];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/entrenar/:path*', '/historial/:path*', '/progreso/:path*', '/ejercicios/:path*'],
+  matcher: ['/entrenar/:path*', '/rutina/:path*', '/historial/:path*', '/progreso/:path*', '/ejercicios/:path*', '/cuenta/:path*', '/admin/:path*'],
 };

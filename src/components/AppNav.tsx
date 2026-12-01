@@ -1,16 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { IconChart, IconHistory, IconList, IconLogout, IconTrain, Logo } from './icons';
+import { IconChart, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Logo } from './icons';
 
 const LINKS = [
   { href: '/entrenar', label: 'Entrenar', Icon: IconTrain },
+  { href: '/rutina', label: 'Rutina', Icon: IconRoutine },
   { href: '/historial', label: 'Historial', Icon: IconHistory },
   { href: '/progreso', label: 'Progreso', Icon: IconChart },
   { href: '/ejercicios', label: 'Ejercicios', Icon: IconList },
 ];
 
-export function AppNav({ name, isDemo }: { name: string; isDemo: boolean }) {
+export function AppNav({ name, isDemo, isAdmin }: { name: string; isDemo: boolean; isAdmin: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const active = (href: string) => path === href || path.startsWith(href + '/');
@@ -33,7 +34,8 @@ export function AppNav({ name, isDemo }: { name: string; isDemo: boolean }) {
             ))}
           </nav>
           <div className="row" style={{ gap: '0.4rem' }}>
-            <span className="muted" style={{ fontSize: '0.9rem' }}>{name}</span>
+            {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-current={active('/admin') ? 'page' : undefined}><IconShield />Admin</Link>}
+            <Link href="/cuenta" className="muted user-link" title="Mi cuenta">{name}</Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>

@@ -1,0 +1,14 @@
+import { eq } from 'drizzle-orm';
+import { cookies } from 'next/headers';
+import { users } from '@/db/schema';
+import { withUser } from '@/lib/api';
+import { SESSION_COOKIE } from '@/lib/auth';
+import { HttpError } from '@/lib/data';
+
+/** Borra la cuenta y todos sus datos (entrenamientos, series, rutina, ejercicios propios y sesiones). */
+export const DELETE = withUser(async ({ db, userId, req }) => {
+  const body = await req.json().catch(() => ({}));
+  if (body?.confirm !== 'BORRAR') throw new HttpError(400, 'Escribe BORRAR para confirmar');
+  await db.delete(users).where(eq(users.id, userId)); // el resto se borra en cascada
+  (await cookies()).delete(SESSION_COOKIE);
+});

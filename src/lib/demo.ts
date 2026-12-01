@@ -3,6 +3,8 @@ import { and, eq, inArray, lt } from 'drizzle-orm';
 import type { DB } from '@/db';
 import { exercises, sets, users, workouts } from '@/db/schema';
 import { shiftDate } from './data';
+import { applyTemplate } from './routine';
+import { DEMO_ROUTINE } from './templates';
 
 type Plan = { title: string; lifts: { name: string; start: number; step: number; reps: number[] }[] };
 
@@ -11,20 +13,20 @@ const PLANS: Plan[] = [
   { title: 'Pierna', lifts: [
     { name: 'Sentadilla', start: 70, step: 2.5, reps: [5, 5, 5] },
     { name: 'Peso muerto rumano', start: 60, step: 2.5, reps: [8, 8, 8] },
-    { name: 'Zancadas', start: 16, step: 1, reps: [10, 10] },
+    { name: 'Zancadas con mancuernas', start: 16, step: 1, reps: [10, 10] },
     { name: 'Plancha (segundos)', start: 0, step: 0, reps: [45, 45] },
   ] },
   { title: 'Empuje', lifts: [
     { name: 'Press banca', start: 55, step: 1.25, reps: [5, 5, 5] },
     { name: 'Press militar', start: 32.5, step: 1.25, reps: [6, 6, 6] },
-    { name: 'Fondos', start: 0, step: 0, reps: [10, 9, 8] },
-    { name: 'Elevaciones laterales', start: 8, step: 0.5, reps: [12, 12, 12] },
+    { name: 'Fondos en paralelas', start: 0, step: 0, reps: [10, 9, 8] },
+    { name: 'Elevaciones laterales con mancuernas', start: 8, step: 0.5, reps: [12, 12, 12] },
   ] },
   { title: 'Tirón', lifts: [
     { name: 'Peso muerto', start: 90, step: 5, reps: [5, 5] },
-    { name: 'Dominadas', start: 0, step: 0, reps: [6, 6, 5] },
+    { name: 'Dominadas pronas', start: 0, step: 0, reps: [6, 6, 5] },
     { name: 'Remo con barra', start: 50, step: 2.5, reps: [8, 8, 8] },
-    { name: 'Curl de bíceps', start: 10, step: 0.5, reps: [10, 10] },
+    { name: 'Curl de bíceps con barra', start: 10, step: 0.5, reps: [10, 10] },
   ] },
 ];
 
@@ -77,5 +79,6 @@ export async function createDemoUser(db: DB, today: string, passwordHash: string
       if (values.length) await db.insert(sets).values(values);
     }
   }
+  await applyTemplate(db, user.id, DEMO_ROUTINE);
   return user.id;
 }

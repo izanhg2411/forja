@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getDb } from '@/db';
+import { StartRoutineDay } from '@/components/StartRoutineDay';
 import { StartWorkout } from '@/components/StartWorkout';
 import { WorkoutList } from '@/components/WorkoutList';
 import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, todayMadrid } from '@/lib/data';
 import { bigKg, dayMonth } from '@/lib/format';
+import { getRoutine, weekdayOf } from '@/lib/routine';
 
 export const metadata: Metadata = { title: 'Entrenar' };
 
@@ -13,7 +15,10 @@ export default async function TrainPage() {
   const user = (await getUser())!;
   const db = await getDb();
   const today = todayMadrid();
-  const [stats, recent] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4)]);
+  const [stats, recent, routine] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id)]);
+  const wd = weekdayOf(today);
+  const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
+  const next = routine && [1, 2, 3, 4, 5, 6].map((k) => routine.days.find((d) => d.weekday === ((wd - 1 + k) % 7) + 1)).find((d) => d && d.items.length);
   const todays = recent.find((w) => w.date === today);
   const maxWeek = Math.max(3, ...stats.weeks.map((w) => w.count));
   const maxMuscle = Math.max(1, ...stats.muscles.map((m) => m.sets));
@@ -27,8 +32,29 @@ export default async function TrainPage() {
         </div>
         {todays
           ? <Link href={`/entrenar/${todays.id}`} className="btn btn-primary">Continuar el de hoy</Link>
-          : <StartWorkout today={today} />}
+          : plan?.items.length ? <StartRoutineDay weekday={wd} today={today} /> : <StartWorkout today={today} />}
       </div>
+
+      <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
+        <div className="row between">
+          <h2 id="hoy-toca">{plan?.items.length ? <>Hoy toca: <span style={{ color: 'var(--accent)' }}>{plan.title || plan.label}</span></> : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
+          <Link href="/rutina" className="btn btn-ghost btn-sm">{routine ? 'Editar rutina' : 'Crear rutina'}</Link>
+        </div>
+        {plan?.items.length ? (
+          <>
+            <ol className="plan-list" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+              {plan.items.map((it) => (
+                <li key={it.id} className="plan-item"><span>{it.name}</span><span className="num muted">{it.sets}×{it.reps}</span></li>
+              ))}
+            </ol>
+          </>
+        ) : routine ? (
+          <p className="muted">{next ? <>Lo siguiente es el <strong>{next.label.toLowerCase()}</strong>: {next.title || 'entrenamiento'} ({next.items.length} ejercicios). </> : 'Tu rutina aún no tiene ejercicios. '}
+            Si hoy quieres entrenar igualmente, empieza un entrenamiento libre.</p>
+        ) : (
+          <p className="muted">Guarda tu semana fija (qué ejercicios haces cada día) y la app te dirá cada día lo que toca.</p>
+        )}
+      </section>
 
       <section className="stats" aria-label="Resumen">
         <div className="stat"><div className="value num">{stats.streakWeeks}</div><div className="label">semanas seguidas entrenando</div></div>

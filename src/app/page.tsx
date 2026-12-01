@@ -83,7 +83,7 @@ export default async function Home() {
 
       <footer className="container dim" style={{ padding: '2.5rem 0', fontSize: '0.88rem' }}>
         Proyecto de portfolio de Izan · Next.js, PostgreSQL y Drizzle ORM ·{' '}
-        <a href="https://github.com/izanhg2411/forja">Código en GitHub</a>
+        <a href="https://github.com/izanhg2411/forja">Código en GitHub</a> · <Link href="/privacidad">Privacidad</Link>
       </footer>
     </div>
   );

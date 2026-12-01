@@ -18,4 +18,8 @@ export const IconCopy = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><re
 export const IconTrophy = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M9.5 17h5" /></svg>);
 export const IconTimer = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M10 2h4" /></svg>);
 export const IconLogout = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>);
+export const IconRoutine = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14l2 2 4-4" /></svg>);
+export const IconShield = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>);
+export const IconUp = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 15 6-6 6 6" /></svg>);
+export const IconDown = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 9 6 6 6-6" /></svg>);
 export const IconArrow = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);

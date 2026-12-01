@@ -5,12 +5,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Exercise, Workout } from '@/db/schema';
 import { e1rm, round1 } from '@/lib/calc';
 import { bigKg, kg, longDate } from '@/lib/format';
+import { ExerciseSelect } from './ExerciseSelect';
 import { IconCopy, IconPlus, IconTimer, IconTrash, IconTrophy } from './icons';
 
 type SetRow = { id: number; exerciseId: number; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean };
 type Group = { exerciseId: number; name: string; muscle: string; sets: SetRow[] };
 type Detail = { workout: Workout; groups: Group[] };
 type Last = Record<number, { weight: number; reps: number; date: string }>;
+type PlanItem = { id: number; exerciseId: number; name: string; sets: number; reps: string };
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
@@ -21,11 +23,14 @@ async function api(url: string, method: string, body?: unknown) {
   return data;
 }
 
-export function WorkoutLogger({ initial, exercises, last }: { initial: Detail; exercises: Exercise[]; last: Last }) {
+export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Detail; exercises: Exercise[]; last: Last; plan: PlanItem[] | null }) {
   const router = useRouter();
   const [workout, setWorkout] = useState(initial.workout);
   const [groups, setGroups] = useState(initial.groups);
-  const firstEx = initial.groups.at(-1)?.exerciseId ?? exercises[0]?.id ?? 0;
+  // con plan: el primer ejercicio del plan que aún no esté completo; sin plan: el último usado
+  const doneOf = (gs: Group[], exId: number) => gs.find((g) => g.exerciseId === exId)?.sets.length ?? 0;
+  const firstEx = plan?.find((p) => doneOf(initial.groups, p.exerciseId) < p.sets)?.exerciseId
+    ?? initial.groups.at(-1)?.exerciseId ?? plan?.[0]?.exerciseId ?? exercises[0]?.id ?? 0;
   const [exerciseId, setExerciseId] = useState(firstEx);
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState('');
@@ -38,11 +43,7 @@ export function WorkoutLogger({ initial, exercises, last }: { initial: Detail; e
   const [now, setNow] = useState(() => Date.now());
   const weightRef = useRef<HTMLInputElement>(null);
 
-  const byMuscle = useMemo(() => {
-    const m = new Map<string, Exercise[]>();
-    for (const e of exercises) m.set(e.muscle, [...(m.get(e.muscle) ?? []), e]);
-    return [...m];
-  }, [exercises]);
+  const options = useMemo(() => exercises.map((e) => ({ id: e.id, name: e.name, muscle: e.muscle, equipment: e.equipment })), [exercises]);
 
   // Propone peso y repeticiones: última serie de hoy de ese ejercicio, o la del último día
   function suggestionFor(exId: number) {
@@ -162,6 +163,33 @@ export function WorkoutLogger({ initial, exercises, last }: { initial: Detail; e
         </div>
       </div>
 
+      {plan && plan.length > 0 && (
+        <section className="card stack" style={{ gap: '0.6rem' }} aria-label="Plan de hoy">
+          <div className="row between">
+            <span className="eyebrow">Plan de hoy</span>
+            <span className="muted num" style={{ fontSize: '0.9rem' }}>
+              {plan.filter((p) => doneOf(groups, p.exerciseId) >= p.sets).length}/{plan.length} ejercicios
+            </span>
+          </div>
+          <ol className="plan-list" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))' }}>
+            {plan.map((p) => {
+              const done = doneOf(groups, p.exerciseId);
+              const complete = done >= p.sets;
+              return (
+                <li key={p.id}>
+                  <button type="button" className={`plan-item plan-pick${complete ? ' done' : ''}`} aria-pressed={exerciseId === p.exerciseId}
+                    onClick={() => pick(p.exerciseId)}>
+                    <span>{complete && <span className="check" aria-hidden="true">✓ </span>}{p.name}
+                      <span className="meta" style={{ display: 'block' }}>Objetivo {p.sets} × {p.reps}</span></span>
+                    <span className="num" aria-label={`${done} de ${p.sets} series`}>{done}/{p.sets}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
       {groups.length === 0 && (
         <div className="card empty">
           <IconTrophy />
@@ -230,14 +258,7 @@ export function WorkoutLogger({ initial, exercises, last }: { initial: Detail; e
             : <button type="button" className="btn btn-sm btn-ghost" onClick={() => startRest(90)}><IconTimer />Descanso 1:30</button>}
         </div>
         <div className="logger-grid">
-          <div className="field ex">
-            <label htmlFor="exercise">Ejercicio</label>
-            <select id="exercise" className="input" value={exerciseId} onChange={(e) => setExerciseId(Number(e.target.value))}>
-              {byMuscle.map(([muscle, list]) => (
-                <optgroup key={muscle} label={muscle}>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-              ))}
-            </select>
-          </div>
+          <div className="ex"><ExerciseSelect id="exercise" options={options} value={exerciseId} onChange={setExerciseId} /></div>
           <div className="field">
             <label htmlFor="weight">Peso (kg)</label>
             <div className="stepper">
