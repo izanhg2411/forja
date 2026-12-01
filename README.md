@@ -2,6 +2,8 @@
 
 **Registro de entrenamientos de fuerza.** Apunta cada serie en segundos, detecta tus récords automáticamente y mira tu progreso en cada ejercicio.
 
+**Pruébala:** https://forja-theta-coral.vercel.app (botón «Probar la demo», sin registrarse)
+
 Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz, API REST, base de datos PostgreSQL, autenticación propia y pruebas automáticas.
 
 ## Qué hace
