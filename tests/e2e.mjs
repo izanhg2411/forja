@@ -1,0 +1,90 @@
+// Prueba de extremo a extremo: arranca la app compilada sobre una base de datos nueva
+// y recorre el flujo real en Chrome. Uso: npm run build && npm run test:e2e
+import { spawn } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
+mkdirSync('tests/output', { recursive: true });
+import { chromium } from 'playwright';
+
+const PORT = 3211, B = `http://localhost:${PORT}`;
+const DIR = './.pglite-test';
+rmSync(DIR, { recursive: true, force: true });
+// si el puerto ya está ocupado, la prueba iría contra otro servidor: mejor parar
+if (await fetch(B).then(() => true, () => false)) { console.error(`El puerto ${PORT} ya está en uso.`); process.exit(1); }
+const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR }, stdio: 'ignore', detached: true });
+let browser, page;
+const ok = (cond, msg) => { if (!cond) throw new Error('FALLO: ' + msg); console.log('✓', msg); };
+
+try {
+  for (let i = 0; i < 60; i++) { try { if ((await fetch(B)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
+  browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  const errors = [];
+  // los 400 esperados (p. ej. contraseña corta) aparecen como «Failed to load resource»: no son fallos
+  page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push('console: ' + m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  globalThis.__errs = errors;
+
+  await page.goto(B + '/progreso');
+  ok(page.url().includes('/entrar?next=%2Fprogreso'), 'sin sesión redirige a entrar');
+
+  await page.goto(B + '/registro');
+  await page.fill('#name', 'Prueba');
+  await page.fill('#email', `e2e${Date.now()}@test.es`);
+  await page.fill('#password', 'corta');
+  await page.click('button:has-text("Crear cuenta")');
+  ok(await page.locator('p.error').textContent() === 'La contraseña necesita al menos 8 caracteres', 'valida la contraseña');
+  await page.fill('#password', 'contraseña-larga');
+  await page.click('button:has-text("Crear cuenta")');
+  await page.waitForURL('**/entrenar');
+  ok(await page.getByRole('heading', { name: 'Tu primer entrenamiento' }).isVisible(), 'registro y panel vacío');
+
+  await page.getByRole('button', { name: 'Empezar entrenamiento' }).first().click();
+  await page.waitForURL(/\/entrenar\/\d+$/);
+  await page.selectOption("#exercise", { label: "Sentadilla" }, { timeout: 8000 });
+  await page.fill('#weight', '80'); await page.fill('#reps', '5');
+  await page.click('button:has-text("Guardar serie")');
+  await page.locator('.set-table tbody tr').first().waitFor();
+  ok(await page.locator('.set-table tbody tr').count() === 1, 'guarda la primera serie');
+  ok(await page.locator('.timer.running').isVisible(), 'arranca el temporizador de descanso');
+
+  await page.getByRole('button', { name: 'Añadir 2,5 kg' }).click();
+  ok(await page.inputValue('#weight') === '82.5', 'el botón + suma 2,5 kg');
+  await page.click('button:has-text("Guardar serie")');
+  await page.locator('.toast').waitFor();
+  ok((await page.locator('.toast').textContent()).includes('Nuevo récord en Sentadilla'), 'avisa de récord');
+  ok(await page.locator('tr.record').count() === 2, 'marca las dos series como récord');
+
+  await page.getByRole('button', { name: 'Borrar serie 2' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.set-table tbody tr').length === 1);
+  ok(true, 'borra una serie');
+
+  await page.goto(B + '/progreso');
+  ok(await page.locator('#ex-pick option:checked').textContent() === 'Sentadilla (1 sesión)', 'progreso muestra el ejercicio');
+  ok(await page.locator('svg.chart').isVisible(), 'dibuja la gráfica');
+
+  await page.goto(B + '/ejercicios');
+  await page.fill('#ex-name', 'Press Arnold');
+  await page.selectOption('#ex-muscle', 'Hombro');
+  await page.click('button:has-text("Añadir")');
+  await page.getByText('Press Arnold').waitFor();
+  ok(true, 'crea un ejercicio propio');
+
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await page.waitForURL(B + '/');
+  await page.getByRole('button', { name: 'Probar la demo' }).click();
+  await page.waitForURL('**/entrenar');
+  ok(await page.getByText('Estás en una cuenta de demostración').isVisible(), 'la demo entra con datos de ejemplo');
+  ok(await page.locator('.workout-item').count() === 4, 'la demo muestra entrenamientos recientes');
+
+  ok(errors.length === 0, 'sin errores de JavaScript en la página');
+  console.log('\nTodo correcto.');
+} catch (e) {
+  console.error(e.message); process.exitCode = 1;
+  await page?.screenshot({ path: 'tests/output/fallo.png', fullPage: true }).catch(() => {});
+  console.error('Errores en la página:', (globalThis.__errs ?? []).slice(0, 5));
+  console.error('URL al fallar:', page?.url(), '· captura en tests/output/fallo.png');
+} finally {
+  await browser?.close();
+  try { process.kill(-server.pid); } catch { server.kill(); }
+  rmSync(DIR, { recursive: true, force: true });
+}

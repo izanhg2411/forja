@@ -1,0 +1,21 @@
+// Iconos SVG propios (trazo 2px), sin dependencias.
+type P = { className?: string };
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
+export const Logo = ({ className }: P) => (
+  <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+    <rect x="2" y="2" width="28" height="28" rx="8" fill="#ff8a3d" />
+    <path d="M9 21h14M11 21v-4a5 5 0 0 1 10 0v4M16 8v4" stroke="#1a0d03" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+  </svg>
+);
+export const IconTrain = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" /></svg>);
+export const IconHistory = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>);
+export const IconChart = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M3 20h18M5 16l4.5-5 4 3L20 6" /></svg>);
+export const IconList = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>);
+export const IconPlus = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>);
+export const IconTrash = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>);
+export const IconCopy = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>);
+export const IconTrophy = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M9.5 17h5" /></svg>);
+export const IconTimer = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M10 2h4" /></svg>);
+export const IconLogout = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>);
+export const IconArrow = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);

@@ -1,0 +1,21 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+// Comprobación rápida: sin cookie de sesión no se entra a la app.
+// La validación real de la sesión se hace en el servidor (getUser) en cada página y API.
+const PROTECTED = ['/entrenar', '/historial', '/progreso', '/ejercicios'];
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hasSession = request.cookies.has('forja_session');
+  if (!hasSession && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/entrar';
+    url.search = `?next=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/entrenar/:path*', '/historial/:path*', '/progreso/:path*', '/ejercicios/:path*'],
+};

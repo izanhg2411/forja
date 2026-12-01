@@ -1,0 +1,76 @@
+# Forja
+
+**Registro de entrenamientos de fuerza.** Apunta cada serie en segundos, detecta tus récords automáticamente y mira tu progreso en cada ejercicio.
+
+Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz, API REST, base de datos PostgreSQL, autenticación propia y pruebas automáticas.
+
+## Qué hace
+
+- **Registro rápido en el gimnasio**: botones grandes de ±2,5 kg y ±1 repetición, «repetir serie» con un toque, propuesta automática del peso y las repeticiones de la última vez y temporizador de descanso con vibración.
+- **Récords automáticos**: calcula el 1RM estimado con la fórmula de Epley (peso × (1 + reps / 30)) y marca cada serie que supera tu mejor marca anterior.
+- **Progreso**: gráfica por ejercicio (1RM estimado, peso máximo o volumen), récords, cambio desde el inicio y tabla de sesiones.
+- **Panel**: racha de semanas seguidas, entrenamientos y volumen de los últimos 28 días, entrenamientos por semana y series por grupo muscular.
+- **Catálogo de ejercicios**: 18 ejercicios base y los que añada cada usuario.
+- **Modo demo**: crea una cuenta temporal con 10 semanas de entrenamientos de ejemplo (con progresión, una semana de descarga y un día perdido). Se borra a las 24 horas.
+- **Instalable (PWA)** en el móvil, con página sin conexión.
+
+## Tecnologías
+
+| Parte | Elección |
+| --- | --- |
+| Framework | Next.js 16 (App Router, componentes de servidor, rutas de API) y React 19 |
+| Lenguaje | TypeScript en modo estricto |
+| Base de datos | PostgreSQL: Neon en producción y PGlite (PostgreSQL embebido) en local y en pruebas |
+| ORM y migraciones | Drizzle ORM y drizzle-kit |
+| Validación | Zod, con mensajes en español |
+| Gráficas | SVG hecho a mano, sin librerías |
+| Pruebas | Vitest (unitarias e integración contra PostgreSQL real) y Playwright (extremo a extremo) |
+
+## Seguridad
+
+- Contraseñas con **bcrypt**. Sesiones con token aleatorio de 256 bits en una cookie `httpOnly` y `SameSite=Lax`; en la base de datos solo se guarda su hash SHA-256.
+- **Cada consulta filtra por el usuario de la sesión**: nadie puede ver, cambiar ni borrar datos de otro (hay pruebas que lo comprueban).
+- Las peticiones que cambian datos se rechazan si vienen de otro origen (protección CSRF).
+- Límite de intentos de inicio de sesión y mismo tiempo de respuesta exista o no el correo.
+- Cabeceras de seguridad (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+
+## Arrancarla en local
+
+Necesitas Node.js 20 o superior. No hace falta instalar PostgreSQL: sin `DATABASE_URL` la app usa PGlite y crea la base de datos en la carpeta `.pglite`.
+
+```bash
+npm install
+npm run dev
+```
+
+Abre http://localhost:3000 y pulsa **Probar la demo**.
+
+## Pruebas
+
+```bash
+npm run lint       # comprobación de tipos
+npm test           # unitarias e integración (PostgreSQL en memoria)
+npm run build && npm run test:e2e   # extremo a extremo en Chrome
+```
+
+La integración continua de GitHub Actions ejecuta las cuatro en cada cambio.
+
+## Despliegue
+
+En Vercel con una base de datos de Neon: basta con definir `DATABASE_URL`. El comando `vercel-build` aplica las migraciones antes de compilar.
+
+## Estructura
+
+```
+src/
+  app/            páginas y rutas de la API (/api/...)
+  components/     componentes de React
+  db/             esquema de Drizzle, conexión y ejercicios base
+  lib/            autenticación, acceso a datos, cálculos y validación
+drizzle/          migraciones SQL
+tests/            pruebas
+```
+
+## Nota
+
+Desarrollada con ayuda de un asistente de IA (Claude), revisando y probando cada parte.

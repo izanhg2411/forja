@@ -1,0 +1,10 @@
+node_modules
+.next
+.pglite
+.pglite-test
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+tests/output
+.vercel
