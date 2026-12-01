@@ -212,3 +212,9 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .prose { display: grid; gap: 0.8rem; max-width: 46rem; }
 .prose h2 { margin-top: 0.8rem; }
 .prose p, .prose li { color: var(--muted); }
+
+/* ---------- Amigos ---------- */
+.avatar-sm { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--accent-soft); color: var(--accent); font-family: var(--display); }
+.friend-item { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; text-decoration: none; }
+.friend-item:hover { border-color: #3b4048; }
+.nav-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.7rem; font-weight: 800; display: inline-grid; place-items: center; }

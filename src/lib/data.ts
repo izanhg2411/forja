@@ -61,24 +61,27 @@ export async function deleteWorkout(db: DB, userId: string, id: number) {
   await db.delete(workouts).where(eq(workouts.id, id));
 }
 
-export type SetRow = { id: number; exerciseId: number; exerciseName: string; muscle: string; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean };
+export type SetRow = { id: number; exerciseId: number; exerciseName: string; muscle: string; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean; restSec: number | null };
 
 /** Entrenamiento con sus series, agrupadas por ejercicio y con los récords marcados. */
 export async function getWorkoutDetail(db: DB, userId: string, id: number) {
   const workout = await getOwnedWorkout(db, userId, id);
   const rows = await db.select({
     id: sets.id, exerciseId: sets.exerciseId, exerciseName: exercises.name, muscle: exercises.muscle,
-    weight: sets.weight, reps: sets.reps, rpe: sets.rpe,
+    weight: sets.weight, reps: sets.reps, rpe: sets.rpe, createdAt: sets.createdAt,
   }).from(sets).innerJoin(exercises, eq(exercises.id, sets.exerciseId))
     .where(eq(sets.workoutId, id)).orderBy(asc(sets.id));
 
   const recordIds = await recordSetIds(db, userId, [...new Set(rows.map((r) => r.exerciseId))]);
   const groups: { exerciseId: number; name: string; muscle: string; sets: SetRow[] }[] = [];
-  for (const r of rows) {
+  rows.forEach((r, i) => {
     let g = groups.find((x) => x.exerciseId === r.exerciseId);
     if (!g) { g = { exerciseId: r.exerciseId, name: r.exerciseName, muscle: r.muscle, sets: [] }; groups.push(g); }
-    g.sets.push({ ...r, e1rm: e1rm(r.weight, r.reps), isRecord: recordIds.has(r.id) });
-  }
+    // descanso: tiempo desde la serie anterior del entrenamiento (si es razonable: entre 5 s y 15 min)
+    const gap = i > 0 ? Math.round((r.createdAt.getTime() - rows[i - 1].createdAt.getTime()) / 1000) : null;
+    const { createdAt: _c, ...rest } = r;
+    g.sets.push({ ...rest, e1rm: e1rm(r.weight, r.reps), isRecord: recordIds.has(r.id), restSec: gap != null && gap >= 5 && gap <= 900 ? gap : null });
+  });
   const volume = round1(rows.reduce((s, r) => s + r.weight * r.reps, 0));
   return { workout, groups, totals: { sets: rows.length, volume, exercises: groups.length } };
 }

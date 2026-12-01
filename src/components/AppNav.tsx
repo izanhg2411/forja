@@ -1,17 +1,20 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { IconChart, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Logo } from './icons';
+import { IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Logo } from './icons';
 
 const LINKS = [
   { href: '/entrenar', label: 'Entrenar', Icon: IconTrain },
   { href: '/rutina', label: 'Rutina', Icon: IconRoutine },
   { href: '/historial', label: 'Historial', Icon: IconHistory },
   { href: '/progreso', label: 'Progreso', Icon: IconChart },
+  { href: '/amigos', label: 'Amigos', Icon: IconFriends },
   { href: '/ejercicios', label: 'Ejercicios', Icon: IconList },
 ];
+// en el móvil caben 5 pestañas: Ejercicios se abre desde Rutina y desde Mi cuenta
+const MOBILE = LINKS.filter((l) => l.href !== '/ejercicios');
 
-export function AppNav({ name, isDemo, isAdmin }: { name: string; isDemo: boolean; isAdmin: boolean }) {
+export function AppNav({ name, isDemo, isAdmin, pending = 0 }: { name: string; isDemo: boolean; isAdmin: boolean; pending?: number }) {
   const path = usePathname();
   const router = useRouter();
   const active = (href: string) => path === href || path.startsWith(href + '/');
@@ -30,7 +33,8 @@ export function AppNav({ name, isDemo, isAdmin }: { name: string; isDemo: boolea
           <Link href="/entrenar" className="logo"><Logo className="logo-mark" />Forja</Link>
           <nav className="nav desktop" aria-label="Principal">
             {LINKS.map(({ href, label, Icon }) => (
-              <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}</Link>
+              <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}
+                {href === '/amigos' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
             ))}
           </nav>
           <div className="row" style={{ gap: '0.4rem' }}>
@@ -41,8 +45,9 @@ export function AppNav({ name, isDemo, isAdmin }: { name: string; isDemo: boolea
         </div>
       </header>
       <nav className="tabbar" aria-label="Principal">
-        {LINKS.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}</Link>
+        {MOBILE.map(({ href, label, Icon }) => (
+          <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} style={{ position: 'relative' }}><Icon />{label}
+            {href === '/amigos' && pending > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: '22%' }} aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
         ))}
       </nav>
     </>

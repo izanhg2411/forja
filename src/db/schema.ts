@@ -10,6 +10,7 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash').notNull(),
   isDemo: boolean('is_demo').notNull().default(false),
   isAdmin: boolean('is_admin').notNull().default(false),
+  lastActiveAt: timestamp('last_active_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);
 
@@ -83,6 +84,20 @@ export const routineItems = pgTable('routine_items', {
   sets: integer('sets').notNull().default(3),
   reps: text('reps').notNull().default('8-12'),
 }, (t) => [index('routine_items_day_idx').on(t.dayId)]);
+
+// ---------- Amigos ----------
+
+/** Solicitud de amistad: pending hasta que el otro la acepta. Una fila por pareja. */
+export const friendships = pgTable('friendships', {
+  id: serial('id').primaryKey(),
+  requesterId: uuid('requester_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  addresseeId: uuid('addressee_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  status: text('status').$type<'pending' | 'accepted'>().notNull().default('pending'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('friendships_pair_idx').on(sql`least(${t.requesterId}, ${t.addresseeId})`, sql`greatest(${t.requesterId}, ${t.addresseeId})`),
+  index('friendships_addressee_idx').on(t.addresseeId),
+]);
 
 export type User = typeof users.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;

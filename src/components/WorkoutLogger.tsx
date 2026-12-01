@@ -8,7 +8,7 @@ import { bigKg, kg, longDate } from '@/lib/format';
 import { ExerciseSelect } from './ExerciseSelect';
 import { IconCopy, IconPlus, IconTimer, IconTrash, IconTrophy } from './icons';
 
-type SetRow = { id: number; exerciseId: number; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean };
+type SetRow = { id: number; exerciseId: number; weight: number; reps: number; rpe: number | null; e1rm: number; isRecord: boolean; restSec?: number | null };
 type Group = { exerciseId: number; name: string; muscle: string; sets: SetRow[] };
 type Detail = { workout: Workout; groups: Group[] };
 type Last = Record<number, { weight: number; reps: number; date: string }>;

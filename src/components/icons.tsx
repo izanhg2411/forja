@@ -22,4 +22,5 @@ export const IconRoutine = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}>
 export const IconShield = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>);
 export const IconUp = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 15 6-6 6 6" /></svg>);
 export const IconDown = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 9 6 6 6-6" /></svg>);
+export const IconFriends = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></svg>);
 export const IconArrow = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);

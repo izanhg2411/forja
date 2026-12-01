@@ -5,6 +5,7 @@ import { and, eq, gt, lt } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { getDb } from '@/db';
 import { sessions, users, type User } from '@/db/schema';
+import { touchActivity } from './social';
 
 export const SESSION_COOKIE = 'forja_session';
 const SESSION_DAYS = 30;
@@ -53,10 +54,15 @@ export async function getUser(): Promise<SessionUser | null> {
   if (!token) return null;
   const db = await getDb();
   const rows = await db
-    .select({ id: users.id, name: users.name, email: users.email, isDemo: users.isDemo, isAdmin: users.isAdmin })
+    .select({ id: users.id, name: users.name, email: users.email, isDemo: users.isDemo, isAdmin: users.isAdmin, lastActiveAt: users.lastActiveAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())))
     .limit(1);
-  return rows[0] ?? null;
+  const u = rows[0];
+  if (!u) return null;
+  // «conectado ahora»: se apunta como mucho una vez por minuto
+  await touchActivity(db, u.id, u.lastActiveAt).catch(() => {});
+  const { lastActiveAt: _l, ...user } = u;
+  return user;
 }

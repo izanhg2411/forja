@@ -90,6 +90,42 @@ try {
   await page.getByText('Remo Meadows').waitFor();
   ok(true, 'crea un ejercicio propio');
 
+  // amigos: otra persona se registra, busca y manda solicitud; la primera la acepta
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const p2 = await ctx2.newPage();
+  await p2.goto(B + '/registro');
+  await p2.fill('#name', 'Amiga');
+  await p2.fill('#email', `amiga${Date.now()}@test.es`);
+  await p2.fill('#password', 'contraseña-larga');
+  await p2.click('button:has-text("Crear cuenta")');
+  await p2.waitForURL('**/entrenar');
+  await p2.goto(B + '/amigos');
+  await p2.fill('#buscar', 'Prueba');
+  await p2.getByRole('button', { name: 'Añadir' }).first().click();
+  await p2.getByText('Solicitud enviada').first().waitFor();
+  ok(true, 'busca por nombre y envía solicitud de amistad');
+  await page.goto(B + '/amigos');
+  ok(await page.locator('.tabbar .nav-badge').textContent() === '1', 'aparece el aviso de solicitud pendiente');
+  await page.getByRole('button', { name: 'Aceptar' }).click();
+  await page.locator('.friend-item').first().waitFor();
+  ok((await page.locator('.friend-item').first().textContent()).includes('Amiga'), 'acepta y ya son amigos');
+  ok((await page.locator('.friend-item').first().textContent()).includes('Hace') || (await page.locator('.friend-item').first().textContent()).includes('Conectado'), 'se ve si está conectado');
+  await page.locator('.friend-item').first().click();
+  await page.waitForURL(/\/amigos\/[0-9a-f-]{36}$/);
+  ok(await page.getByRole('heading', { name: 'Racha' }).isVisible(), 'abre el perfil del amigo con su racha');
+  // un desconocido no puede ver perfiles ajenos
+  const ctx3 = await browser.newContext();
+  const p3 = await ctx3.newPage();
+  await p3.goto(B + '/registro');
+  await p3.fill('#name', 'Extraño');
+  await p3.fill('#email', `x${Date.now()}@test.es`);
+  await p3.fill('#password', 'contraseña-larga');
+  await p3.click('button:has-text("Crear cuenta")');
+  await p3.waitForURL('**/entrenar');
+  await p3.goto(page.url());
+  ok(await p3.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'quien no es amigo no ve el perfil');
+  await ctx2.close(); await ctx3.close();
+
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.waitForURL(B + '/');
   await page.getByRole('button', { name: 'Probar la demo' }).click();

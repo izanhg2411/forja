@@ -5,9 +5,12 @@ import { getDb } from '@/db';
 import { CopyRoutineButton } from '@/components/CopyRoutineButton';
 import { getUser } from '@/lib/auth';
 import { adminUser } from '@/lib/admin';
-import { getWorkoutDetail, listWorkouts } from '@/lib/data';
-import { bigKg, kg, longDate } from '@/lib/format';
+import { getWorkoutDetail, listWorkouts, todayMadrid } from '@/lib/data';
+import { bigKg, kg } from '@/lib/format';
 import { getRoutine } from '@/lib/routine';
+import { WorkoutDetails } from '@/components/WorkoutDetails';
+import { OnlineDot, StreakBadge, streakMessage } from '@/components/StreakBadge';
+import { isOnline, lastSeenText, publicProfile, userStreak } from '@/lib/social';
 
 export const metadata: Metadata = { title: 'Usuario · Admin' };
 
@@ -20,7 +23,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const db = await getDb();
   const info = await adminUser(db, id);
   if (!info) notFound();
-  const [workouts, routine] = await Promise.all([listWorkouts(db, id, 60), getRoutine(db, id)]);
+  const today = todayMadrid();
+  const [workouts, routine, streak, prof] = await Promise.all([listWorkouts(db, id, 60), getRoutine(db, id), userStreak(db, id, today), publicProfile(db, id)]);
   const details = await Promise.all(workouts.slice(0, 30).map((w) => getWorkoutDetail(db, id, w.id)));
   const { user } = info;
   const me = await getUser();
@@ -32,6 +36,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <p className="eyebrow">{user.isDemo ? 'Cuenta demo' : user.isAdmin ? 'Administrador' : 'Usuario'}</p>
         <h1>{user.name}</h1>
         <p className="muted" style={{ marginTop: '0.4rem' }}>{user.email} · registrado el {dt.format(user.createdAt)}</p>
+        <p className="row" style={{ marginTop: '0.4rem', gap: '1rem' }}>
+          <OnlineDot online={isOnline(prof?.lastActiveAt ?? null)} label={lastSeenText(prof?.lastActiveAt ?? null)} />
+          <StreakBadge s={streak} size="sm" /> <span className="dim" style={{ fontSize: '0.85rem' }}>{streakMessage(streak, false, today)}</span>
+        </p>
       </div>
 
       <section className="stats" aria-label="Resumen">
@@ -70,24 +78,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
       <section className="stack" style={{ gap: '0.8rem' }}>
         <h2>Entrenamientos {workouts.length > 30 && <span className="dim" style={{ fontSize: '0.9rem', textTransform: 'none' }}>· últimos 30</span>}</h2>
-        {details.length === 0 && <div className="card empty"><p>Todavía no ha entrenado.</p></div>}
-        {details.map(({ workout, groups, totals }) => (
-          <details key={workout.id} className="card">
-            <summary style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <span><strong>{workout.title || 'Entrenamiento'}</strong> <span className="muted">· {longDate(workout.date)}</span></span>
-              <span className="muted num">{totals.sets} series · {bigKg(totals.volume)}</span>
-            </summary>
-            <div className="stack" style={{ gap: '0.8rem', marginTop: '0.8rem' }}>
-              {groups.map((g) => (
-                <div key={g.exerciseId}>
-                  <strong style={{ fontSize: '0.95rem' }}>{g.name}</strong>
-                  <span className="muted" style={{ fontSize: '0.9rem' }}> · {g.sets.map((s) => `${s.weight > 0 ? kg(s.weight) + ' kg' : 'Corporal'} × ${s.reps}${s.isRecord ? ' (PR)' : ''}`).join(' · ')}</span>
-                </div>
-              ))}
-              {workout.notes && <p className="muted" style={{ fontStyle: 'italic' }}>«{workout.notes}»</p>}
-            </div>
-          </details>
-        ))}
+        <WorkoutDetails details={details} />
       </section>
     </div>
   );

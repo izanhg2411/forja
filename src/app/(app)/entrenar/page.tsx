@@ -8,6 +8,8 @@ import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, todayMadrid } from '@/lib/data';
 import { bigKg, dayMonth } from '@/lib/format';
 import { getRoutine, weekdayOf } from '@/lib/routine';
+import { userStreak } from '@/lib/social';
+import { StreakBadge, streakMessage } from '@/components/StreakBadge';
 
 export const metadata: Metadata = { title: 'Entrenar' };
 
@@ -15,7 +17,7 @@ export default async function TrainPage() {
   const user = (await getUser())!;
   const db = await getDb();
   const today = todayMadrid();
-  const [stats, recent, routine] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id)]);
+  const [stats, recent, routine, streak] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today)]);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
   const next = routine && [1, 2, 3, 4, 5, 6].map((k) => routine.days.find((d) => d.weekday === ((wd - 1 + k) % 7) + 1)).find((d) => d && d.items.length);
@@ -34,6 +36,12 @@ export default async function TrainPage() {
           ? <Link href={`/entrenar/${todays.id}`} className="btn btn-primary">Continuar el de hoy</Link>
           : plan?.items.length ? <StartRoutineDay weekday={wd} today={today} /> : <StartWorkout today={today} />}
       </div>
+
+      {(streak.status === 'at_risk' || streak.status === 'train_today' || streak.status === 'no_routine') && (
+        <p className="card" role="status" style={{ borderColor: streak.status === 'at_risk' ? 'var(--bad)' : 'var(--accent)', color: streak.status === 'at_risk' ? 'var(--bad)' : 'var(--text)', padding: '0.8rem 1rem' }}>
+          {streak.status === 'at_risk' ? '🔥 ' : ''}{streakMessage(streak, true, today)}
+        </p>
+      )}
 
       <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
         <div className="row between">
@@ -57,7 +65,7 @@ export default async function TrainPage() {
       </section>
 
       <section className="stats" aria-label="Resumen">
-        <div className="stat"><div className="value num">{stats.streakWeeks}</div><div className="label">semanas seguidas entrenando</div></div>
+        <div className="stat"><div className="value"><StreakBadge s={streak} /></div><div className="label">racha · mejor {streak.best} {streak.best === 1 ? 'día' : 'días'}</div></div>
         <div className="stat"><div className="value num">{stats.last28Workouts}</div><div className="label">entrenamientos en 28 días</div></div>
         <div className="stat"><div className="value num">{bigKg(stats.last28Volume)}</div><div className="label">volumen en 28 días</div></div>
         <div className="stat"><div className="value num">{stats.totalWorkouts}</div><div className="label">entrenamientos en total</div></div>

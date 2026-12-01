@@ -15,7 +15,7 @@ export default async function RoutinePage() {
   return (
     <div className="stack" style={{ gap: '1.5rem' }}>
       <div>
-        <h1>Mi rutina</h1>
+        <div className="row between"><h1>Mi rutina</h1><a href="/ejercicios" className="btn btn-sm btn-ghost">Ver ejercicios</a></div>
         <p className="muted" style={{ marginTop: '0.4rem' }}>
           Tu semana fija. Cada día de la app te propone lo que toca y, al empezar, te va marcando las series que llevas.
         </p>
