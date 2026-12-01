@@ -97,6 +97,17 @@ try {
   await page.getByLabel('Plan de hoy').waitFor();
   ok((await page.getByLabel('Plan de hoy').textContent()).includes('Hack squat'), 'el entrenamiento muestra el plan del día');
   ok(await page.inputValue('#title') === 'Pierna', 'el entrenamiento toma el nombre del día');
+  await page.fill('#weight', '100'); await page.fill('#reps', '10');
+  await page.click('button:has-text("Guardar serie")');
+  await page.locator('.set-table tbody tr').first().waitFor();
+  await page.getByRole('button', { name: 'Terminar entrenamiento' }).click();
+  await page.getByText('Nota del entrenamiento').waitFor();
+  ok(/\d+\/10/.test(await page.locator('.review-card').textContent()), 'al terminar da una nota del 1 al 10');
+  ok((await page.locator('.review-card').textContent()).includes('Lo que ha'), 'y una valoración de lo que ha ido bien o ha faltado');
+
+  await page.locator('.mini-cal').click();
+  await page.waitForURL('**/calendario');
+  ok(await page.getByRole('heading', { name: 'Calendario' }).isVisible() && await page.locator('.cal-day.s-done, .cal-day.is-today').count() >= 1, 'el icono abre el calendario con los días de la rutina');
 
   await page.goto(B + '/ejercicios');
   await page.fill('#ex-name', 'Remo Meadows');

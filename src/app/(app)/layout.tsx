@@ -3,6 +3,7 @@ import { AppNav } from '@/components/AppNav';
 import { getDb } from '@/db';
 import { getUser } from '@/lib/auth';
 import { pendingCount } from '@/lib/social';
+import { todayMadrid } from '@/lib/data';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -11,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user.onboardedAt && !user.isDemo) redirect('/bienvenida');
   return (
     <>
-      <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} />
+      <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} today={todayMadrid()} />
       <main className="app-main container">{children}</main>
     </>
   );

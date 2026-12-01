@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { bigKg, dayMonth } from '@/lib/format';
+import { scoreColor } from './ReviewCard';
 
-type W = { id: number; date: string; title: string; setCount: number; volume: number; exerciseNames: string[] };
+type W = { id: number; date: string; title: string; setCount: number; volume: number; exerciseNames: string[]; score?: number | null };
 
 export function WorkoutList({ workouts }: { workouts: W[] }) {
   return (
@@ -18,9 +19,12 @@ export function WorkoutList({ workouts }: { workouts: W[] }) {
                   {w.exerciseNames.length ? w.exerciseNames.join(' · ') : 'Sin series todavía'}
                 </span>
               </span>
-              <span style={{ textAlign: 'right' }}>
+              <span style={{ textAlign: 'right', display: 'flex', gap: '0.7rem', alignItems: 'center' }}>
+                {w.score != null && <span className="score-pill" style={{ background: scoreColor(w.score) }} title={`Nota: ${w.score}/10`} aria-label={`Nota ${w.score} de 10`}>{w.score}</span>}
+                <span>
                 <span className="num">{w.setCount}</span> <span className="dim" style={{ fontSize: '0.85rem' }}>series</span>
                 <span className="dim" style={{ display: 'block', fontSize: '0.85rem' }}>{bigKg(w.volume)}</span>
+                </span>
               </span>
             </Link>
           </li>

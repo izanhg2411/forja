@@ -14,7 +14,9 @@ const LINKS = [
 // en el móvil caben 5 pestañas: Ejercicios se abre desde Rutina y desde Mi cuenta
 const MOBILE = LINKS.filter((l) => l.href !== '/ejercicios');
 
-export function AppNav({ name, isDemo, isAdmin, pending = 0 }: { name: string; isDemo: boolean; isAdmin: boolean; pending?: number }) {
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+export function AppNav({ name, isDemo, isAdmin, pending = 0, today }: { name: string; isDemo: boolean; isAdmin: boolean; pending?: number; today: string }) {
   const path = usePathname();
   const router = useRouter();
   const active = (href: string) => path === href || path.startsWith(href + '/');
@@ -38,6 +40,9 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0 }: { name: string; i
             ))}
           </nav>
           <div className="row" style={{ gap: '0.4rem' }}>
+            <Link href="/calendario" className="mini-cal" aria-label={`Calendario: hoy es ${Number(today.slice(8))} de ${MONTHS[Number(today.slice(5, 7)) - 1]}`} title="Calendario" aria-current={active('/calendario') ? 'page' : undefined}>
+              <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
+            </Link>
             {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-current={active('/admin') ? 'page' : undefined}><IconShield />Admin</Link>}
             <Link href="/perfil" className="muted user-link" title="Mi perfil">{name}</Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>

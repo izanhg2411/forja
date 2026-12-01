@@ -1,0 +1,123 @@
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { DB } from '@/db';
+import * as schema from '@/db/schema';
+import { seedBaseExercises } from '@/db/seed-base';
+import { dayStatus, monthCalendar } from '@/lib/calendar';
+import { addSet, createWorkout, listExercises, listWorkouts } from '@/lib/data';
+import { goalText, parseReps, suggest, type Goal } from '@/lib/goals';
+import { computeReview, finishWorkout, goalsForWorkout } from '@/lib/review';
+import { applyTemplate, startFromRoutine } from '@/lib/routine';
+
+describe('objetivos (doble progresión)', () => {
+  it('lee el rango de repeticiones', () => {
+    expect(parseReps('8-12')).toEqual({ low: 8, high: 12 });
+    expect(parseReps('5')).toEqual({ low: 5, high: 5 });
+    expect(parseReps('45 s')).toBeNull();
+  });
+  it('si llegaste al tope del rango, sube peso; si no, una repetición más', () => {
+    const r = { low: 8, high: 12 };
+    expect(suggest({ date: 'x', sets: [[80, 12], [80, 11]] }, r, 'Barra')).toMatchObject({ weight: 82.5, reps: 8, reason: 'subir' });
+    expect(suggest({ date: 'x', sets: [[30, 12]] }, r, 'Mancuernas')).toMatchObject({ weight: 32, reason: 'subir' });
+    expect(suggest({ date: 'x', sets: [[160, 12]] }, r, 'Máquina')).toMatchObject({ weight: 165 });
+    expect(suggest({ date: 'x', sets: [[70, 9], [75, 6]] }, r, 'Barra')).toMatchObject({ weight: 75, reps: 8, reason: 'repetir' });
+    expect(suggest({ date: 'x', sets: [[80, 9]] }, r, 'Barra')).toMatchObject({ weight: 80, reps: 10 });
+    expect(suggest(null, r, 'Barra')).toMatchObject({ reason: 'primera' });
+    expect(suggest({ date: 'x', sets: [[0, 12]] }, r, 'Peso corporal')).toMatchObject({ weight: 0, reps: 12, reason: 'repetir' });
+  });
+});
+
+const goal = (exerciseId: number, name: string, weight: number, reps: number, sets = 3, reason: 'subir' | 'repetir' = 'repetir'): Goal => ({
+  exerciseId, name, equipment: 'Barra', sets, reps: '8-12', range: { low: 8, high: 12 },
+  suggestion: { weight, reps, reason, last: { weight: weight - 2.5, reps: 12, date: '2026-11-24' } }, lastBestE1rm: null,
+});
+
+describe('nota del entrenamiento', () => {
+  const prev = new Map([[1, { e1rm: e(80, 10), topWeight: 80 }], [2, { e1rm: e(30, 10), topWeight: 30 }]]);
+  function e(w: number, r: number) { return Math.round(w * (1 + Math.min(r, 12) / 30) * 10) / 10; }
+  it('plan completo, objetivos cumplidos y récord → 9 o 10', () => {
+    const r = computeReview({
+      plan: [goal(1, 'Press banca', 82.5, 8), goal(2, 'Peck deck', 30, 11)],
+      done: [{ exerciseId: 1, name: 'Press banca', sets: [[82.5, 9], [82.5, 8], [80, 10]], records: 1 },
+        { exerciseId: 2, name: 'Peck deck', sets: [[30, 11], [30, 11], [30, 10]], records: 0 }],
+      previousBest: prev, averageSets: null,
+    });
+    expect(r.score).toBeGreaterThanOrEqual(9);
+    expect(r.good.join(' ')).toMatch(/Récord en Press banca/);
+    expect(r.missing).toEqual([]);
+  });
+  it('falta un ejercicio y baja el peso → nota baja y dice qué ha faltado', () => {
+    const r = computeReview({
+      plan: [goal(1, 'Press banca', 82.5, 8), goal(2, 'Peck deck', 30, 11)],
+      done: [{ exerciseId: 1, name: 'Press banca', sets: [[70, 8], [70, 7]], records: 0 }],
+      previousBest: prev, averageSets: null,
+    });
+    expect(r.score).toBeLessThanOrEqual(4);
+    expect(r.missing.join(' ')).toMatch(/Te faltó Peck deck/);
+    expect(r.missing.join(' ')).toMatch(/hiciste 2 de 3 series/);
+    expect(r.missing.join(' ')).toMatch(/rendido menos que la última vez \(80 → 70 kg\)/);
+    expect(r.missing.join(' ')).toMatch(/Objetivo de Press banca: 82,5 kg × 8/);
+  });
+  it('más peso con alguna repetición menos también cumple el objetivo', () => {
+    const r = computeReview({ plan: [goal(1, 'Press banca', 70, 9)], done: [{ exerciseId: 1, name: 'Press banca', sets: [[75, 8], [75, 7], [60, 10]], records: 0 }], previousBest: prev, averageSets: null });
+    expect(r.good.join(' ')).toMatch(/Objetivo cumplido en Press banca/);
+    expect(r.missing.join(' ')).not.toMatch(/Objetivo de Press banca/);
+  });
+  it('sin rutina: compara con tus series de siempre', () => {
+    const r = computeReview({ plan: null, done: [{ exerciseId: 1, name: 'Press banca', sets: [[80, 10], [80, 10]], records: 0 }], previousBest: prev, averageSets: 18 });
+    expect(r.missing.join(' ')).toMatch(/Has hecho 2 series; sueles hacer unas 18/);
+    expect(r.score).toBeGreaterThanOrEqual(1);
+    expect(computeReview({ plan: null, done: [], previousBest: new Map(), averageSets: null }).score).toBe(1);
+  });
+});
+
+describe('calendario', () => {
+  it('estado de cada día', () => {
+    const base = { today: '2026-12-10', firstDay: '2026-11-01' };
+    expect(dayStatus({ ...base, date: '2026-12-08', planned: true, trained: true })).toBe('done');
+    expect(dayStatus({ ...base, date: '2026-12-08', planned: true, trained: false })).toBe('missed');
+    expect(dayStatus({ ...base, date: '2026-12-07', planned: false, trained: true })).toBe('extra');
+    expect(dayStatus({ ...base, date: '2026-12-10', planned: true, trained: false })).toBe('today');
+    expect(dayStatus({ ...base, date: '2026-12-11', planned: true, trained: false })).toBe('planned');
+    expect(dayStatus({ ...base, date: '2026-10-06', planned: true, trained: false })).toBe('before'); // antes de usar la app
+  });
+});
+
+describe('terminar entrenamiento (con base de datos)', () => {
+  let db: DB, u: string;
+  beforeAll(async () => {
+    const d = drizzle({ client: new PGlite(), schema });
+    await migrate(d, { migrationsFolder: './drizzle' });
+    db = d as unknown as DB;
+    await seedBaseExercises(db);
+    [{ id: u }] = await db.insert(schema.users).values({ name: 'U', email: 'u@x.es', passwordHash: 'x' }).returning();
+    await applyTemplate(db, u, [{ weekday: 2, title: 'Pecho', exercises: [{ name: 'Press banca', sets: 3, reps: '8-12' }, { name: 'Peck deck en máquina', sets: 3, reps: '8-12' }] }]);
+  });
+
+  it('objetivos según la sesión anterior, nota guardada y calendario', async () => {
+    const ex = Object.fromEntries((await listExercises(db, u)).map((e) => [e.name, e.id]));
+    const w1 = await startFromRoutine(db, u, 2, '2026-11-24');
+    for (const [w, r] of [[80, 12], [80, 12], [80, 11]]) await addSet(db, u, w1.id, { exerciseId: ex['Press banca'], weight: w, reps: r, rpe: null });
+    const w2 = await startFromRoutine(db, u, 2, '2026-12-01');
+    const goals = (await goalsForWorkout(db, u, w2.id, (await listWorkouts(db, u)).find((x) => x.id === w2.id)!.routineDayId, '2026-12-01'))!;
+    expect(goals[0].suggestion).toMatchObject({ weight: 82.5, reps: 8, reason: 'subir' });
+    expect(goalText(goals[0])).toBe('82,5 kg × 8 · la última vez 80 × 12, toca subir');
+    expect(goals[1].suggestion?.reason).toBe('primera');
+    for (const [w, r] of [[82.5, 8], [82.5, 8], [82.5, 9]]) await addSet(db, u, w2.id, { exerciseId: ex['Press banca'], weight: w, reps: r, rpe: null });
+    const review = await finishWorkout(db, u, w2.id);
+    expect(review.missing.join(' ')).toMatch(/Te faltó Peck deck en máquina/);
+    expect(review.good.join(' ')).toMatch(/Objetivo cumplido en Press banca/);
+    const saved = (await listWorkouts(db, u)).find((x) => x.id === w2.id)!;
+    expect(saved.score).toBe(review.score);
+
+    const cal = await monthCalendar(db, u, '2026-12', '2026-12-10');
+    const st = Object.fromEntries(cal.days.map((d) => [d.date, d.status]));
+    expect(st['2026-12-01']).toBe('done'); // martes entrenado
+    expect(st['2026-12-08']).toBe('missed'); // martes sin ir
+    expect(st['2026-12-15']).toBe('planned');
+    expect(cal.days[0].date).toBe('2026-11-30'); // la semana empieza en lunes
+    expect(cal.summary).toMatchObject({ done: 1, missed: 1 });
+  });
+});

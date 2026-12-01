@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Exercise, Workout } from '@/db/schema';
+import type { Exercise, Workout, WorkoutReview } from '@/db/schema';
+import { ReviewCard } from './ReviewCard';
 import { e1rm, round1 } from '@/lib/calc';
 import { bigKg, kg, longDate } from '@/lib/format';
 import { ExerciseSelect } from './ExerciseSelect';
@@ -12,7 +13,7 @@ type SetRow = { id: number; exerciseId: number; weight: number; reps: number; rp
 type Group = { exerciseId: number; name: string; muscle: string; sets: SetRow[] };
 type Detail = { workout: Workout; groups: Group[] };
 type Last = Record<number, { weight: number; reps: number; date: string }>;
-type PlanItem = { id: number; exerciseId: number; name: string; sets: number; reps: string };
+type PlanItem = { id: number; exerciseId: number; name: string; sets: number; reps: string; goal?: string | null; target?: { weight: number; reps: number; up: boolean } | null };
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
@@ -23,7 +24,7 @@ async function api(url: string, method: string, body?: unknown) {
   return data;
 }
 
-export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Detail; exercises: Exercise[]; last: Last; plan: PlanItem[] | null }) {
+export function WorkoutLogger({ initial, exercises, last, plan, review: initialReview = null }: { initial: Detail; exercises: Exercise[]; last: Last; plan: PlanItem[] | null; review?: WorkoutReview | null }) {
   const router = useRouter();
   const [workout, setWorkout] = useState(initial.workout);
   const [groups, setGroups] = useState(initial.groups);
@@ -39,6 +40,9 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [review, setReview] = useState<WorkoutReview | null>(initialReview);
+  const [finishing, setFinishing] = useState(false);
+  const reviewRef = useRef<HTMLDivElement>(null);
   const [rest, setRest] = useState<{ until: number; total: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const weightRef = useRef<HTMLInputElement>(null);
@@ -49,6 +53,9 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
   function suggestionFor(exId: number) {
     const today = groups.find((g) => g.exerciseId === exId)?.sets.at(-1);
     if (today) return { weight: today.weight, reps: today.reps, from: 'hoy' as const };
+    // con rutina: el objetivo de hoy (peso sugerido por la progresión)
+    const target = plan?.find((p) => p.exerciseId === exId)?.target;
+    if (target) return { weight: target.weight, reps: target.reps, from: 'objetivo' as const };
     const prev = last[exId];
     return prev ? { ...prev, from: 'antes' as const } : null;
   }
@@ -134,6 +141,18 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
     setRest({ until: Date.now() + seconds * 1000, total: seconds });
   }
 
+  async function finish() {
+    setFinishing(true); setError('');
+    try {
+      const { review: r } = await api(`/api/workouts/${workout.id}/finish`, 'POST');
+      setReview(r);
+      setRest(null);
+      requestAnimationFrame(() => reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      router.refresh();
+    } catch (e) { setError((e as Error).message); }
+    finally { setFinishing(false); }
+  }
+
   function pick(exId: number) {
     setExerciseId(exId);
     requestAnimationFrame(() => { weightRef.current?.focus(); weightRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
@@ -166,7 +185,7 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
       {plan && plan.length > 0 && (
         <section className="card stack" style={{ gap: '0.6rem' }} aria-label="Plan de hoy">
           <div className="row between">
-            <span className="eyebrow">Plan de hoy</span>
+            <span className="eyebrow">Objetivos de hoy</span>
             <span className="muted num" style={{ fontSize: '0.9rem' }}>
               {plan.filter((p) => doneOf(groups, p.exerciseId) >= p.sets).length}/{plan.length} ejercicios
             </span>
@@ -180,7 +199,8 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
                   <button type="button" className={`plan-item plan-pick${complete ? ' done' : ''}`} aria-pressed={exerciseId === p.exerciseId}
                     onClick={() => pick(p.exerciseId)}>
                     <span>{complete && <span className="check" aria-hidden="true">✓ </span>}{p.name}
-                      <span className="meta" style={{ display: 'block' }}>Objetivo {p.sets} × {p.reps}</span></span>
+                      <span className="meta" style={{ display: 'block' }}>{p.sets} × {p.reps}</span>
+                      {p.goal && <span className="meta" style={{ display: 'block', color: p.target?.up ? 'var(--accent)' : undefined }}>{p.target?.up ? '⬆ ' : '🎯 '}{p.goal}</span>}</span>
                     <span className="num" aria-label={`${done} de ${p.sets} series`}>{done}/{p.sets}</span>
                   </button>
                 </li>
@@ -189,6 +209,8 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
           </ol>
         </section>
       )}
+
+      {review && <div ref={reviewRef}><ReviewCard review={review} /></div>}
 
       {groups.length === 0 && (
         <div className="card empty">
@@ -235,6 +257,12 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
           onBlur={(e) => e.target.value !== workout.notes && saveMeta({ notes: e.target.value })} />
       </section>
 
+      {totalSets > 0 && (
+        <button className="btn btn-primary" disabled={finishing} onClick={finish} style={{ minHeight: 52 }}>
+          {finishing ? 'Calculando tu nota…' : review ? 'Volver a puntuar el entrenamiento' : 'Terminar entrenamiento'}
+        </button>
+      )}
+
       <div className="row between">
         {confirmDelete
           ? <span className="row"><span className="muted">¿Borrar el entrenamiento entero?</span>
@@ -246,7 +274,7 @@ export function WorkoutLogger({ initial, exercises, last, plan }: { initial: Det
       <form className="card logger stack" style={{ gap: '0.7rem', boxShadow: '0 -12px 40px rgba(0,0,0,.45)', borderColor: '#3a3f47' }} onSubmit={addSet} aria-label="Registrar serie">
         <div className="row between" style={{ gap: '0.5rem' }}>
           <span className="muted" style={{ fontSize: '0.88rem' }}>
-            {suggestion ? <>{suggestion.from === 'hoy' ? 'Última serie de hoy' : 'La última vez'}: <strong className="num">{kg(suggestion.weight)} kg × {suggestion.reps}</strong></> : 'Primera vez con este ejercicio'}
+            {suggestion ? <>{suggestion.from === 'hoy' ? 'Última serie de hoy' : suggestion.from === 'objetivo' ? 'Objetivo de hoy' : 'La última vez'}: <strong className="num">{kg(suggestion.weight)} kg × {suggestion.reps}</strong></> : 'Primera vez con este ejercicio'}
             {preview > 0 && <> · 1RM est. <span className="num">{kg(preview)}</span></>}
           </span>
           {rest

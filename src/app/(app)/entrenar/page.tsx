@@ -8,6 +8,7 @@ import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, todayMadrid } from '@/lib/data';
 import { bigKg, dayMonth } from '@/lib/format';
 import { getRoutine, weekdayOf } from '@/lib/routine';
+import { goalsFor, goalText } from '@/lib/goals';
 import { userStreak } from '@/lib/social';
 import { StreakBadge, streakMessage } from '@/components/StreakBadge';
 
@@ -22,6 +23,7 @@ export default async function TrainPage() {
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
   const next = routine && [1, 2, 3, 4, 5, 6].map((k) => routine.days.find((d) => d.weekday === ((wd - 1 + k) % 7) + 1)).find((d) => d && d.items.length);
   const todays = recent.find((w) => w.date === today);
+  const goals = plan?.items.length ? await goalsFor(db, user.id, plan.items, today, todays?.id) : [];
   const maxWeek = Math.max(3, ...stats.weeks.map((w) => w.count));
   const maxMuscle = Math.max(1, ...stats.muscles.map((m) => m.sets));
 
@@ -45,15 +47,21 @@ export default async function TrainPage() {
 
       <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
         <div className="row between">
-          <h2 id="hoy-toca">{plan?.items.length ? <>Hoy toca: <span style={{ color: 'var(--accent)' }}>{plan.title || plan.label}</span></> : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
+          <h2 id="hoy-toca">{plan?.items.length ? <>Objetivos de hoy: <span style={{ color: 'var(--accent)' }}>{plan.title || plan.label}</span></> : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
           <Link href="/rutina" className="btn btn-ghost btn-sm">{routine ? 'Editar rutina' : 'Crear rutina'}</Link>
         </div>
         {plan?.items.length ? (
           <>
             <ol className="plan-list" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
-              {plan.items.map((it) => (
-                <li key={it.id} className="plan-item"><span>{it.name}</span><span className="num muted">{it.sets}×{it.reps}</span></li>
-              ))}
+              {plan.items.map((it) => {
+                const g = goals.find((x) => x.exerciseId === it.exerciseId);
+                return (
+                  <li key={it.id} className="plan-item" style={{ gridTemplateColumns: '1fr' }}>
+                    <span>{it.name} <span className="num muted" style={{ fontSize: '0.85rem' }}>· {it.sets}×{it.reps}</span></span>
+                    {g && <span className="meta" style={{ color: g.suggestion?.reason === 'subir' ? 'var(--accent)' : undefined }}>{g.suggestion?.reason === 'subir' ? '⬆ ' : '🎯 '}{goalText(g)}</span>}
+                  </li>
+                );
+              })}
             </ol>
           </>
         ) : routine ? (

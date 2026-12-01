@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  jsonb,
   boolean, date, doublePrecision, index, integer, pgTable, real, serial, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -53,6 +54,10 @@ export const workouts = pgTable('workouts', {
   notes: text('notes').notNull().default(''),
   // día de la rutina del que sale este entrenamiento (si lo hay)
   routineDayId: integer('routine_day_id').references(() => routineDays.id, { onDelete: 'set null' }),
+  // al terminar: nota del 1 al 10 y valoración
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+  score: integer('score'),
+  review: jsonb('review').$type<WorkoutReview>(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('workouts_user_date_idx').on(t.userId, t.date)]);
 
@@ -113,6 +118,14 @@ export const bodyWeights = pgTable('body_weights', {
   date: date('date', { mode: 'string' }).notNull(),
   weightKg: doublePrecision('weight_kg').notNull(),
 }, (t) => [uniqueIndex('body_weights_user_date_idx').on(t.userId, t.date)]);
+
+export type WorkoutReview = {
+  score: number;
+  headline: string;
+  good: string[];
+  missing: string[];
+  parts: { label: string; points: number; max: number }[];
+};
 
 export type User = typeof users.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Comprobación rápida: sin cookie de sesión no se entra a la app.
 // La validación real de la sesión se hace en el servidor (getUser) en cada página y API.
-const PROTECTED = ['/entrenar', '/rutina', '/historial', '/progreso', '/ejercicios', '/cuenta', '/admin', '/amigos', '/social', '/u', '/perfil', '/bienvenida'];
+const PROTECTED = ['/entrenar', '/rutina', '/historial', '/progreso', '/ejercicios', '/cuenta', '/admin', '/amigos', '/social', '/u', '/perfil', '/bienvenida', '/calendario'];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/entrenar/:path*', '/rutina/:path*', '/historial/:path*', '/progreso/:path*', '/ejercicios/:path*', '/cuenta/:path*', '/admin/:path*', '/amigos/:path*', '/social/:path*', '/u/:path*', '/perfil/:path*', '/bienvenida'],
+  matcher: ['/entrenar/:path*', '/rutina/:path*', '/historial/:path*', '/progreso/:path*', '/ejercicios/:path*', '/cuenta/:path*', '/admin/:path*', '/amigos/:path*', '/social/:path*', '/u/:path*', '/perfil/:path*', '/bienvenida', '/calendario'],
 };

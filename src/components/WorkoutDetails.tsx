@@ -1,5 +1,6 @@
 import type { getWorkoutDetail } from '@/lib/data';
 import { bigKg, kg, longDate } from '@/lib/format';
+import { scoreColor } from './ReviewCard';
 
 type Detail = Awaited<ReturnType<typeof getWorkoutDetail>>;
 const rest = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -13,7 +14,8 @@ export function WorkoutDetails({ details, openFirst = false }: { details: Detail
         <details key={workout.id} className="card" open={openFirst && i === 0}>
           <summary style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <span><strong>{workout.title || 'Entrenamiento'}</strong> <span className="muted">· {longDate(workout.date)}</span></span>
-            <span className="muted num">{totals.sets} series · {bigKg(totals.volume)}</span>
+            <span className="muted num" style={{ display: 'inline-flex', gap: '0.6rem', alignItems: 'center' }}>{totals.sets} series · {bigKg(totals.volume)}
+              {workout.score != null && <span className="score-pill" style={{ background: scoreColor(workout.score), width: '1.8rem', height: '1.8rem', minWidth: 0 }} title={`Nota: ${workout.score}/10`}>{workout.score}</span>}</span>
           </summary>
           <div className="stack" style={{ gap: '0.9rem', marginTop: '0.9rem' }}>
             {groups.map((g) => (
