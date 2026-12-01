@@ -128,6 +128,12 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .set-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .set-table th { text-align: left; color: var(--dim); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.3rem 0.4rem; }
 .set-table td { padding: 0.45rem 0.4rem; border-top: 1px solid var(--line); }
+.set-table th, .set-table td { white-space: nowrap; }
+@media (max-width: 760px) {
+  .set-table { font-size: 0.88rem; }
+  .set-table th, .set-table td { padding-inline: 0.25rem; }
+  .set-table .btn-icon { width: 34px; min-height: 34px; }
+}
 .set-table td.actions { width: 1%; white-space: nowrap; text-align: right; }
 .set-table tr.record td { background: rgba(255, 138, 61, 0.08); }
 .set-table tr.record td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -151,9 +157,8 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .timer { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.4rem 0.35rem 0.85rem; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); }
 .timer.running { border-color: var(--accent); }
 
-.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--accent-ink); font-weight: 750; padding: 0.7rem 1.2rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop 0.35s ease; }
-@media (max-width: 760px) { .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } }
-@keyframes pop { from { transform: translate(-50%, 12px); opacity: 0; } }
+.toast { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); text-align: center; z-index: 50; background: var(--accent); color: var(--accent-ink); font-weight: 750; padding: 0.7rem 1.2rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop 0.35s ease; }
+@keyframes pop { from { transform: translate(-50%, -12px); opacity: 0; } }
 
 /* ---------- Gráficas ---------- */
 .chart { width: 100%; height: auto; display: block; }
