@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Logo } from './icons';
+import { IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Brand, Logo } from './icons';
 
 const LINKS = [
   { href: '/entrenar', label: 'Entrenar', Icon: IconTrain },
@@ -32,7 +32,7 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0, today }: { name: st
       {isDemo && <div className="demo-banner">Estás en una cuenta de demostración: los datos se borran en 24 horas.</div>}
       <header className="app-header">
         <div className="container">
-          <Link href="/entrenar" className="logo"><Logo className="logo-mark" />Forja</Link>
+          <Link href="/entrenar" className="logo"><Logo className="logo-mark" /><Brand /></Link>
           <nav className="nav desktop" aria-label="Principal">
             {LINKS.map(({ href, label, Icon }) => (
               <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}

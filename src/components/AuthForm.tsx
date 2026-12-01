@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DemoButton } from './DemoButton';
-import { Logo } from './icons';
+import { Brand, Logo } from './icons';
 
 export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
   const router = useRouter();
@@ -31,7 +31,7 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
 
   return (
     <main className="container" style={{ maxWidth: 440, padding: '3rem 0' }}>
-      <Link href="/" className="logo" style={{ marginBottom: '2rem' }}><Logo className="logo-mark" />Forja</Link>
+      <Link href="/" className="logo" style={{ marginBottom: '2rem' }}><Logo className="logo-mark" /><Brand /></Link>
       <div className="card stack" style={{ padding: '1.6rem' }}>
         <h1 style={{ fontSize: '2rem' }}>{isLogin ? 'Entrar' : 'Crear cuenta'}</h1>
         <form className="stack" onSubmit={onSubmit} noValidate>

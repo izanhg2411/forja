@@ -1,6 +1,6 @@
 {
-  "name": "Forja · Registro de entrenamientos",
-  "short_name": "Forja",
+  "name": "GymRise · Entrena, progresa y sube de rango",
+  "short_name": "GymRise",
   "description": "Registra tus series, detecta récords y mira tu progreso.",
   "lang": "es",
   "start_url": "/entrenar",

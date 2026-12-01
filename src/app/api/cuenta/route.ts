@@ -7,6 +7,7 @@ import { HttpError } from '@/lib/data';
 
 /** Borra la cuenta y todos sus datos (entrenamientos, series, rutina, ejercicios propios y sesiones). */
 export const DELETE = withUser(async ({ db, userId, req }) => {
+  if ((await import('@/lib/auth').then((m) => m.getUser()))?.impersonator) throw new HttpError(403, 'Como admin, borra la cuenta desde el panel de admin');
   const body = await req.json().catch(() => ({}));
   if (body?.confirm !== 'BORRAR') throw new HttpError(400, 'Escribe BORRAR para confirmar');
   await db.delete(users).where(eq(users.id, userId)); // el resto se borra en cascada

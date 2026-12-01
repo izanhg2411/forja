@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ProfileForm } from '@/components/ProfileForm';
-import { Logo } from '@/components/icons';
+import { Brand, Logo } from '@/components/icons';
 import { getUser } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Bienvenida' };
@@ -12,7 +12,7 @@ export default async function Welcome() {
   if (me.onboardedAt || me.isDemo) redirect('/entrenar');
   return (
     <main className="container" style={{ maxWidth: 620, padding: '2.5rem 0 4rem' }}>
-      <span className="logo" style={{ marginBottom: '1.5rem' }}><Logo className="logo-mark" />Forja</span>
+      <span className="logo" style={{ marginBottom: '1.5rem' }}><Logo className="logo-mark" /><Brand /></span>
       <p className="eyebrow">Un último paso, {me.name.split(' ')[0]}</p>
       <h1 style={{ marginBottom: '0.6rem' }}>Tu perfil</h1>
       <p className="muted" style={{ marginBottom: '1.4rem' }}>

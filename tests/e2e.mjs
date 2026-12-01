@@ -10,7 +10,7 @@ const DIR = './.pglite-test';
 rmSync(DIR, { recursive: true, force: true });
 // si el puerto ya está ocupado, la prueba iría contra otro servidor: mejor parar
 if (await fetch(B).then(() => true, () => false)) { console.error(`El puerto ${PORT} ya está en uso.`); process.exit(1); }
-const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR }, stdio: 'ignore', detached: true });
+const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR, E2E_ADMIN_EMAIL: 'admin-e2e@test.es' }, stdio: 'ignore', detached: true });
 let browser, page;
 // registro inicial (género, nacimiento, altura, peso y privacidad)
 async function onboard(p, { privada = false } = {}) {
@@ -181,6 +181,35 @@ try {
   await onboard(p3);
   await p3.goto(myProfile);
   ok(await p3.getByText('Esta cuenta es privada.').isVisible() && await p3.locator('.body-figure').count() === 0, 'quien no te sigue no ve tu cuerpo ni tus entrenamientos');
+  await p3.goto(B + '/perfil');
+  await p3.waitForURL('**/u/**');
+  const extranoId = p3.url().split('/u/')[1];
+
+  // admin: entrar en la cuenta de otro, editar y volver; luego borrarla
+  const ctxA = await browser.newContext();
+  const pa = await ctxA.newPage();
+  await pa.goto(B + '/registro');
+  await pa.fill('#name', 'Admin');
+  await pa.fill('#email', 'admin-e2e@test.es');
+  await pa.fill('#password', 'contraseña-larga');
+  await pa.click('button:has-text("Crear cuenta")');
+  await onboard(pa);
+  await pa.goto(B + '/admin/usuarios/' + extranoId);
+  await pa.getByRole('button', { name: 'Editar su rutina' }).click();
+  await pa.waitForURL('**/rutina');
+  ok(await pa.getByText('Estás dentro de la cuenta de').isVisible(), 'el admin entra en la cuenta de otro y ve el aviso');
+  await pa.getByRole('button', { name: 'Volver a mi cuenta' }).click();
+  await pa.waitForURL('**/admin/usuarios/' + extranoId);
+  ok(await pa.locator('.impersonation').count() === 0, 'el admin vuelve a su cuenta con un toque');
+  await pa.getByRole('button', { name: 'Borrar su cuenta…' }).click();
+  ok(await pa.getByRole('button', { name: 'Borrar cuenta' }).isDisabled(), 'no se puede borrar sin escribir el nombre');
+  await pa.fill('#del-confirm', 'Extraño');
+  await pa.getByRole('button', { name: 'Borrar cuenta' }).click();
+  await pa.waitForURL('**/admin');
+  await p3.goto(B + '/entrenar');
+  await p3.waitForURL(B + '/entrar**');
+  ok(true, 'el admin borra la cuenta y su sesión deja de valer');
+  await ctxA.close();
   await ctx2.close(); await ctx3.close();
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();

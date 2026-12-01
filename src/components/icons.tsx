@@ -5,9 +5,13 @@ const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinec
 export const Logo = ({ className }: P) => (
   <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
     <rect x="2" y="2" width="28" height="28" rx="8" fill="#ff8a3d" />
-    <path d="M9 21h14M11 21v-4a5 5 0 0 1 10 0v4M16 8v4" stroke="#1a0d03" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+    <path d="M8 22.5 13.5 17l4 3.5L24 12" stroke="#1a0d03" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M18.5 11.5H24.5V17.5" stroke="#1a0d03" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </svg>
 );
+
+/** Nombre de la app con «Rise» en el color de acento. */
+export const Brand = () => <span>Gym<span style={{ color: 'var(--accent)' }}>Rise</span></span>;
 export const IconTrain = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" /></svg>);
 export const IconHistory = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>);
 export const IconChart = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M3 20h18M5 16l4.5-5 4 3L20 6" /></svg>);

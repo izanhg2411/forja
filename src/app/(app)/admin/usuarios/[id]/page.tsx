@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDb } from '@/db';
 import { CopyRoutineButton } from '@/components/CopyRoutineButton';
+import { AdminActions } from '@/components/AdminActions';
 import { getUser } from '@/lib/auth';
 import { adminUser } from '@/lib/admin';
 import { getWorkoutDetail, listWorkouts, todayMadrid } from '@/lib/data';
@@ -41,6 +42,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <StreakBadge s={streak} size="sm" /> <span className="dim" style={{ fontSize: '0.85rem' }}>{streakMessage(streak, false, today)}</span>
         </p>
       </div>
+
+      {me?.id !== user.id && <AdminActions userId={user.id} name={user.name} canEnter={!user.isAdmin} />}
 
       <section className="stats" aria-label="Resumen">
         <div className="stat"><div className="value num">{workouts.length}</div><div className="label">entrenamientos</div></div>

@@ -7,7 +7,7 @@ export const GET = withUser(async ({ db, userId }) =>
   new Response(await exportCsv(db, userId), {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
-      'content-disposition': `attachment; filename="forja-entrenamientos-${todayMadrid()}.csv"`,
+      'content-disposition': `attachment; filename="gymrise-entrenamientos-${todayMadrid()}.csv"`,
       'cache-control': 'no-store',
     },
   }));

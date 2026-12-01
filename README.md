@@ -1,12 +1,16 @@
-# Forja
+# GymRise
 
-**Registro de entrenamientos de fuerza.** Apunta cada serie en segundos, detecta tus récords automáticamente y mira tu progreso en cada ejercicio.
+*(antes «Forja»)*
+
+**Registro de entrenamientos de fuerza con rangos, rachas y social.** Apunta cada serie en segundos, detecta tus récords automáticamente y mira tu progreso en cada ejercicio.
 
 **Pruébala:** https://forja-theta-coral.vercel.app (botón «Probar la demo», sin registrarse)
 
 Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz, API REST, base de datos PostgreSQL, autenticación propia y pruebas automáticas.
 
 ## Qué hace
+
+- **Panel de admin**: ver usuarios y sus entrenamientos, copiar tu rutina a otro, entrar en su cuenta para corregir su rutina o datos (con aviso visible y vuelta a tu cuenta con un toque; sesión de 2 h como máximo) y borrar cuentas escribiendo el nombre para confirmar. No se puede actuar sobre otros admins.
 
 - **Registro rápido en el gimnasio**: botones grandes de ±2,5 kg y ±1 repetición, «repetir serie» con un toque, propuesta automática del peso y las repeticiones de la última vez y temporizador de descanso con vibración.
 - **Récords automáticos**: calcula el 1RM estimado con la fórmula de Epley (peso × (1 + reps / 30)) y marca cada serie que supera tu mejor marca anterior.

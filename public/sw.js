@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda en caché los recursos estáticos y muestra una página
 // sin conexión si no hay red. Los datos (API) nunca se cachean.
-const CACHE = 'forja-v1';
+const CACHE = 'gymrise-v1';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {

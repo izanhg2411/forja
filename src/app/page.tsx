@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { DemoButton } from '@/components/DemoButton';
-import { IconChart, IconTimer, IconTrophy, Logo } from '@/components/icons';
+import { IconChart, IconTimer, IconTrophy, Brand, Logo } from '@/components/icons';
 import { getUser } from '@/lib/auth';
 import styles from './landing.module.css';
 
@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <div className={styles.page}>
       <header className="container row between" style={{ minHeight: 72 }}>
-        <span className="logo"><Logo className="logo-mark" />Forja</span>
+        <span className="logo"><Logo className="logo-mark" /><Brand /></span>
         <nav className="row" style={{ gap: '0.5rem' }}>
           <Link href="/entrar" className="btn btn-ghost btn-sm">Entrar</Link>
           <Link href="/registro" className="btn btn-sm">Crear cuenta</Link>
@@ -28,7 +28,7 @@ export default async function Home() {
             <p className="eyebrow">Registro de entrenamientos de fuerza</p>
             <h1 className={styles.title}>Apunta la serie.<br /><span>Mira cómo subes.</span></h1>
             <p className={styles.lead}>
-              Forja guarda cada serie en segundos, detecta tus récords al momento y convierte tu historial
+              GymRise guarda cada serie en segundos, detecta tus récords al momento y convierte tu historial
               en gráficas de progreso por ejercicio. Sin anuncios, sin cuentas de pago.
             </p>
             <div className="row" style={{ marginTop: '1.6rem', alignItems: 'flex-start' }}>

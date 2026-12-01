@@ -26,6 +26,8 @@ export const sessions = pgTable('sessions', {
   id: text('id').primaryKey(), // hash SHA-256 del token; el token solo vive en la cookie
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  // si la sesión es de un admin «dentro» de la cuenta de otro usuario, aquí está el admin
+  impersonatorId: uuid('impersonator_id').references(() => users.id, { onDelete: 'cascade' }),
 }, (t) => [index('sessions_user_idx').on(t.userId)]);
 
 export const MUSCLES = [

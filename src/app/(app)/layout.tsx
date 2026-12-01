@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AppNav } from '@/components/AppNav';
+import { ImpersonationBanner } from '@/components/ImpersonationBanner';
 import { getDb } from '@/db';
 import { getUser } from '@/lib/auth';
 import { pendingCount } from '@/lib/social';
@@ -9,9 +10,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await getUser();
   if (!user) redirect('/entrar');
   // la primera vez, el registro de perfil (género, edad, altura y peso)
-  if (!user.onboardedAt && !user.isDemo) redirect('/bienvenida');
+  if (!user.onboardedAt && !user.isDemo && !user.impersonator) redirect('/bienvenida');
   return (
     <>
+      {user.impersonator && <ImpersonationBanner name={user.name} admin={user.impersonator.name} />}
       <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} today={todayMadrid()} />
       <main className="app-main container">{children}</main>
     </>
