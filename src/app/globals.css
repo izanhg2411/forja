@@ -317,3 +317,5 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .field { min-width: 0; }
 input[type='date'].input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; text-align: left; }
 input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
+
+.cal-day .goal { position: absolute; top: 2px; right: 3px; font-size: 0.7rem; line-height: 1; }

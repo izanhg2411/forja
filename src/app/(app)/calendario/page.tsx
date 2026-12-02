@@ -10,6 +10,9 @@ import { shiftDate, todayMadrid } from '@/lib/data';
 import { longDate } from '@/lib/format';
 import { weekdayOf } from '@/lib/routine';
 import { userStreak } from '@/lib/social';
+import { listGoals } from '@/lib/prgoals';
+import { listExercises } from '@/lib/data';
+import { PrGoals } from '@/components/PrGoals';
 
 export const metadata: Metadata = { title: 'Calendario' };
 
@@ -25,7 +28,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const today = todayMadrid();
   const month = sp.m && /^\d{4}-\d{2}$/.test(sp.m) ? sp.m : today.slice(0, 7);
   const db = await getDb();
-  const [cal, streak] = await Promise.all([monthCalendar(db, me.id, month, today), userStreak(db, me.id, today)]);
+  const [cal, streak, goals, exList] = await Promise.all([monthCalendar(db, me.id, month, today), userStreak(db, me.id, today), listGoals(db, me.id, today), listExercises(db, me.id)]);
+  const goalDays = new Map(goals.map((g) => [g.date, g.status]));
   const selected = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : month === today.slice(0, 7) ? today : `${month}-01`;
   const day = cal.days.find((d) => d.date === selected);
   const [y, m] = month.split('-').map(Number);
@@ -54,6 +58,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               className={`cal-day ${d.inMonth ? `s-${d.status}` : 'out'}${d.date === selected ? ' sel' : ''}${d.date === today ? ' is-today' : ''}`}
               aria-label={`${longDate(d.date)}: ${LABEL[d.status]}${d.planTitle ? ` (${d.planTitle})` : ''}`} aria-current={d.date === today ? 'date' : undefined}>
               <span className="n">{Number(d.date.slice(8))}</span>
+              {goalDays.has(d.date) && <span className="goal" aria-label="objetivo de PR">{goalDays.get(d.date) === 'done' ? '✅' : '🎯'}</span>}
               {d.inMonth && d.workouts.find((w) => w.score != null) && <span className="sc" style={{ background: scoreColor(d.workouts.find((w) => w.score != null)!.score!) }} />}
             </Link>
           ))}
@@ -92,6 +97,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           {day.date === today && planForSel?.items.length && !day.workouts.some((w) => w.sets > 0) ? <div><StartRoutineDay weekday={weekdayOf(today)} today={today} /></div> : null}
         </section>
       )}
+      <PrGoals goals={goals.filter((g) => g.status !== 'missed' || g.date >= shiftDate(today, -14))} exercises={exList.map((x) => ({ id: x.id, name: x.name, muscle: x.muscle }))} />
     </div>
   );
 }

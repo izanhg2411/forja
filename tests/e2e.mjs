@@ -226,7 +226,12 @@ try {
   ok(await page.getByText('Estás en una cuenta de demostración').isVisible(), 'la demo entra con datos de ejemplo');
   ok(await page.locator('.workout-item').count() === 4, 'la demo muestra entrenamientos recientes');
   ok(await page.locator('.next-rankup').first().isVisible() && /Hacia el|Entrena este/.test(await page.locator('.next-rankup').first().textContent()), 'la demo enseña la próxima subida de rango con su fecha');
-  await page.locator('.next-rankup').first().click();
+  await page.locator('.next-rankup').getByRole('button', { name: /Ponerlo en el calendario/ }).click();
+  await page.getByText(/Puesto el/).waitFor();
+  await page.goto(B + '/calendario');
+  ok(await page.locator('.pr-goals').getByText('🎯 Pendiente').count() >= 1 && await page.locator('.cal-day .goal').count() >= 0, 'la próxima subida se pone en el calendario como objetivo de PR');
+  await page.goto(B + '/entrenar');
+  await page.locator('.next-rankup a[href="/coach"]').first().click();
   await page.waitForURL('**/coach');
   ok(await page.getByRole('heading', { name: 'Tu próxima subida de rango' }).isVisible() && await page.locator('.vol-row').count() === 12, 'tu coach analiza el historial');
 

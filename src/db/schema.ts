@@ -122,6 +122,17 @@ export const bodyWeights = pgTable('body_weights', {
   weightKg: doublePrecision('weight_kg').notNull(),
 }, (t) => [uniqueIndex('body_weights_user_date_idx').on(t.userId, t.date)]);
 
+/** Objetivos de PR en el calendario: «el martes 9, press banca 100 × 1». Conseguido = se calcula con las series. */
+export const prGoals = pgTable('pr_goals', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  exerciseId: integer('exercise_id').notNull().references(() => exercises.id, { onDelete: 'cascade' }),
+  date: date('date', { mode: 'string' }).notNull(),
+  weight: doublePrecision('weight').notNull(),
+  reps: integer('reps').notNull(),
+  createdOn: date('created_on', { mode: 'string' }).notNull(),
+}, (t) => [index('pr_goals_user_date_idx').on(t.userId, t.date)]);
+
 export type WorkoutReview = {
   score: number;
   headline: string;
