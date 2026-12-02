@@ -28,6 +28,8 @@ Formato de los guiones: **Voz** es lo que dice la voz en off; en **Subtítulo**,
 
 ## Vídeo 2 · Tipos de gente en el gym según su rango 🎬
 
+✅ Hecho: `marketing/video/guiones/rangos.json` + `escenas/rangos.js` (≈60 s). El guion final está en el JSON.
+
 **Descripción:** `¿Cuál eres tú? Sé sincero 👀 #gym #gymtok #gymhumor #fitness #gymespaña #rangos`
 **Comentario fijado:** `Yo soy Oro en pecho y Hierro en gemelo 💀 ¿Y tú?`
 
@@ -37,7 +39,7 @@ Formato de los guiones: **Voz** es lo que dice la voz en off; en **Subtítulo**,
 | hierro | Hierro. Lleva tres semanas. Pregunta para qué sirve cada máquina… y se sienta en todas al revés. | *Hierro.* Se sienta en las máquinas *al* *revés.* | `person()` sentado del revés en una máquina, insignia gris `badge('#7d8590','HIERRO')`. |
 | bronce | Bronce. Ya tiene rutina. La sacó de un vídeo de treinta segundos. | *Bronce.* Su rutina sale de un vídeo de *30* *segundos.* | Persona mirando un `phone()` con un vídeo diminuto. Insignia bronce. |
 | plata | Plata. Ha descubierto la creatina. Y te lo va a contar. | *Plata.* Ha descubierto la *creatina.* Y te lo va a *contar.* | Persona hablando a otra que se aleja despacio. Insignia plata. |
-| oro | Oro. Usa straps, cinturón y rodilleras. Para hacer curl de bíceps. | *Oro.* Straps, cinturón y rodilleras… para hacer *curl.* | Persona con muchos accesorios levantando una mancuerna pequeñita. Insignia oro. |
+| oro | Oro. Straps, cinturón y rodilleras… para hacer curl de bíceps. Con dos kilos. | *Straps,* *cinturón* y *rodilleras…* Con *dos* *kilos.* | Persona con muchos accesorios levantando una mancuerna pequeñita. Insignia oro. |
 | platino | Platino. Lleva una libreta. Apunta hasta lo que come entre series. | *Platino.* Lo apunta *todo.* | Persona con libreta gigante. Insignia platino. |
 | diamante | Diamante. No habla. Solo asiente. Y te corrige la técnica con la mirada. | *Diamante.* No habla. Te corrige *con* *la* *mirada.* | Persona seria con los ojos entornados; la otra se encoge. Insignia diamante. |
 | elite | Y Élite. Nadie sabe a qué hora entrena. Nadie le ha visto llegar. Simplemente… está. | *Élite.* Nadie le ha visto llegar. Simplemente… *está.* | Silueta en contraluz, `room(1)` oscura, insignia rosa brillante. |
