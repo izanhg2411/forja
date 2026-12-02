@@ -8,12 +8,12 @@ export type ProfileValues = {
 };
 
 /** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
-/** Recorta la foto en cuadrado y la reduce a 256 px (JPEG) en el propio móvil: pesa ~20 KB y se guarda tal cual. */
+/** Recorta la foto en cuadrado y la reduce a 512 px (JPEG) en el propio móvil: pesa ~60 KB y se guarda tal cual. */
 async function smallPhoto(file: File): Promise<string> {
   const img = await createImageBitmap(file);
   const side = Math.min(img.width, img.height), c = document.createElement('canvas');
-  c.width = c.height = 256;
-  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+  c.width = c.height = 512;
+  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
   return c.toDataURL('image/jpeg', 0.82);
 }
 

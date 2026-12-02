@@ -1,4 +1,5 @@
 'use client';
+import { Avatar } from './Avatar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -43,7 +44,7 @@ export function SocialClient({ initial }: { initial: { following: Following[]; r
             {results.map((r) => (
               <li key={r.id} className="row between" style={{ borderTop: '1px solid var(--line)', padding: '0.5rem 0', flexWrap: 'nowrap' }}>
                 <Link href={`/u/${r.id}`} className="row" style={{ gap: '0.6rem', flexWrap: 'nowrap', minWidth: 0, textDecoration: 'none' }}>
-                  <span className="avatar-sm" aria-hidden="true">{r.name[0]?.toUpperCase()}</span>
+                  <Avatar id={r.id} />
                   <span>{r.name} {r.isPrivate && <span title="Cuenta privada">🔒</span>}</span>
                 </Link>
                 {r.state === 'none' && <button className="btn btn-sm btn-primary" onClick={() => act(r.id, 'follow')}>Seguir</button>}
@@ -80,7 +81,7 @@ export function SocialClient({ initial }: { initial: { following: Following[]; r
             {initial.following.map((f) => (
               <li key={f.id}>
                 <Link href={`/u/${f.id}`} className="card friend-item">
-                  <span className="avatar-sm" aria-hidden="true">{f.name[0]?.toUpperCase()}</span>
+                  <Avatar id={f.id} />
                   <span style={{ minWidth: 0 }}>
                     <strong>{f.name}</strong>
                     <span style={{ display: 'block' }}><OnlineDot online={f.online} label={f.lastSeen} /></span>

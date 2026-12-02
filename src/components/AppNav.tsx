@@ -1,4 +1,5 @@
 'use client';
+import { Avatar } from './Avatar';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Brand, Logo } from './icons';
@@ -17,7 +18,7 @@ const MOBILE = LINKS.filter((l) => l.href !== '/ejercicios' && l.href !== '/coac
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-export function AppNav({ name, isDemo, isAdmin, pending = 0, today }: { name: string; isDemo: boolean; isAdmin: boolean; pending?: number; today: string }) {
+export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today }: { userId: string; name: string; isDemo: boolean; isAdmin: boolean; pending?: number; today: string }) {
   const path = usePathname();
   const router = useRouter();
   const active = (href: string) => path === href || path.startsWith(href + '/');
@@ -45,7 +46,7 @@ export function AppNav({ name, isDemo, isAdmin, pending = 0, today }: { name: st
               <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
             </Link>
             {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-sm">Admin</span></Link>}
-            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><span className="avatar-sm show-sm" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span></Link>
+            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><Avatar id={userId} className="avatar-sm show-sm" /></Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>
