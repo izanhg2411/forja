@@ -76,6 +76,7 @@ function byExercise(sessions: CoachSession[]) {
 
 export type RankUp = {
   muscle: BodyMuscle;
+  exerciseId: number;
   exercise: string;
   from: Rank;
   to: Rank;
@@ -135,7 +136,7 @@ export function rankUps(sessions: CoachSession[], bw: number, gender: string | n
       if (weeks <= 52) eta = fromDay(t + Math.max(7, Math.round(weeks * 7)));
     }
     out.push({
-      muscle, exercise: top.best.name, from, to, target: { weight: round1(weight), reps },
+      muscle, exerciseId: top.best.exerciseId, exercise: top.best.name, from, to, target: { weight: round1(weight), reps },
       missingKg: round1(Math.max(0, weight - currentAtReps)), gapPct: neededE1 / top.e1 - 1,
       perWeek: perWeek == null ? null : round1(perWeek), eta, bodyweight: top.best.equipment === 'Peso corporal',
     });

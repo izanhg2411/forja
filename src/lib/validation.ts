@@ -87,3 +87,11 @@ export const onboardingSchema = profileSchema.extend({
   weightKg: z.coerce.number().min(25, 'Peso demasiado bajo').max(350, 'Peso demasiado alto'),
   isPrivate: z.boolean(),
 });
+
+export const prGoalSchema = z.object({
+  exerciseId: z.coerce.number().int().positive('Elige un ejercicio'),
+  weight: z.coerce.number().positive('Pon el peso').max(1000, 'Peso demasiado alto'),
+  reps: z.coerce.number().int('Repeticiones sin decimales').min(1, 'Al menos 1 repetición').max(30, 'Demasiadas repeticiones'),
+  date: isoDate.nullable().optional(),
+  after: isoDate.nullable().optional(),
+});
