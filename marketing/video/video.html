@@ -31,7 +31,8 @@ const pop = (t, d = .35) => back(t / d);
 const fmt = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 
 // ---------- piezas de dibujo (SVG) ----------
-function person({ x, y, s = 1, skin = '#f3c9a5', hair = '#2b2b2b', shirt = '#3d7be0', pants = '#2f3542', hairStyle = 'short', mood = 'neutral', wave = 0, blink = false, look = 0 }) {
+// legW / armW: grosor de piernas y brazos (1 = normal)
+function person({ x, y, s = 1, skin = '#f3c9a5', hair = '#2b2b2b', shirt = '#3d7be0', pants = '#2f3542', hairStyle = 'short', mood = 'neutral', wave = 0, blink = false, look = 0, legW = 1, armW = 1 }) {
   const eyeY = -308, mouth = {
     neutral: `<path d="M-14 -268 Q0 -262 14 -268" stroke="#3a2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`,
     happy: `<path d="M-20 -272 Q0 -248 20 -272" stroke="#3a2a22" stroke-width="6" fill="#7a2f2f" stroke-linecap="round"/>`,
@@ -47,11 +48,11 @@ function person({ x, y, s = 1, skin = '#f3c9a5', hair = '#2b2b2b', shirt = '#3d7
   const arm = (side) => {
     const up = side > 0 && wave > 0;
     const ang = up ? -140 + Math.sin(wave * Math.PI * 4) * 12 : side * 8;
-    return `<g transform="translate(${side * 62} -196) rotate(${ang})"><rect x="-17" y="-8" width="34" height="128" rx="17" fill="${shirt}"/><circle cx="0" cy="126" r="19" fill="${skin}"/></g>`;
+    return `<g transform="translate(${side * (62 + (armW - 1) * 14)} -196) rotate(${ang})"><rect x="${-17 * armW}" y="-8" width="${34 * armW}" height="128" rx="${17 * armW}" fill="${armW > 1 ? skin : shirt}"/>${armW > 1 ? `<rect x="${-17 * armW}" y="-8" width="${34 * armW}" height="40" rx="${17 * armW}" fill="${shirt}"/>` : ''}<circle cx="0" cy="126" r="${19 * Math.sqrt(armW)}" fill="${skin}"/></g>`;
   };
   return `<g transform="translate(${x} ${y}) scale(${s})">
     <ellipse cx="0" cy="6" rx="86" ry="16" fill="rgba(0,0,0,.14)"/>
-    <rect x="-46" y="-90" width="38" height="96" rx="16" fill="${pants}"/><rect x="8" y="-90" width="38" height="96" rx="16" fill="${pants}"/>
+    <rect x="${-27 - 19 * legW}" y="-90" width="${38 * legW}" height="96" rx="${16 * legW}" fill="${pants}"/><rect x="${27 - 19 * legW}" y="-90" width="${38 * legW}" height="96" rx="${16 * legW}" fill="${pants}"/>
     <rect x="-52" y="0" width="46" height="18" rx="9" fill="#1d1d1f"/><rect x="6" y="0" width="46" height="18" rx="9" fill="#1d1d1f"/>
     ${arm(-1)}${arm(1)}
     <rect x="-68" y="-214" width="136" height="142" rx="44" fill="${shirt}"/>

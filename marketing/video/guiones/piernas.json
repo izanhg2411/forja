@@ -1,0 +1,32 @@
+[
+ {"id":"hook","d":4.0,"chunks":[
+   {"say":"Cuando le dices a tu amiga... que tú nunca te saltas la pierna.","cap":"Cuando dices que *nunca* te saltas *pierna…*","pause":0.8}],
+  "sfx":[["pop",-1,0.02]]},
+ {"id":"claim","d":4.0,"chunks":[
+   {"say":"Yo entreno pierna todas las semanas, tía.","cap":"«Yo entreno pierna *todas* *las* *semanas.*»","pause":0.3,"voice":"em_santa"},
+   {"say":"Todas.","cap":"«*Todas.*»","pause":0.8,"voice":"em_santa"}],
+  "sfx":[["pop",0,0],["thud",1,0.1]]},
+ {"id":"doubt","d":3.4,"chunks":[
+   {"say":"Ah, ¿sí?","cap":"«Ah, ¿*sí*?»","pause":0.35,"voice":"ef_dora"},
+   {"say":"Vamos a mirarlo.","cap":"«Vamos a *mirarlo.*»","pause":0.7,"voice":"ef_dora"}],
+  "sfx":[["pop",0,0],["pop",1,0.4]]},
+ {"id":"data","d":5.4,"chunks":[
+   {"say":"Pecho: Platino.","cap":"Pecho: *Platino.*","pause":0.25},
+   {"say":"Bíceps: Diamante.","cap":"Bíceps: *Diamante.*","pause":0.25},
+   {"say":"Cuádriceps...","cap":"Cuádriceps…","pause":0.6},
+   {"say":"Hierro.","cap":"*Hierro.*","pause":1.0}],
+  "sfx":[["up4",0,0],["up5",1,0],["tick",2,0.3],["tick",2,0.6],["sad",3,0]]},
+ {"id":"last","d":4.4,"chunks":[
+   {"say":"Último día de pierna:","cap":"Último día de pierna:","pause":0.3},
+   {"say":"hace veintitrés días.","cap":"hace *23* *días.*","pause":0.9}],
+  "sfx":[["pop",0,0.1],["thud",1,0.9]]},
+ {"id":"excuse","d":6.0,"chunks":[
+   {"say":"Es que... el domingo tenía agujetas.","cap":"«Es que… el domingo tenía *agujetas.*»","pause":0.4,"voice":"em_santa"},
+   {"say":"¿De la semana pasada?","cap":"«¿De la *semana* *pasada?*»","pause":0.5,"voice":"ef_dora"},
+   {"say":"De la de antes.","cap":"«De la *de* *antes.*»","pause":1.0,"voice":"em_santa"}],
+  "sfx":[["pop",0,0],["pop",1,0],["pop",2,0],["sad",2,0.9]]},
+ {"id":"cta","d":5.4,"chunks":[
+   {"say":"En Yim Rais, tu coach te avisa cuando llevas días sin entrenar un músculo.","cap":"En *GymRise* tu coach te avisa si llevas días *sin* *entrenar* un músculo.","pause":0.4},
+   {"say":"¿Y tú? ¿Cuántos días llevas sin pierna? Comenta.","cap":"¿Cuántos días llevas *sin* *pierna?*","pause":0.9}],
+  "sfx":[["dingh",0,0.6],["pop",1,0.6],["chordend",1,1.6]]}
+]

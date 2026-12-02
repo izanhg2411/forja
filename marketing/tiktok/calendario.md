@@ -100,6 +100,8 @@ Grabación de pantalla real al terminar un entreno.
 
 ## Vídeo 6 · Cuando dices que no saltas pierna… 🎬
 
+✅ Hecho: `marketing/video/guiones/piernas.json` + `escenas/piernas.js` (≈38 s). Los personajes son Dani (voz `em_santa`) y Laura (voz `ef_dora`); el final añade «¿De la semana pasada?» / «De la de antes».
+
 Sketch al estilo «Cuando dices que estudias informática…»: dos muñecos en un salón.
 
 **Descripción:** `Los datos no mienten 📊 #gym #gymhumor #legday #gymtok #pierna`

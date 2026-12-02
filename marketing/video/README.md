@@ -4,7 +4,7 @@ Vídeo vertical 1080×1920 a 30 fps, animado con HTML/SVG y grabado fotograma a 
 
 Cada vídeo tiene un nombre corto (`gymrise` es el primero, `rangos` el segundo) y dos archivos:
 
-- `guiones/<vídeo>.json` — guion: escenas (`id` igual que en las escenas, `d` = duración de diseño en segundos) y frases (`say` = lo que dice la voz, con la ortografía adaptada para que pronuncie bien: «yim», «Yim Rais», «pres banca»; `cap` = subtítulo, con `*palabra*` resaltada en amarillo; `pause` = silencio después). Opcional, `sfx`: efectos `[tipo, frase, desfase]` (frase −1 = inicio de la escena; tipos: `pop`, `tick`, `thud`, `chord`, `ding`, `dingh`, `sad`, `up0`…`up6`, `chordend`).
+- `guiones/<vídeo>.json` — guion: escenas (`id` igual que en las escenas, `d` = duración de diseño en segundos) y frases (`say` = lo que dice la voz, con la ortografía adaptada para que pronuncie bien: «yim», «Yim Rais», «pres banca»; `cap` = subtítulo, con `*palabra*` resaltada en amarillo; `pause` = silencio después; opcionales, `voice` y `speed` para que esa frase la diga otra voz: `em_alex` narrador, `em_santa` chico, `ef_dora` chica). Opcional, `sfx`: efectos `[tipo, frase, desfase]` (frase −1 = inicio de la escena; tipos: `pop`, `tick`, `thud`, `chord`, `ding`, `dingh`, `sad`, `up0`…`up6`, `chordend`).
 - `escenas/<vídeo>.js` — las escenas (`window.SCENES_DEF`). Usan las piezas de `video.html`: `person()`, `room()`, `phone()`, `badge()`, `flame()`, `logo()`, `caption()`… `cs(n)` da el segundo en que empieza la frase n de la escena, para sincronizar los remates.
 
 Herramientas comunes (todas reciben el nombre del vídeo y escriben en `out/<vídeo>/`, que no se sube a git):
