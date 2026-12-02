@@ -15,6 +15,16 @@ Herramientas comunes (todas reciben el nombre del vídeo y escriben en `out/<ví
 - `VIDEO=<vídeo> node render.mjs` — graba cada escena (con `ONLY=n`, solo esa) y escribe `list.txt`.
 - `VIDEO=<vídeo> node frames.mjs escena:segundo …` — capturas sueltas en `out/<vídeo>/frames/` para revisar antes de renderizar.
 
+## Voz más viva (vídeos 2, 4 y 6, versión 2)
+
+Los vídeos `rangos`, `racha` y `piernas` se rehicieron con una voz más rápida, algo más aguda, con la mitad de pausas y exclamaciones en los remates cortos (los que llevan `"calm": true` en el guion se quedan en seco):
+
+```bash
+SPEED=1.12 PITCH=1.09 PAUSE=0.5 MINLEN=0.7 BANG=1 python3 voice3.py rangos
+```
+
+Probado y descartado: Chatterbox (en español no se entiende).
+
 ## Pasos
 
 ```bash
