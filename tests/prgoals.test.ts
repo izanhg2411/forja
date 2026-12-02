@@ -35,3 +35,23 @@ describe('warmup: aproximaciones a un PR', () => {
     expect(new Set(w.map((s) => s.weight)).size).toBe(w.length);
   });
 });
+
+describe('incrementos según el material', () => {
+  it('poleas: aproximaciones solo en múltiplos de 5 kg', () => {
+    for (const s of warmup(70, 8, 'Polea')) expect(s.weight % 5).toBe(0);
+  });
+  it('mancuernas: nunca 2,5', () => {
+    for (const s of warmup(32, 5, 'Mancuernas')) expect(s.weight % 2).toBe(0);
+  });
+});
+
+import { nextWeight } from '../src/lib/prgoals';
+describe('nextWeight: el siguiente peso que existe', () => {
+  it('barra 2,5; polea 5; mancuerna 2; y redondea marcas raras', () => {
+    expect(nextWeight(100, 'Barra')).toBe(102.5);
+    expect(nextWeight(63.8, 'Barra')).toBe(65);
+    expect(nextWeight(70, 'Polea')).toBe(75);
+    expect(nextWeight(72, 'Polea')).toBe(75);
+    expect(nextWeight(26, 'Mancuernas')).toBe(28);
+  });
+});
