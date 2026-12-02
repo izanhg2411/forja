@@ -7,7 +7,8 @@ import { WorkoutList } from '@/components/WorkoutList';
 import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, shiftDate, todayMadrid } from '@/lib/data';
 import { loadCoach } from '@/lib/coach';
-import { listGoals } from '@/lib/prgoals';
+import { allGoals } from '@/lib/prgoals';
+import { GoalPlan } from '@/components/GoalPlan';
 import { NextRankUp } from '@/components/NextRankUp';
 import { scoreColor } from '@/components/ReviewCard';
 
@@ -65,12 +66,7 @@ export default async function TrainPage() {
         </p>
       )}
 
-      {(await listGoals(db, user.id, today, { from: today, to: today })).map((g) => (
-        <Link key={g.id} href="/calendario" className="card today-goal" style={{ borderColor: g.status === 'done' ? 'var(--good)' : 'var(--accent)', padding: '0.9rem 1rem', textDecoration: 'none' }}>
-          <span className="eyebrow" style={{ display: 'block' }}>{g.status === 'done' ? '✅ ¡PR conseguido hoy!' : '🎯 Hoy toca intento de PR'}</span>
-          <strong>{g.name}: {String(g.weight).replace('.', ',')} kg × {g.reps}</strong>
-        </Link>
-      ))}
+      {(await allGoals(db, user.id, today)).filter((g) => g.date === today).map((g) => <GoalPlan key={g.id} g={g} />)}
       <NextRankUp ups={coach.report.ups} today={today} />
       {/* las subidas ya salen en «Tu próxima subida»: aquí solo otros avisos (estancamientos…) */}
       {coach.report.headline?.tone === 'warn' && coach.report.sessionsAnalyzed >= 3 && (

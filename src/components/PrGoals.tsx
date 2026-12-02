@@ -12,7 +12,7 @@ async function api(url: string, method: string, body?: unknown) {
 const kg = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(n);
 const day = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 
-export type Goal = { id: number; name: string; date: string; weight: number; reps: number; status: 'done' | 'today' | 'pending' | 'missed' };
+export type Goal = { id: number; name: string; date: string; weight: number; reps: number; status: 'done' | 'today' | 'pending' | 'missed'; auto?: boolean };
 const CHIP = { done: ['✅ Conseguido', 'var(--good)'], today: ['🔥 Hoy', 'var(--accent)'], pending: ['🎯 Pendiente', '#ffd23f'], missed: ['⏳ No llegó', 'var(--dim)'] } as const;
 
 /** Botón de «Tu próxima subida»: crea el objetivo en el día lógico (el que ese ejercicio va primero). */
@@ -46,13 +46,15 @@ export function PrGoals({ goals, exercises }: { goals: Goal[]; exercises: { id: 
   return (
     <section className="card stack pr-goals" style={{ gap: '0.8rem' }}>
       <h2>🎯 Objetivos de PR</h2>
-      {goals.length === 0 && <p className="dim">Aún no tienes objetivos. Pon uno abajo o desde «Tu próxima subida».</p>}
+      {goals.length === 0 ? <p className="dim">Aún no hay objetivos. Cuando tu coach tenga fechas de subida, aparecerán aquí solos; también puedes poner uno tú abajo.</p>
+        : <p className="dim" style={{ fontSize: '0.85rem' }}>Los «Automáticos» los pone tu coach el día en que ese ejercicio va primero. Toca el día en el calendario para ver el plan de aproximación.</p>}
       {goals.map((g) => (
         <div key={g.id} className="row between" style={{ gap: '0.6rem', padding: '0.5rem 0', borderBottom: '1px solid var(--line)', opacity: g.status === 'missed' ? 0.6 : 1 }}>
           <span><b>{g.name}</b> <span className="num">{kg(g.weight)} kg × {g.reps}</span><br /><span className="dim" style={{ fontSize: '0.85rem' }}>{day(g.date)}</span></span>
           <span className="row" style={{ gap: '0.4rem', flexWrap: 'nowrap' }}>
             <span style={{ color: CHIP[g.status][1], fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{CHIP[g.status][0]}</span>
-            <button type="button" className="btn btn-sm" aria-label={`Borrar objetivo de ${g.name}`} onClick={() => del(g.id)}>✕</button>
+            {g.auto ? <span className="tag" title="Lo pone tu coach según tu progreso">Automático</span>
+              : <button type="button" className="btn btn-sm" aria-label={`Borrar objetivo de ${g.name}`} onClick={() => del(g.id)}>✕</button>}
           </span>
         </div>
       ))}
