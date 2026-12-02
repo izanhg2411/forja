@@ -4,10 +4,19 @@ import { useState } from 'react';
 
 export type ProfileValues = {
   name: string; gender: 'hombre' | 'mujer' | 'otro' | null; birthDate: string | null; heightCm: number | null;
-  weightKg: number | null; isPrivate: boolean; showBodyStats: boolean; gym?: string | null;
+  weightKg: number | null; isPrivate: boolean; showBodyStats: boolean; gym?: string | null; avatar?: string | null; instagram?: string | null; tiktok?: string | null;
 };
 
 /** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
+/** Recorta la foto en cuadrado y la reduce a 256 px (JPEG) en el propio móvil: pesa ~20 KB y se guarda tal cual. */
+async function smallPhoto(file: File): Promise<string> {
+  const img = await createImageBitmap(file);
+  const side = Math.min(img.width, img.height), c = document.createElement('canvas');
+  c.width = c.height = 256;
+  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+
 export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValues; mode: 'bienvenida' | 'editar'; gyms?: { name: string; count: number }[] }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -22,7 +31,7 @@ export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValu
     setBusy(true); setError('');
     const body = welcome
       ? { gender: v.gender, birthDate: v.birthDate, heightCm: v.heightCm, weightKg: v.weightKg, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats }
-      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats, gym: v.gym ?? null };
+      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats, gym: v.gym ?? null, avatar: v.avatar ?? null, instagram: v.instagram ?? null, tiktok: v.tiktok ?? null };
     const res = await fetch(welcome ? '/api/perfil/bienvenida' : '/api/perfil', {
       method: welcome ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
@@ -57,6 +66,21 @@ export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValu
             <input id="pf-weight" className="input num" inputMode="decimal" value={v.weightKg ?? ''} onChange={(e) => set('weightKg', e.target.value ? Number(e.target.value.replace(',', '.')) : null)} /></div>
         )}
       </div>
+      {!welcome && (
+        <div className="row" style={{ gap: '0.9rem', alignItems: 'center' }}>
+          {v.avatar ? <img src={v.avatar} alt="Tu foto" width={64} height={64} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+            : <span className="avatar-lg" style={{ width: 64, height: 64, fontSize: '1.6rem' }} aria-hidden="true">{v.name?.[0]?.toUpperCase()}</span>}
+          <label className="btn btn-sm" style={{ cursor: 'pointer' }}>📷 {v.avatar ? 'Cambiar foto' : 'Poner foto'}
+            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) set('avatar', await smallPhoto(f)); }} /></label>
+          {v.avatar && <button type="button" className="btn btn-sm" onClick={() => set('avatar', null)}>Quitar</button>}
+        </div>
+      )}
+      {!welcome && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
+          <div className="field"><label htmlFor="pf-ig">Instagram</label><input id="pf-ig" className="input" placeholder="@usuario" maxLength={31} value={v.instagram ?? ''} onChange={(e) => set('instagram', e.target.value || null)} /></div>
+          <div className="field"><label htmlFor="pf-tt">TikTok</label><input id="pf-tt" className="input" placeholder="@usuario" maxLength={31} value={v.tiktok ?? ''} onChange={(e) => set('tiktok', e.target.value || null)} /></div>
+        </div>
+      )}
       {!welcome && (
         <div className="field"><label htmlFor="pf-gym">Tu gimnasio <span className="dim">(para el ranking de tu gym; vacío = no sales)</span></label>
           <input id="pf-gym" className="input" list="pf-gyms" maxLength={60} placeholder="Ej.: McFit Bilbao" value={v.gym ?? ''} onChange={(e) => set('gym', e.target.value || null)} />

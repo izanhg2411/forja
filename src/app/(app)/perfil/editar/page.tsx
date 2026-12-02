@@ -21,7 +21,7 @@ export default async function EditProfile() {
       <h1>Editar perfil</h1>
       <ProfileForm mode="editar" initial={{
         name: p!.name, gender: p!.gender, birthDate: p!.birthDate, heightCm: p!.heightCm, weightKg: weights.at(-1)?.weightKg ?? null,
-        isPrivate: p!.isPrivate, showBodyStats: p!.showBodyStats, gym: p!.gym,
+        isPrivate: p!.isPrivate, showBodyStats: p!.showBodyStats, gym: p!.gym, avatar: p!.avatar, instagram: p!.instagram, tiktok: p!.tiktok,
       }} gyms={gyms} />
       <WeightLog initial={weights} today={todayMadrid()} />
       <p><Link href="/cuenta">Cuenta, importar o exportar datos y borrar cuenta →</Link></p>

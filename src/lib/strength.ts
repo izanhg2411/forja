@@ -19,7 +19,10 @@ export const RANKS = [
   { key: 'oro', label: 'Oro', min: 0.55, color: '#f5c542' },
   { key: 'platino', label: 'Platino', min: 0.7, color: '#5fe3cf' },
   { key: 'diamante', label: 'Diamante', min: 0.85, color: '#7aa7ff' },
-  { key: 'elite', label: 'Élite', min: 1, color: '#ff5d8f' },
+  // por encima de la referencia «élite» (1), dos escalones más: Élite queda para marcas de verdad excepcionales
+  { key: 'maestro', label: 'Maestro', min: 1, color: '#a97bff' },
+  { key: 'granmaestro', label: 'Gran Maestro', min: 1.15, color: '#ff7a59' },
+  { key: 'elite', label: 'Élite', min: 1.3, color: '#ff5d8f' },
 ] as const;
 export type Rank = (typeof RANKS)[number];
 
@@ -131,6 +134,6 @@ export function muscleRanks(bests: ExerciseBest[], bodyweight: number, gender: s
 export function overallRank(ranks: MuscleRank[]) {
   const lv = ranks.map((r) => r.level).filter((l): l is number => l != null);
   if (lv.length < 3) return null;
-  const avg = lv.reduce((a, b) => a + Math.min(b, 1.2), 0) / lv.length;
+  const avg = lv.reduce((a, b) => a + Math.min(b, 1.5), 0) / lv.length;
   return { level: avg, rank: rankFor(avg) };
 }

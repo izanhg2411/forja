@@ -27,7 +27,7 @@ describe('warmup: aproximaciones a un PR', () => {
     ]);
   });
   it('con muchas repeticiones, menos escalones; mancuernas de 2 en 2', () => {
-    expect(warmup(26, 9, 'Mancuernas')).toEqual([{ weight: 14, reps: 8 }, { weight: 18, reps: 4 }, { weight: 22, reps: 1 }]);
+    expect(warmup(26, 9, 'Mancuernas')).toEqual([{ weight: 14, reps: 10 }, { weight: 18, reps: 5 }]); // sin singles: el intento es la 1.ª serie efectiva
   });
   it('pesos bajos en barra: nunca menos que la barra y sin repetir', () => {
     const w = warmup(40, 1, 'Barra');

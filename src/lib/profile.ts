@@ -39,7 +39,7 @@ export async function loadProfile(db: DB, viewer: { id: string; isAdmin: boolean
     isMe ? Promise.resolve('none' as const) : followState(db, ownerId, viewer.id),
   ]);
   const visible = await canView(db, viewer, p);
-  const base = { id: p.id, name: p.name, isMe, isPrivate: p.isPrivate, counts, state, followsMe: followsMe === 'following', visible };
+  const base = { id: p.id, name: p.name, avatar: p.avatar, instagram: p.instagram, tiktok: p.tiktok, isMe, isPrivate: p.isPrivate, counts, state, followsMe: followsMe === 'following', visible };
   if (!visible) return { ...base, content: null };
 
   const weight = await currentWeight(db, ownerId);
