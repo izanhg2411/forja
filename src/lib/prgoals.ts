@@ -5,6 +5,8 @@ import { e1rm } from './calc';
 import { HttpError, shiftDate } from './data';
 import { getRoutine, weekdayOf } from './routine';
 import { loadCoach } from './coach';
+import { increment } from './increment';
+import { bestPerExercise } from './profile';
 
 type Day = { weekday: number; items: { exerciseId: number }[] };
 export type WarmStep = { weight: number; reps: number; label?: string };
@@ -15,8 +17,8 @@ export type WarmStep = { weight: number; reps: number; label?: string };
  * Barra: redondeo a 2,5 kg y mínimo 20 kg (la barra); mancuernas: de 2 en 2 kg.
  */
 export function warmup(weight: number, reps: number, equipment = 'Barra'): WarmStep[] {
-  const bar = /barra/i.test(equipment), db = /mancuerna/i.test(equipment);
-  const step = db ? 2 : 2.5, min = bar ? 20 : step;
+  const bar = /^barra/i.test(equipment);
+  const step = increment(equipment, weight) || 2.5, min = bar ? 20 : step; // poleas 5, mancuernas 2, barra 2,5
   const plan: [number, number][] = reps <= 3 ? [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1], [0.93, 1]]
     : reps <= 6 ? [[0.4, 10], [0.6, 5], [0.75, 3], [0.87, 1]]
     : [[0.5, 8], [0.7, 4], [0.85, 1]];
@@ -66,20 +68,57 @@ export async function listGoals(db: DB, userId: string, today: string, range?: {
   }));
 }
 
+/** El siguiente peso real por encima de `w` con ese material (poleas de 5 en 5, mancuernas de 2 en 2, barra de 2,5 en 2,5). */
+export function nextWeight(w: number, equipment: string) {
+  const step = increment(equipment, w) || 2.5;
+  return Math.round((Math.floor(w / step + 1e-9) + 1) * step * 100) / 100;
+}
+
+type AutoGoal = {
+  id: number; exerciseId: number; name: string; equipment: string; date: string; weight: number; reps: number; createdOn: string;
+  status: GoalStatus; auto: boolean; rank: null | { label: string; color: string; muscle: string }; note?: string;
+};
+
 /**
- * Objetivos automáticos: cada subida de rango con fecha del coach (hasta 4) se pone sola en el día lógico.
- * No se guardan: se recalculan con tus datos. Si ya tienes uno tuyo de ese ejercicio, manda el tuyo.
+ * Objetivos automáticos (no se guardan, se recalculan con tus datos):
+ *  1. Subidas de rango con fecha del coach (hasta 3).
+ *  2. Intentos de PR de tus ejercicios principales (1.º o 2.º del día en tu rutina): tu mejor marca + un incremento
+ *     del material (poleas 5 kg, mancuernas 2 kg, barra 2,5 kg).
+ * Cada uno en su día lógico y como mucho un intento por día. Si ya tienes uno tuyo de ese ejercicio, manda el tuyo.
  */
-export async function autoGoals(db: DB, userId: string, today: string) {
-  const [coach, routine, mine] = await Promise.all([loadCoach(db, userId, today), getRoutine(db, userId), listGoals(db, userId, today)]);
-  const taken = new Set(mine.filter((g) => g.status !== 'missed').map((g) => g.exerciseId));
-  const ups = coach.report.ups.filter((u) => u.eta && !u.bodyweight && !taken.has(u.exerciseId)).slice(0, 4);
-  const equip = ups.length ? new Map((await db.select({ id: exercises.id, equipment: exercises.equipment }).from(exercises)).map((e) => [e.id, e.equipment])) : new Map<number, string>();
-  return ups.map((u, i) => {
-    const { date } = pickDay(routine?.days ?? [], u.exerciseId, u.eta! > today ? u.eta! : shiftDate(today, 1));
-    return { id: -(i + 1), exerciseId: u.exerciseId, name: u.exercise, equipment: equip.get(u.exerciseId) ?? '', date, weight: u.target.weight, reps: u.target.reps,
-      createdOn: today, status: (date === today ? 'today' : 'pending') as GoalStatus, auto: true, rank: { label: u.to.label, color: u.to.color, muscle: u.muscle } };
-  });
+export async function autoGoals(db: DB, userId: string, today: string): Promise<AutoGoal[]> {
+  const [coach, routine, mine, bests] = await Promise.all([loadCoach(db, userId, today), getRoutine(db, userId), listGoals(db, userId, today), bestPerExercise(db, userId)]);
+  const days = routine?.days ?? [];
+  const live = mine.filter((g) => g.status !== 'missed');
+  const taken = new Set(live.map((g) => g.exerciseId));
+  const busy = new Set(live.map((g) => g.date));
+  const tomorrow = shiftDate(today, 1);
+  const place = (exerciseId: number, from: string) => {
+    let d = pickDay(days, exerciseId, from);
+    for (let i = 0; i < 8 && busy.has(d.date); i++) d = pickDay(days, exerciseId, shiftDate(d.date, 1));
+    busy.add(d.date);
+    return d.date;
+  };
+  const out: AutoGoal[] = [];
+  for (const u of coach.report.ups.filter((u) => u.eta && !u.bodyweight && !taken.has(u.exerciseId)).slice(0, 3)) {
+    taken.add(u.exerciseId);
+    const best = bests.find((b) => b.exerciseId === u.exerciseId);
+    out.push({ id: -(out.length + 1), exerciseId: u.exerciseId, name: u.exercise, equipment: best?.equipment ?? '', date: place(u.exerciseId, u.eta! > today ? u.eta! : tomorrow),
+      weight: u.target.weight, reps: u.target.reps, createdOn: today, status: 'pending', auto: true, rank: { label: u.to.label, color: u.to.color, muscle: u.muscle } });
+  }
+  // ejercicios principales: los que van 1.º o 2.º en algún día (primero los que van 1.º)
+  const main = [...new Map(days.flatMap((d) => d.items.slice(0, 2).map((it, pos) => [it.exerciseId, pos] as const)).sort((a, b) => a[1] - b[1]).reverse()).entries()]
+    .sort((a, b) => a[1] - b[1]).map(([id]) => id);
+  for (const id of main) {
+    if (out.length >= 8 || taken.has(id)) continue;
+    const best = bests.find((b) => b.exerciseId === id);
+    if (!best || best.equipment === 'Peso corporal' || best.reps > 12) continue;
+    taken.add(id);
+    out.push({ id: -(out.length + 1), exerciseId: id, name: best.name, equipment: best.equipment, date: place(id, tomorrow),
+      weight: nextWeight(best.weight, best.equipment), reps: best.reps, createdOn: today, status: 'pending', auto: true, rank: null,
+      note: `Superar tu mejor marca: ${String(best.weight).replace('.', ',')} kg × ${best.reps}` });
+  }
+  return out.map((g) => ({ ...g, status: g.date === today ? 'today' : 'pending' }));
 }
 
 /** Tus objetivos + los automáticos, por fecha. */

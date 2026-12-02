@@ -13,16 +13,8 @@ export function parseReps(reps: string): { low: number; high: number } | null {
   return low > 0 && high >= low ? { low, high } : null;
 }
 
-/** Cuánto subir de peso según el material. */
-export function increment(equipment: string, weight: number) {
-  switch (equipment) {
-    case 'Mancuernas': return 2;
-    case 'Kettlebell': return 4;
-    case 'Peso corporal': return 0;
-    case 'Máquina': return weight >= 100 ? 5 : 2.5;
-    default: return 2.5;
-  }
-}
+export { increment } from './increment';
+import { increment } from './increment';
 
 export type LastSession = { date: string; sets: [number, number][] };
 export type Suggestion = { weight: number; reps: number; reason: 'subir' | 'repetir' | 'primera'; last: { weight: number; reps: number; date: string } | null };

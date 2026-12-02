@@ -1,7 +1,7 @@
 import { warmup } from '@/lib/prgoals';
 
 const kg = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(n);
-type G = { name: string; equipment: string; weight: number; reps: number; status: string; auto: boolean; rank: null | { label: string; color: string; muscle: string } };
+type G = { name: string; equipment: string; weight: number; reps: number; status: string; auto: boolean; rank: null | { label: string; color: string; muscle: string }; note?: string };
 
 /** Un intento de PR con su plan: aproximaciones, descansos y consejos para llegar caliente pero fresco. */
 export function GoalPlan({ g, open = true }: { g: G; open?: boolean }) {
@@ -13,6 +13,7 @@ export function GoalPlan({ g, open = true }: { g: G; open?: boolean }) {
         <span className="eyebrow" style={{ display: 'block' }}>{done ? '✅ PR conseguido' : `🎯 Intento de PR${g.auto ? ' · automático' : ''}`}</span>
         <strong style={{ fontSize: '1.15rem' }}>{g.name}: <span className="num">{kg(g.weight)} kg × {g.reps}</span></strong>
         {g.rank && <span className="dim" style={{ display: 'block', fontSize: '0.88rem' }}>Te sube a <b style={{ color: g.rank.color }}>{g.rank.label}</b> en {g.rank.muscle.toLowerCase()}</span>}
+        {!g.rank && g.note && <span className="dim" style={{ display: 'block', fontSize: '0.88rem' }}>{g.note}</span>}
       </summary>
       {!done && <>
         <p style={{ fontWeight: 700, marginTop: '0.4rem' }}>Aproximación</p>

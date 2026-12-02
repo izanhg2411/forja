@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Exercise, Workout, WorkoutReview } from '@/db/schema';
 import { ReviewCard } from './ReviewCard';
+import { increment } from '@/lib/increment';
 import { ShareCard } from './ShareCard';
 import { e1rm, round1 } from '@/lib/calc';
 import { bigKg, kg, longDate } from '@/lib/format';
@@ -164,6 +165,9 @@ export function WorkoutLogger({ initial, exercises, last, plan, review: initialR
     requestAnimationFrame(() => { weightRef.current?.focus(); weightRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
 
+  // los ± van al ritmo del material: poleas de 5 en 5, mancuernas de 2 en 2, barra de 2,5 en 2,5
+  const curEx = exercises.find((x) => x.id === exerciseId);
+  const kgStep = (curEx && increment(curEx.equipment, Number(weight) || 0)) || 2.5;
   const step = (setter: (v: string) => void, value: string, delta: number, min = 0) =>
     setter(String(Math.max(min, round1((Number(value) || 0) + delta))));
 
@@ -297,9 +301,9 @@ export function WorkoutLogger({ initial, exercises, last, plan, review: initialR
           <div className="field">
             <label htmlFor="weight">Peso (kg)</label>
             <div className="stepper">
-              <button type="button" aria-label="Quitar 2,5 kg" onClick={() => step(setWeight, weight, -2.5)}>−</button>
+              <button type="button" aria-label={`Quitar ${String(kgStep).replace('.', ',')} kg`} onClick={() => step(setWeight, weight, -kgStep)}>−</button>
               <input ref={weightRef} id="weight" className="input num" inputMode="decimal" type="number" step="0.25" min="0" required value={weight} onChange={(e) => setWeight(e.target.value)} />
-              <button type="button" aria-label="Añadir 2,5 kg" onClick={() => step(setWeight, weight, 2.5)}>+</button>
+              <button type="button" aria-label={`Añadir ${String(kgStep).replace('.', ',')} kg`} onClick={() => step(setWeight, weight, kgStep)}>+</button>
             </div>
           </div>
           <div className="field">
