@@ -77,7 +77,7 @@ export const profileSchema = z.object({
   heightCm: z.coerce.number().int('La altura en centímetros, sin decimales').min(120, 'Altura demasiado baja').max(230, 'Altura demasiado alta').nullable().optional(),
   isPrivate: z.boolean().optional(),
   showBodyStats: z.boolean().optional(),
-  avatar: z.string().max(200_000, 'Foto demasiado grande').regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, 'Foto no válida').nullable().optional(),
+  avatar: z.string().max(800_000, 'Foto demasiado grande').regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/, 'Foto no válida').nullable().optional(),
   instagram: z.string().trim().max(31).regex(/^@?[A-Za-z0-9._]*$/, 'Usuario de Instagram no válido').nullable().optional().transform((v) => (v == null ? v : v.replace(/^@/, '') || null)),
   tiktok: z.string().trim().max(31).regex(/^@?[A-Za-z0-9._]*$/, 'Usuario de TikTok no válido').nullable().optional().transform((v) => (v == null ? v : v.replace(/^@/, '') || null)),
   gym: z.string().trim().max(60, 'Nombre de gimnasio demasiado largo').nullable().optional().transform((g) => (g ? g.replace(/\s+/g, ' ') : g === undefined ? undefined : null)),

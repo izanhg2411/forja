@@ -8,13 +8,16 @@ export type ProfileValues = {
 };
 
 /** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
-/** Recorta la foto en cuadrado y la reduce a 512 px (JPEG) en el propio móvil: pesa ~60 KB y se guarda tal cual. */
+/** Recorta la foto en cuadrado y la reduce a 1024 px (JPEG) en el propio móvil: nítida en pantallas de alta densidad y se guarda tal cual. */
 async function smallPhoto(file: File): Promise<string> {
   const img = await createImageBitmap(file);
   const side = Math.min(img.width, img.height), c = document.createElement('canvas');
-  c.width = c.height = 512;
-  c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
-  return c.toDataURL('image/jpeg', 0.82);
+  const out = Math.min(1024, side); // nunca agrandar una foto pequeña
+  c.width = c.height = out;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+  return c.toDataURL('image/jpeg', 0.86);
 }
 
 export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValues; mode: 'bienvenida' | 'editar'; gyms?: { name: string; count: number }[] }) {
