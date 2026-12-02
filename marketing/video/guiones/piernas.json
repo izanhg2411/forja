@@ -14,11 +14,11 @@
    {"say":"Pecho: Platino.","cap":"Pecho: *Platino.*","pause":0.25},
    {"say":"Bíceps: Diamante.","cap":"Bíceps: *Diamante.*","pause":0.25},
    {"say":"Cuádriceps...","cap":"Cuádriceps…","pause":0.6},
-   {"say":"Hierro.","cap":"*Hierro.*","pause":1.0}],
+   {"say":"Hierro.","calm":true,"cap":"*Hierro.*","pause":1.0}],
   "sfx":[["up4",0,0],["up5",1,0],["tick",2,0.3],["tick",2,0.6],["sad",3,0]]},
  {"id":"last","d":4.4,"chunks":[
    {"say":"Último día de pierna:","cap":"Último día de pierna:","pause":0.3},
-   {"say":"hace veintitrés días.","cap":"hace *23* *días.*","pause":0.9}],
+   {"say":"hace veintitrés días.","calm":true,"cap":"hace *23* *días.*","pause":0.9}],
   "sfx":[["pop",0,0.1],["thud",1,0.9]]},
  {"id":"excuse","d":6.0,"chunks":[
    {"say":"Es que... el domingo tenía agujetas.","cap":"«Es que… el domingo tenía *agujetas.*»","pause":0.4,"voice":"em_santa"},

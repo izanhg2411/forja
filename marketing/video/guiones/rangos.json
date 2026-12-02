@@ -22,7 +22,7 @@
    {"say":"Oro.","cap":"*Oro.*","pause":0.4},
    {"say":"Straps, cinturón y rodilleras...","cap":"*Straps,* *cinturón* y *rodilleras…*","pause":0.3},
    {"say":"para hacer curl de bíceps.","cap":"para hacer *curl* de bíceps.","pause":0.3},
-   {"say":"Con dos kilos.","cap":"Con *dos* *kilos.*","pause":0.8}],
+   {"say":"Con dos kilos.","calm":true,"cap":"Con *dos* *kilos.*","pause":0.8}],
   "sfx":[["up3",0,0],["tick",1,0.05],["tick",1,0.6],["tick",1,1.2],["sad",3,0.1]]},
  {"id":"platino","d":4.4,"chunks":[
    {"say":"Platino.","cap":"*Platino.*","pause":0.4},
@@ -37,7 +37,7 @@
  {"id":"elite","d":5.2,"chunks":[
    {"say":"Y Élite.","cap":"Y *Élite.*","pause":0.45},
    {"say":"Nadie sabe a qué hora entrena. Nadie le ha visto llegar.","cap":"Nadie sabe a qué hora entrena. Nadie le ha visto *llegar.*","pause":0.4},
-   {"say":"Simplemente... está.","cap":"Simplemente… *está.*","pause":1.0}],
+   {"say":"Simplemente... está.","calm":true,"cap":"Simplemente… *está.*","pause":1.0}],
   "sfx":[["up6",0,0],["thud",2,0.75],["chord",2,0.8]]},
  {"id":"cta","d":5.0,"chunks":[
    {"say":"¿Y tú, cuál eres?","cap":"¿Y tú *cuál* *eres?*","pause":0.4},
