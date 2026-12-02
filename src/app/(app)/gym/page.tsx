@@ -43,7 +43,7 @@ export default async function GymPage({ searchParams }: { searchParams: Promise<
           </li>
         ))}
       </ol>
-      <p className="dim" style={{ fontSize: '0.85rem' }}>Solo salen las cuentas públicas de este gimnasio. Para salir del ranking, deja vacío tu gimnasio en <Link href="/perfil/editar">Editar perfil</Link>.</p>
+      <p className="dim" style={{ fontSize: '0.85rem' }}>Salen las cuentas públicas de este gimnasio y las privadas que sigues. Para salir del ranking, deja vacío tu gimnasio en <Link href="/perfil/editar">Editar perfil</Link>.</p>
     </div>
   );
 }
