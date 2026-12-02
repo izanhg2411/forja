@@ -28,7 +28,13 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+  /* iPhone con la app en pantalla completa (acceso directo): que nada quede bajo la isla o el notch */
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
+/* dentro de la app, el margen lo pone la barra de arriba (es sticky y su fondo debe tapar la zona de la isla) */
+body:has(.app-header) { padding-top: 0; }
 h1, h2, h3 { font-family: var(--display); font-stretch: 75%; font-weight: 800; letter-spacing: 0.005em; line-height: 1.05; margin: 0; text-transform: uppercase; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
 h2 { font-size: 1.45rem; }
@@ -86,7 +92,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 .tag { padding: 0.1rem 0.5rem; border-radius: 6px; background: var(--card-2); color: var(--muted); font-size: 0.8rem; }
 
 /* ---------- App: barra superior y navegación ---------- */
-.app-header { position: sticky; top: 0; z-index: 20; background: rgba(14, 15, 17, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.app-header { position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); background: rgba(14, 15, 17, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .app-header .container { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 1rem; }
 .logo { font-family: var(--display); font-stretch: 70%; font-weight: 900; font-size: 1.5rem; letter-spacing: 0.03em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
 .logo-mark { width: 26px; height: 26px; flex: none; }
@@ -282,7 +288,7 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .mini-cal .dd { font-family: var(--display); font-stretch: 85%; font-weight: 800; font-size: 1.05rem; line-height: 1.45; color: var(--text); }
 .mini-cal[aria-current='page'] { border-color: var(--accent); }
 
-.impersonation { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; padding: 0.5rem 1rem; background: #3b2a7a; color: #fff; font-size: 0.9rem; text-align: center; }
+.impersonation { position: sticky; top: 0; z-index: 40; padding-top: calc(0.5rem + env(safe-area-inset-top)) !important; display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; padding: 0.5rem 1rem; background: #3b2a7a; color: #fff; font-size: 0.9rem; text-align: center; }
 .impersonation .btn { background: #fff; color: #1d1640; border-color: #fff; }
 
 /* ---------- Tu coach ---------- */
@@ -305,3 +311,5 @@ main.app-main { padding: 1.5rem 0 6rem; }
 .coach-card { display: flex; gap: 0.8rem; align-items: center; text-decoration: none; color: var(--text); }
 .coach-card:hover { border-color: var(--accent); }
 @media (max-width: 420px) { .vol-row { grid-template-columns: 5.4rem 1fr 2rem 4.4rem; gap: 0.4rem; font-size: 0.82rem; } }
+/* con la franja morada del admin arriba, la isla ya la cubre la franja */
+.impersonation ~ .app-header { padding-top: 0; }
