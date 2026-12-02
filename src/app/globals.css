@@ -313,3 +313,7 @@ main.app-main { padding: 1.5rem 0 6rem; }
 @media (max-width: 420px) { .vol-row { grid-template-columns: 5.4rem 1fr 2rem 4.4rem; gap: 0.4rem; font-size: 0.82rem; } }
 /* con la franja morada del admin arriba, la isla ya la cubre la franja */
 .impersonation ~ .app-header { padding-top: 0; }
+/* iPhone (Safari): los campos de fecha tienen un ancho mínimo propio y se montaban sobre el campo de al lado */
+.field { min-width: 0; }
+input[type='date'].input { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; text-align: left; }
+input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
