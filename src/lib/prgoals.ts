@@ -19,9 +19,11 @@ export type WarmStep = { weight: number; reps: number; label?: string };
 export function warmup(weight: number, reps: number, equipment = 'Barra'): WarmStep[] {
   const bar = /^barra/i.test(equipment);
   const step = increment(equipment, weight) || 2.5, min = bar ? 20 : step; // poleas 5, mancuernas 2, barra 2,5
+  // 1-3 reps: subir hasta singles cerca del peso (intento de máximo). 4-5: algo menos.
+  // 6 o más: solo 2 series ligeras; el intento es tu primera serie efectiva (no gastar fuerzas en aproximaciones).
   const plan: [number, number][] = reps <= 3 ? [[0.4, 10], [0.6, 5], [0.75, 3], [0.85, 1], [0.93, 1]]
-    : reps <= 6 ? [[0.4, 10], [0.6, 5], [0.75, 3], [0.87, 1]]
-    : [[0.5, 8], [0.7, 4], [0.85, 1]];
+    : reps <= 5 ? [[0.4, 10], [0.6, 5], [0.75, 3], [0.87, 1]]
+    : [[0.5, 10], [0.7, 5]];
   const out: WarmStep[] = [];
   for (const [pct, r] of plan) {
     const w = Math.max(min, Math.round((weight * pct) / step) * step);

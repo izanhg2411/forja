@@ -37,7 +37,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
     <div className="stack" style={{ gap: '1.3rem' }}>
       <section className="card stack" style={{ gap: '1rem' }}>
         <div className="profile-head">
-          <span className="avatar-lg" style={{ borderColor: ring, color: ring, background: ring + '1f' }} aria-hidden="true">{p.name[0]?.toUpperCase()}</span>
+          {p.avatar
+            ? <img src={p.avatar} alt="" className="avatar-lg" style={{ borderColor: ring, objectFit: 'cover', padding: 0 }} />
+            : <span className="avatar-lg" style={{ borderColor: ring, color: ring, background: ring + '1f' }} aria-hidden="true">{p.name[0]?.toUpperCase()}</span>}
           <div className="stack" style={{ gap: '0.35rem' }}>
             <div className="row" style={{ gap: '0.5rem' }}>
               <h1 style={{ fontSize: '1.9rem' }}>{p.name}</h1>
@@ -46,6 +48,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             </div>
             {c && <OnlineDot online={c.online} label={c.lastSeen} />}
             {!p.isMe && p.followsMe && <span className="tag" style={{ width: 'fit-content' }}>Te sigue</span>}
+            {(p.instagram || p.tiktok) && <span className="row social-links" style={{ gap: '0.5rem', fontSize: '0.9rem' }}>
+              {p.instagram && <a href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer">📸 @{p.instagram}</a>}
+              {p.tiktok && <a href={`https://www.tiktok.com/@${p.tiktok}`} target="_blank" rel="noopener noreferrer">🎵 @{p.tiktok}</a>}
+            </span>}
           </div>
         </div>
         <div className="row between">
@@ -55,7 +61,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             {p.visible ? <Link href={`/u/${p.id}/siguiendo`}><b>{p.counts.following}</b><small>siguiendo</small></Link> : <span><b>{p.counts.following}</b><small>siguiendo</small></span>}
           </div>
           {p.isMe ? <Link href="/perfil/editar" className="btn btn-sm">Editar perfil</Link>
-            : !me.isDemo && <FollowButton userId={p.id} initial={p.state} isPrivate={p.isPrivate} followsMe={p.followsMe} />}
+            : <span className="row" style={{ gap: '0.4rem' }}>
+              {c && <Link href={`/u/${p.id}/comparar`} className="btn btn-sm">⚔️ Comparar</Link>}
+              {!me.isDemo && <FollowButton userId={p.id} initial={p.state} isPrivate={p.isPrivate} followsMe={p.followsMe} />}
+            </span>}
         </div>
         {c?.stats && (c.stats.age || c.stats.heightCm || c.stats.weightKg) && (
           <div className="stat-chips">

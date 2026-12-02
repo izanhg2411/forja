@@ -18,6 +18,9 @@ export const users = pgTable('users', {
   heightCm: integer('height_cm'),
   isPrivate: boolean('is_private').notNull().default(true), // privada hasta que el usuario elija
   showBodyStats: boolean('show_body_stats').notNull().default(false),
+  avatar: text('avatar'), // foto de perfil: imagen pequeña (256 px) en data URL, sin servicio externo
+  instagram: text('instagram'),
+  tiktok: text('tiktok'),
   gym: text('gym'), // gimnasio (texto libre) para el ranking de tu gym; null = no sale en ningún ranking
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

@@ -176,6 +176,13 @@ try {
   await page.locator('.friend-item').first().click();
   await page.waitForURL(/\/u\/[0-9a-f-]{36}$/);
   ok(await page.getByText('Te sigue').isVisible() && await page.getByRole('heading', { name: 'Racha' }).isVisible(), 'perfil ajeno con racha y «te sigue»');
+  await p2.evaluate(() => fetch('/api/perfil', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ instagram: '@amiga.fit', tiktok: 'amigafit' }) }));
+  await page.reload();
+  ok(await page.getByRole('link', { name: '📸 @amiga.fit' }).isVisible() && await page.getByRole('link', { name: '🎵 @amigafit' }).isVisible(), 'el perfil enseña Instagram y TikTok');
+  await page.getByRole('link', { name: '⚔️ Comparar' }).click();
+  await page.waitForURL('**/comparar');
+  ok((await page.locator('h1').textContent()).includes('Tú vs Amiga') && await page.locator('.compare-row').count() === 12, 'se comparan los dos cuerpos músculo a músculo');
+  await page.goBack();
 
   // un desconocido solo ve la cabecera del perfil privado
   const ctx3 = await browser.newContext();
