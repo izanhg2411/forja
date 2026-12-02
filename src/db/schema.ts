@@ -18,6 +18,7 @@ export const users = pgTable('users', {
   heightCm: integer('height_cm'),
   isPrivate: boolean('is_private').notNull().default(true), // privada hasta que el usuario elija
   showBodyStats: boolean('show_body_stats').notNull().default(false),
+  gym: text('gym'), // gimnasio (texto libre) para el ranking de tu gym; null = no sale en ningún ranking
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);

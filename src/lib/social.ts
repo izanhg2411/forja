@@ -198,7 +198,7 @@ export async function socialOverview(db: DB, me: string, today: string, now = ne
 export async function publicProfile(db: DB, id: string) {
   const [u] = await db.select({
     id: users.id, name: users.name, lastActiveAt: users.lastActiveAt, createdAt: users.createdAt, isDemo: users.isDemo,
-    isPrivate: users.isPrivate, showBodyStats: users.showBodyStats, gender: users.gender, birthDate: users.birthDate, heightCm: users.heightCm,
+    isPrivate: users.isPrivate, showBodyStats: users.showBodyStats, gender: users.gender, birthDate: users.birthDate, heightCm: users.heightCm, gym: users.gym,
   }).from(users).where(eq(users.id, id)).limit(1);
   return u ?? null;
 }

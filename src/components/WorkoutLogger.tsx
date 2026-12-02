@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Exercise, Workout, WorkoutReview } from '@/db/schema';
 import { ReviewCard } from './ReviewCard';
+import { ShareCard } from './ShareCard';
 import { e1rm, round1 } from '@/lib/calc';
 import { bigKg, kg, longDate } from '@/lib/format';
 import { ExerciseSelect } from './ExerciseSelect';
@@ -216,7 +217,7 @@ export function WorkoutLogger({ initial, exercises, last, plan, review: initialR
         </section>
       )}
 
-      {review && <div ref={reviewRef}><ReviewCard review={review} /></div>}
+      {review && <div ref={reviewRef}><ReviewCard review={review} /><ShareCard review={review} title={workout.title} date={workout.date} /></div>}
 
       {groups.length === 0 && (
         <div className="card empty">

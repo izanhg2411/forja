@@ -104,7 +104,14 @@ try {
   await page.getByText('Nota del entrenamiento').waitFor();
   ok(/\d+\/10/.test(await page.locator('.review-card').textContent()), 'al terminar da una nota del 1 al 10');
   ok((await page.locator('.review-card').textContent()).includes('Lo que ha'), 'y una valoración de lo que ha ido bien o ha faltado');
+  ok(await page.getByRole('button', { name: /Compartir mi entreno/ }).isVisible(), 'al terminar se puede compartir el entreno como imagen');
+  const share = await page.evaluate(() => fetch('/api/share').then((r) => r.json()));
+  ok(typeof share.streak === 'number', 'la tarjeta para compartir recibe la racha y la próxima subida');
 
+  const gymSave = await page.evaluate(() => fetch('/api/perfil', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gym: '  Gimnasio   Prueba ' }) }).then((r) => r.status));
+  await page.goto(B + '/gym');
+  ok(gymSave === 200 && (await page.locator('h1').textContent()) === 'Gimnasio Prueba' && await page.locator('.gym-ranking li').count() >= 1, 'el ranking de tu gym te muestra con tu gimnasio');
+  await page.goto(B + '/entrenar');
   await page.locator('.mini-cal').click();
   await page.waitForURL('**/calendario');
   ok(await page.getByRole('heading', { name: 'Calendario' }).isVisible() && await page.locator('.cal-day.s-done, .cal-day.is-today').count() >= 1, 'el icono abre el calendario con los días de la rutina');

@@ -21,6 +21,7 @@ export default async function SocialPage() {
           <h1>Social</h1>
           <p className="muted" style={{ marginTop: '0.4rem' }}>Sigue a gente para ver sus entrenamientos, su racha y su cuerpo con los rangos.</p>
         </div>
+        <Link href="/gym" className="btn btn-sm">🏆 Ranking de tu gym</Link>
         <Link href={`/u/${me.id}`} className="btn btn-sm">Mi perfil · {counts.followers} seguidores</Link>
       </div>
       {me.isDemo

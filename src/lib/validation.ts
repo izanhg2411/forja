@@ -77,6 +77,7 @@ export const profileSchema = z.object({
   heightCm: z.coerce.number().int('La altura en centímetros, sin decimales').min(120, 'Altura demasiado baja').max(230, 'Altura demasiado alta').nullable().optional(),
   isPrivate: z.boolean().optional(),
   showBodyStats: z.boolean().optional(),
+  gym: z.string().trim().max(60, 'Nombre de gimnasio demasiado largo').nullable().optional().transform((g) => (g ? g.replace(/\s+/g, ' ') : g === undefined ? undefined : null)),
 });
 
 export const onboardingSchema = profileSchema.extend({

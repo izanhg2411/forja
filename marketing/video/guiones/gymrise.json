@@ -1,7 +1,7 @@
 [
  {"id":"hook","d":3.4,"chunks":[
    {"say":"Llevas seis meses yendo al yim...","cap":"Llevas *seis* *meses* yendo al gym…","pause":0.45},
-   {"say":"religiosamente.","cap":"*religiosamente.*","pause":0.7}]},
+   {"say":"religiosamente.","calm":true,"cap":"*religiosamente.*","pause":0.7}]},
  {"id":"friend","d":3.6,"chunks":[
    {"say":"Y de repente, alguien te pregunta: ¿cuánto levantas en banca?","cap":"Y alguien te pregunta: ¿*cuánto* *levantas?*","pause":0.5},
    {"say":"Y tú...","cap":"Y tú…","pause":0.35},

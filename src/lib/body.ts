@@ -38,7 +38,7 @@ export async function deleteWeight(db: DB, userId: string, id: number) {
 
 export type ProfileInput = {
   gender?: Gender | null; birthDate?: string | null; heightCm?: number | null;
-  isPrivate?: boolean; showBodyStats?: boolean; name?: string;
+  isPrivate?: boolean; showBodyStats?: boolean; name?: string; gym?: string | null;
 };
 
 export async function updateProfile(db: DB, userId: string, input: ProfileInput, opts: { onboard?: boolean } = {}) {
@@ -50,6 +50,7 @@ export async function updateProfile(db: DB, userId: string, input: ProfileInput,
     ...(input.heightCm !== undefined && { heightCm: input.heightCm }),
     ...(input.isPrivate !== undefined && { isPrivate: input.isPrivate }),
     ...(input.showBodyStats !== undefined && { showBodyStats: input.showBodyStats }),
+    ...(input.gym !== undefined && { gym: input.gym }),
     ...(opts.onboard && { onboardedAt: new Date() }),
   }).where(eq(users.id, userId));
   // de privada a pública: quien estaba esperando pasa a seguirte
