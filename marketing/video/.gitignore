@@ -1,0 +1,6 @@
+models/
+*.wav
+*.mp4
+*.tmp.mp4
+list.txt
+timing.json

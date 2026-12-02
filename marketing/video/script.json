@@ -1,0 +1,37 @@
+[
+ {"id":"hook","chunks":[
+   {"say":"Llevas seis meses yendo al yim...","cap":"Llevas *seis* *meses* yendo al gym…","pause":0.45},
+   {"say":"religiosamente.","cap":"*religiosamente.*","pause":0.7}]},
+ {"id":"friend","chunks":[
+   {"say":"Y de repente, alguien te pregunta: ¿cuánto levantas en banca?","cap":"Y alguien te pregunta: ¿*cuánto* *levantas?*","pause":0.5},
+   {"say":"Y tú...","cap":"Y tú…","pause":0.35},
+   {"say":"ni idea.","cap":"*ni* *idea.*","pause":0.7}]},
+ {"id":"notes","chunks":[
+   {"say":"Así que abres las notas del móvil... y te encuentras esto.","cap":"Abres las notas del móvil… y encuentras *esto.*","pause":0.8},
+   {"say":"¿Creo? ¿¡Cómo que creo!?","cap":"¿*Creo*? ¿¡Cómo que *creo*!?","pause":0.8}]},
+ {"id":"flat","chunks":[
+   {"say":"Tres meses levantando sesenta kilos.","cap":"Tres meses levantando *60* *kilos.*","pause":0.5},
+   {"say":"Tu banca no está estancada...","cap":"Tu banca no está estancada…","pause":0.45},
+   {"say":"está jubilada.","cap":"está *jubilada.*","pause":0.9}]},
+ {"id":"reveal","chunks":[
+   {"say":"Hasta que...","cap":"Hasta que…","pause":0.5},
+   {"say":"descubres Yim Rais.","cap":"descubres *GymRise.*","pause":0.8}]},
+ {"id":"log","chunks":[
+   {"say":"Apuntas cada serie en dos segundos.","cap":"Apuntas cada serie en *dos* *segundos.*","pause":0.4},
+   {"say":"Y cuando haces récord, te lo celebra.","cap":"Y cuando haces récord… *te* *lo* *celebra.*","pause":0.4},
+   {"say":"Sí, como en los videojuegos.","cap":"Sí, como en los *videojuegos.*","pause":0.7}]},
+ {"id":"ranks","chunks":[
+   {"say":"Cada músculo tiene su rango. De hierro... a élite.","cap":"Cada músculo tiene su *rango.* De hierro… a *élite.*","pause":0.6},
+   {"say":"Spoiler:","cap":"Spoiler:","pause":0.3},
+   {"say":"tus gemelos siguen en hierro.","cap":"tus gemelos siguen en *hierro.*","pause":0.9}]},
+ {"id":"coach","chunks":[
+   {"say":"Y lo más loco:","cap":"Y lo más *loco:*","pause":0.35},
+   {"say":"te dice qué serie te sube de rango...","cap":"te dice qué serie te sube de *rango…*","pause":0.3},
+   {"say":"¡y hasta qué día lo vas a conseguir!","cap":"¡y hasta *qué* *día* lo vas a conseguir!","pause":0.9}]},
+ {"id":"friends","chunks":[
+   {"say":"Con racha, y ranking entre amigos.","cap":"Con racha y *ranking* entre amigos.","pause":0.45},
+   {"say":"Para que Edu no te vuelva a ganar.","cap":"Para que *Edu* no te vuelva a ganar.","pause":0.8}]},
+ {"id":"cta","chunks":[
+   {"say":"¿Y tú? ¿Qué rango tienes en pres banca? Te leo en comentarios.","cap":"¿Y tú? Te leo en *comentarios.*","pause":0.4},
+   {"say":"Es gratis. Link en el perfil.","cap":"Es *gratis.* Link en el *perfil.*","pause":1.2}]}
+]
