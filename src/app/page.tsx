@@ -25,11 +25,11 @@ export default async function Home() {
       <main>
         <section className={`container ${styles.hero}`}>
           <div className={styles.copy}>
-            <p className="eyebrow">Registro de entrenamientos de fuerza</p>
+            <p className="eyebrow">Rangos de fuerza · gratis · en español</p>
             <h1 className={styles.title}>Apunta la serie.<br /><span>Mira cómo subes.</span></h1>
             <p className={styles.lead}>
-              GymRise guarda cada serie en segundos, detecta tus récords al momento y convierte tu historial
-              en gráficas de progreso por ejercicio. Sin anuncios, sin cuentas de pago.
+              Cada músculo tiene su rango, de Hierro a Élite. GymRise te dice <strong>qué serie exacta te sube de rango
+              y qué día lo vas a conseguir</strong>, y te compara con la gente de tu gimnasio. Gratis de verdad, sin anuncios.
             </p>
             <div className="row" style={{ marginTop: '1.6rem', alignItems: 'flex-start' }}>
               <DemoButton />
@@ -65,18 +65,18 @@ export default async function Home() {
         <section className={`container ${styles.features}`}>
           <article>
             <IconTimer />
-            <h2>Rápido en el gimnasio</h2>
-            <p className="muted">Botones grandes, «repetir serie» con un toque y temporizador de descanso. Pensada para el móvil.</p>
+            <h2>Sabes cuándo subes</h2>
+            <p className="muted">«Con 85 kg × 8 subes a Diamante en pecho, hacia el 9 de diciembre». Tu coach calcula la serie y la fecha con tu progreso real.</p>
           </article>
           <article>
             <IconTrophy />
-            <h2>Récords automáticos</h2>
-            <p className="muted">Calcula tu 1RM estimado (fórmula de Epley) y marca cada serie que supera tu mejor marca.</p>
+            <h2>El ranking de tu gym</h2>
+            <p className="muted">Compite con la gente que ves cada día en la sala, por músculo o en global. Y comparte tu entreno en stories con un toque.</p>
           </article>
           <article>
             <IconChart />
-            <h2>Progreso visible</h2>
-            <p className="muted">Gráficas por ejercicio, volumen semanal, racha de semanas y series por grupo muscular.</p>
+            <h2>Rangos honestos</h2>
+            <p className="muted">Récords automáticos, racha que respeta tus días de descanso y un 1RM estimado realista: nadie llega a Élite con 60 kg × 24.</p>
           </article>
         </section>
       </main>
