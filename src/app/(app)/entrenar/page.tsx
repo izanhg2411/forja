@@ -7,6 +7,7 @@ import { WorkoutList } from '@/components/WorkoutList';
 import { getUser } from '@/lib/auth';
 import { dashboard, listWorkouts, shiftDate, todayMadrid } from '@/lib/data';
 import { loadCoach } from '@/lib/coach';
+import { NextRankUp } from '@/components/NextRankUp';
 import { scoreColor } from '@/components/ReviewCard';
 
 const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -63,6 +64,7 @@ export default async function TrainPage() {
         </p>
       )}
 
+      <NextRankUp ups={coach.report.ups} today={today} />
       {coach.report.headline && coach.report.sessionsAnalyzed >= 3 && (
         <Link href="/coach" className="card coach-card" style={{ borderColor: coach.report.headline.tone === 'good' ? 'var(--good)' : '#f5c542' }}>
           <span style={{ fontSize: '1.5rem' }} aria-hidden="true">{coach.report.headline.tone === 'good' ? '🎯' : '⚠️'}</span>

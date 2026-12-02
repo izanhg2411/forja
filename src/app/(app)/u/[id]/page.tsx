@@ -12,6 +12,8 @@ import { getUser } from '@/lib/auth';
 import { todayMadrid } from '@/lib/data';
 import { kg } from '@/lib/format';
 import { loadProfile } from '@/lib/profile';
+import { loadCoach } from '@/lib/coach';
+import { NextRankUp } from '@/components/NextRankUp';
 import { RANKS } from '@/lib/strength';
 
 export const metadata: Metadata = { title: 'Perfil' };
@@ -23,8 +25,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const me = (await getUser())!;
   const today = todayMadrid();
-  const p = await loadProfile(await getDb(), me, id, today);
+  const db = await getDb();
+  const p = await loadProfile(db, me, id, today);
   if (!p) notFound();
+  const myUps = p.isMe ? (await loadCoach(db, me.id, today)).report.ups : [];
   const c = p.content;
   const overall = c?.strength.overall?.rank;
   const ring = overall?.color ?? RANKS[0].color;
@@ -81,6 +85,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <BodyFigure body={c.body} ranks={c.strength.ranks} />
               <RankLegend ranks={c.strength.ranks} />
             </div>
+            {p.isMe && <NextRankUp ups={myUps} today={today} />}
             <p className="dim" style={{ fontSize: '0.8rem' }}>
               Cada músculo toma el rango de su mejor marca (1RM estimado) respecto al peso corporal{c.body.gender ? ' y al género' : ''}. Es orientativo: las máquinas cambian mucho entre gimnasios.
               {c.strength.estimatedBodyweight && (p.isMe ? <> Falta tu peso: <Link href="/perfil/editar">añádelo</Link> para que los rangos sean exactos.</> : ' Sin peso corporal, se usa uno aproximado.')}
