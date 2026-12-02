@@ -35,10 +35,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="stack" style={{ gap: '1.3rem' }}>
+      {p.avatar && <a id="foto" href="#" className="photo-view" aria-label="Cerrar la foto"><img src={p.avatar} alt={`Foto de ${p.name}`} /></a>}
       <section className="card stack" style={{ gap: '1rem' }}>
         <div className="profile-head">
           {p.avatar
-            ? <img src={p.avatar} alt="" className="avatar-lg" style={{ borderColor: ring, objectFit: 'cover', padding: 0 }} />
+            ? <a href="#foto" aria-label="Ver la foto en grande"><img src={p.avatar} alt="" className="avatar-lg" style={{ borderColor: ring, objectFit: 'cover', padding: 0 }} /></a>
             : <span className="avatar-lg" style={{ borderColor: ring, color: ring, background: ring + '1f' }} aria-hidden="true">{p.name[0]?.toUpperCase()}</span>}
           <div className="stack" style={{ gap: '0.35rem' }}>
             <div className="row" style={{ gap: '0.5rem' }}>

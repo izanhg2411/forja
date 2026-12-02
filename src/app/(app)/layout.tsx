@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {user.impersonator && <ImpersonationBanner name={user.name} admin={user.impersonator.name} />}
-      <AppNav name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} today={todayMadrid()} />
+      <AppNav userId={user.id} name={user.name} isDemo={user.isDemo} isAdmin={user.isAdmin} pending={user.isDemo ? 0 : await pendingCount(await getDb(), user.id)} today={todayMadrid()} />
       <main className="app-main container">{children}</main>
     </>
   );

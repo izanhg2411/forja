@@ -176,9 +176,15 @@ try {
   await page.locator('.friend-item').first().click();
   await page.waitForURL(/\/u\/[0-9a-f-]{36}$/);
   ok(await page.getByText('Te sigue').isVisible() && await page.getByRole('heading', { name: 'Racha' }).isVisible(), 'perfil ajeno con racha y «te sigue»');
-  await p2.evaluate(() => fetch('/api/perfil', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ instagram: '@amiga.fit', tiktok: 'amigafit' }) }));
+  await p2.evaluate(() => fetch('/api/perfil', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ instagram: '@amiga.fit', tiktok: 'amigafit', avatar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' }) }));
   await page.reload();
   ok(await page.getByRole('link', { name: '📸 @amiga.fit' }).isVisible() && await page.getByRole('link', { name: '🎵 @amigafit' }).isVisible(), 'el perfil enseña Instagram y TikTok');
+  const amigaId = page.url().split('/u/')[1];
+  const types = await page.evaluate(async (id) => [(await fetch('/api/avatar/' + id)).headers.get('content-type'), (await fetch('/api/avatar/' + document.querySelector('.user-link img')?.getAttribute('src')?.split('/').pop())).headers.get('content-type')], amigaId);
+  ok(types[0] === 'image/png' && types[1] === 'image/svg+xml', 'la foto de perfil se sirve sola; sin foto, la inicial');
+  await page.locator('a[href="#foto"]').click();
+  ok(await page.locator('.photo-view img').isVisible(), 'tocando la foto se ve en grande');
+  await page.locator('.photo-view').click();
   await page.getByRole('link', { name: '⚔️ Comparar' }).click();
   await page.waitForURL('**/comparar');
   ok((await page.locator('h1').textContent()).includes('Tú vs Amiga') && await page.locator('.compare-row').count() === 12, 'se comparan los dos cuerpos músculo a músculo');
