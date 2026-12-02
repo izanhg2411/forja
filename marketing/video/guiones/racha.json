@@ -1,0 +1,38 @@
+[
+ {"id":"hook","d":3.6,"chunks":[
+   {"say":"Lo que dice tu racha del yim... de ti.","cap":"Lo que dice tu *racha* del gym… *de* *ti.*","pause":0.8}],
+  "sfx":[["pop",-1,0.02],["chord",0,1.2]]},
+ {"id":"r1","d":4.4,"chunks":[
+   {"say":"Un día.","cap":"*Un* *día.*","pause":0.4},
+   {"say":"Te has apuntado en enero.","cap":"Te has apuntado en *enero.*","pause":0.35},
+   {"say":"Ya sabemos cómo acaba esto.","cap":"Ya sabemos cómo *acaba* *esto.*","pause":0.9}],
+  "sfx":[["pop",0,0],["pop",1,0.1],["thud",2,0.5],["sad",2,0.8]]},
+ {"id":"r7","d":4.6,"chunks":[
+   {"say":"Siete días.","cap":"*Siete* *días.*","pause":0.4},
+   {"say":"Ya le has dicho a todo el mundo que vas al yim.","cap":"Ya le has dicho a *todo* *el* *mundo* que vas al gym.","pause":0.35},
+   {"say":"A todo el mundo.","cap":"A *todo* el mundo.","pause":0.9}],
+  "sfx":[["up1",0,0],["tick",1,0.2],["tick",1,0.6],["tick",1,1.0],["tick",1,1.4],["pop",2,0.3],["ding",2,0.4]]},
+ {"id":"r30","d":4.4,"chunks":[
+   {"say":"Treinta días.","cap":"*Treinta* *días.*","pause":0.4},
+   {"say":"Ya no preguntas si hoy toca.","cap":"Ya no preguntas *si* hoy toca.","pause":0.35},
+   {"say":"Preguntas qué toca.","cap":"Preguntas *qué* toca.","pause":0.9}],
+  "sfx":[["up3",0,0],["pop",1,0],["thud",2,0],["pop",2,0.2],["dingh",2,0.8]]},
+ {"id":"r100","d":4.8,"chunks":[
+   {"say":"Cien días.","cap":"*Cien* *días.*","pause":0.4},
+   {"say":"Has cancelado planes por no perder la racha.","cap":"Has cancelado *planes* por no perder la racha.","pause":0.35},
+   {"say":"Y no te arrepientes.","cap":"Y *no* *te* *arrepientes.*","pause":0.9}],
+  "sfx":[["up5",0,0],["pop",1,-0.2],["pop",1,1.2],["pop",2,-0.2],["pop",2,0.6]]},
+ {"id":"r365","d":5.0,"chunks":[
+   {"say":"Trescientos sesenta y cinco días.","cap":"*365* *días.*","pause":0.4},
+   {"say":"Ya no eres una persona.","cap":"Ya no eres una *persona.*","pause":0.35},
+   {"say":"Eres una rutina con patas.","cap":"Eres una *rutina* *con* *patas.*","pause":1.0}],
+  "sfx":[["chord",0,0],["thud",2,0.3],["pop",2,0.4]]},
+ {"id":"twist","d":5.0,"chunks":[
+   {"say":"Ah, y en Yim Rais, los días de descanso no te rompen la racha.","cap":"En *GymRise* los días de *descanso* no rompen la racha.","pause":0.4},
+   {"say":"Porque descansar también es entrenar.","cap":"Porque descansar *también* *es* *entrenar.*","pause":0.9}],
+  "sfx":[["up0",0,0.3],["up1",0,0.6],["up2",0,0.9],["up3",0,1.2],["up4",0,1.5],["up5",0,1.8],["up6",0,2.1],["thud",1,0.4],["dingh",1,0.5]]},
+ {"id":"cta","d":5.0,"chunks":[
+   {"say":"¿Y tú? ¿Cuántos días llevas?","cap":"¿Y tú? ¿*Cuántos* *días* llevas?","pause":0.4},
+   {"say":"Te leo en comentarios. Es gratis, link en el perfil.","cap":"Te leo en comentarios. Es *gratis.*","pause":0.9}],
+  "sfx":[["pop",-1,0.02],["pop",0,0.9],["chordend",1,1.0]]}
+]

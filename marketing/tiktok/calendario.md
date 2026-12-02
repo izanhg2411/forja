@@ -66,6 +66,8 @@ Grabación de pantalla real (tu cuenta, no la demo, porque es más creíble). Gr
 
 ## Vídeo 4 · Lo que dice tu racha de ti 🎬
 
+✅ Hecho: `marketing/video/guiones/racha.json` + `escenas/racha.js` (≈51 s). El guion final está en el JSON; respecto a esta tabla cambia el de 7 días (chat con «Mamá», «Tu ex», «Tu jefe» y «El del butano») y el de 365 días (la rutina con patas).
+
 **Descripción:** `La de 1 día duele 💀 ¿Cuál es la tuya? #gym #gymtok #gymhumor #racha #disciplina`
 
 | Escena | Voz | Subtítulo | En pantalla |
