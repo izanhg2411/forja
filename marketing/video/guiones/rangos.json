@@ -1,0 +1,47 @@
+[
+ {"id":"hook","d":3.6,"chunks":[
+   {"say":"En el yim hay siete tipos de personas.","cap":"En el gym hay *siete* *tipos* de personas…","pause":0.35},
+   {"say":"Según su rango.","cap":"según su *rango.*","pause":0.7}],
+  "sfx":[["pop",-1,0.02],["up0",1,0],["up1",1,0.12],["up2",1,0.24],["up3",1,0.36],["up4",1,0.48],["up5",1,0.6],["up6",1,0.72]]},
+ {"id":"hierro","d":4.6,"chunks":[
+   {"say":"Hierro.","cap":"*Hierro.*","pause":0.4},
+   {"say":"Lleva tres semanas. Pregunta para qué sirve cada máquina...","cap":"Lleva *tres* *semanas.* Pregunta para qué sirve *cada* *máquina…*","pause":0.3},
+   {"say":"y se sienta en todas al revés.","cap":"y se sienta en todas *al* *revés.*","pause":0.8}],
+  "sfx":[["up0",0,0],["thud",2,0.9],["sad",2,1.2]]},
+ {"id":"bronce","d":4.2,"chunks":[
+   {"say":"Bronce.","cap":"*Bronce.*","pause":0.4},
+   {"say":"Ya tiene rutina.","cap":"Ya tiene *rutina.*","pause":0.35},
+   {"say":"La sacó de un vídeo de treinta segundos.","cap":"La sacó de un vídeo de *30* *segundos.*","pause":0.8}],
+  "sfx":[["up1",0,0],["pop",1,0],["ding",2,1.4]]},
+ {"id":"plata","d":4.2,"chunks":[
+   {"say":"Plata.","cap":"*Plata.*","pause":0.4},
+   {"say":"Ha descubierto la creatina.","cap":"Ha descubierto la *creatina.*","pause":0.35},
+   {"say":"Y te lo va a contar.","cap":"Y te lo va a *contar.*","pause":0.8}],
+  "sfx":[["up2",0,0],["pop",1,0.1],["pop",2,0],["pop",2,0.5]]},
+ {"id":"oro","d":4.8,"chunks":[
+   {"say":"Oro.","cap":"*Oro.*","pause":0.4},
+   {"say":"Straps, cinturón y rodilleras...","cap":"*Straps,* *cinturón* y *rodilleras…*","pause":0.3},
+   {"say":"para hacer curl de bíceps.","cap":"para hacer *curl* de bíceps.","pause":0.3},
+   {"say":"Con dos kilos.","cap":"Con *dos* *kilos.*","pause":0.8}],
+  "sfx":[["up3",0,0],["tick",1,0.05],["tick",1,0.6],["tick",1,1.2],["sad",3,0.1]]},
+ {"id":"platino","d":4.4,"chunks":[
+   {"say":"Platino.","cap":"*Platino.*","pause":0.4},
+   {"say":"Lleva una libreta.","cap":"Lleva una *libreta.*","pause":0.35},
+   {"say":"Y apunta hasta lo que come entre series.","cap":"Apunta hasta lo que *come* *entre* *series.*","pause":0.8}],
+  "sfx":[["up4",0,0],["pop",1,0],["tick",1,0.5],["tick",1,1.0],["tick",2,0.4],["tick",2,1.0]]},
+ {"id":"diamante","d":4.6,"chunks":[
+   {"say":"Diamante.","cap":"*Diamante.*","pause":0.4},
+   {"say":"No habla. Solo asiente.","cap":"No habla. Solo *asiente.*","pause":0.35},
+   {"say":"Y te corrige la técnica con la mirada.","cap":"Te corrige la técnica *con* *la* *mirada.*","pause":0.8}],
+  "sfx":[["up5",0,0],["tick",1,0.9],["tick",1,1.2],["thud",2,1.3]]},
+ {"id":"elite","d":5.2,"chunks":[
+   {"say":"Y Élite.","cap":"Y *Élite.*","pause":0.45},
+   {"say":"Nadie sabe a qué hora entrena. Nadie le ha visto llegar.","cap":"Nadie sabe a qué hora entrena. Nadie le ha visto *llegar.*","pause":0.4},
+   {"say":"Simplemente... está.","cap":"Simplemente… *está.*","pause":1.0}],
+  "sfx":[["up6",0,0],["thud",2,0.75],["chord",2,0.8]]},
+ {"id":"cta","d":5.0,"chunks":[
+   {"say":"¿Y tú, cuál eres?","cap":"¿Y tú *cuál* *eres?*","pause":0.4},
+   {"say":"En Yim Rais, cada músculo tiene su rango.","cap":"En *GymRise* cada músculo tiene su *rango.*","pause":0.35},
+   {"say":"Comenta el tuyo. Es gratis, link en el perfil.","cap":"Comenta el tuyo. Es *gratis.*","pause":0.9}],
+  "sfx":[["pop",-1,0.02],["dingh",1,0.2],["pop",2,0],["chordend",2,1.2]]}
+]

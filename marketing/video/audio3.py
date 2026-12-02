@@ -1,6 +1,8 @@
-import json, numpy as np, soundfile as sf
+import json, sys, numpy as np, soundfile as sf
+# uso: python3 audio3.py [vídeo]  → lee out/<vídeo>/timing.json y escribe out/<vídeo>/mix_raw.wav
+VIDEO=sys.argv[1] if len(sys.argv)>1 else 'gymrise'; OUT=f'out/{VIDEO}'
 SR=44100
-T=json.load(open('timing.json')); DESIGN={'hook':3.4,'friend':3.6,'notes':3.6,'flat':3.4,'reveal':3.2,'log':3.8,'ranks':3.8,'coach':4.6,'friends':3.6,'cta':4.4}
+T=json.load(open(f'{OUT}/timing.json')); G=json.load(open(f'guiones/{VIDEO}.json'))
 TOTAL=sum(t['D'] for t in T); N=int(SR*TOTAL)
 sfx=np.zeros(N); voice=np.zeros(N); music=np.zeros(N)
 def add(buf,sig,t,g=1.0):
@@ -30,16 +32,25 @@ tick=lambda: pop(2200)*.5
 start={t['id']:t['start'] for t in T}; CH={t['id']:t['chunks'] for t in T}
 c=lambda sid,n,dx=0: start[sid]+CH[sid][n][0]+dx
 for t in T[1:]: add(sfx,whoosh(),t['start']-.1,.35)
-E=[('pop',start['hook']+.02),('pop',start['friend']+.2),('pop',c('friend',1)),('pop',c('friend',2)),('pop',c('friend',2,.15))]
-E+=[('tick',start['notes']+.3+i*.45) for i in range(5)]+[('thud',c('notes',1,.4))]
-E+=[('thud',c('flat',1)),('thud',c('flat',2))]
-E+=[('chord',c('reveal',1,.15)),('dingh',c('reveal',1,.5))]
-E+=[('tick',start['log']+1.15),('tick',start['log']+1.75),('ding',c('log',1,.9)),('dingh',c('log',2))]
-up=max(1.2,CH['ranks'][1][0]-.3)
-E+=[(f'up{i}',start['ranks']+i*up/7) for i in range(7)]+[('sad',c('ranks',2))]
-E+=[('pop',c('coach',2,-.1))]+[('tick',c('coach',2)+i*.11) for i in range(9)]+[('dingh',c('coach',2,1))]
-E+=[('pop',start['friends'])]+[('pop',start['friends']+.6+i*.3) for i in range(3)]+[('pop',c('friends',1,.6))]
-E+=[('pop',start['cta']+.02),('pop',start['cta']+.9),('chordend',c('cta',1))]
+def efectos_gymrise():
+    E=[]
+    E+=[('pop',start['hook']+.02),('pop',start['friend']+.2),('pop',c('friend',1)),('pop',c('friend',2)),('pop',c('friend',2,.15))]
+    E+=[('tick',start['notes']+.3+i*.45) for i in range(5)]+[('thud',c('notes',1,.4))]
+    E+=[('thud',c('flat',1)),('thud',c('flat',2))]
+    E+=[('chord',c('reveal',1,.15)),('dingh',c('reveal',1,.5))]
+    E+=[('tick',start['log']+1.15),('tick',start['log']+1.75),('ding',c('log',1,.9)),('dingh',c('log',2))]
+    up=max(1.2,CH['ranks'][1][0]-.3)
+    E+=[(f'up{i}',start['ranks']+i*up/7) for i in range(7)]+[('sad',c('ranks',2))]
+    E+=[('pop',c('coach',2,-.1))]+[('tick',c('coach',2)+i*.11) for i in range(9)]+[('dingh',c('coach',2,1))]
+    E+=[('pop',start['friends'])]+[('pop',start['friends']+.6+i*.3) for i in range(3)]+[('pop',c('friends',1,.6))]
+    E+=[('pop',start['cta']+.02),('pop',start['cta']+.9),('chordend',c('cta',1))]
+    return E
+# efectos: en el guion, cada escena puede llevar "sfx": [[tipo, frase, desfase], …]
+# (frase = índice de la frase de esa escena, o -1 para el inicio de la escena)
+if any('sfx' in sc for sc in G):
+    E=[(k,start[sc['id']]+(CH[sc['id']][n][0] if n>=0 else 0)+dx) for sc in G for k,n,dx in sc.get('sfx',[])]
+else:
+    E=efectos_gymrise()
 def sad():
     n=int(1.0*SR); tt=np.arange(n)/SR
     f=np.where(tt<.3,330,np.where(tt<.6,311,294))
@@ -57,7 +68,7 @@ for kind,tt in E:
 # voz
 for t in T:
     for off,f in t['clips']:
-        v,sr=sf.read(f); assert sr==24000
+        v,sr=sf.read(f'{OUT}/{f}'); assert sr==24000
         v=np.interp(np.arange(int(len(v)*SR/sr))*sr/SR,np.arange(len(v)),v)
         add(voice,v,t['start']+off,1.0)
 # música: ritmo 124 bpm con bajo
@@ -74,6 +85,6 @@ while t<TOTAL-0.4:
 envv=np.abs(voice); w=int(.08*SR); envv=np.convolve(envv,np.ones(w)/w,'same'); duck=1-0.65*np.clip(envv/0.05,0,1)
 mix=voice*1.0+sfx*0.45+music*0.22*duck
 fade=int(SR*.6); mix[-fade:]*=np.linspace(1,0,fade)
-sf.write('mix_raw.wav',mix/np.max(np.abs(mix))*0.9,SR)
-sf.write('voz_sola.wav',voice/np.max(np.abs(voice))*0.9,SR)
+sf.write(f'{OUT}/mix_raw.wav',mix/np.max(np.abs(mix))*0.9,SR)
+sf.write(f'{OUT}/voz_sola.wav',voice/np.max(np.abs(voice))*0.9,SR)
 print('ok',round(TOTAL,2))
