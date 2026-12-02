@@ -65,9 +65,10 @@ export default async function TrainPage() {
       )}
 
       <NextRankUp ups={coach.report.ups} today={today} />
-      {coach.report.headline && coach.report.sessionsAnalyzed >= 3 && (
-        <Link href="/coach" className="card coach-card" style={{ borderColor: coach.report.headline.tone === 'good' ? 'var(--good)' : '#f5c542' }}>
-          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">{coach.report.headline.tone === 'good' ? '🎯' : '⚠️'}</span>
+      {/* las subidas ya salen en «Tu próxima subida»: aquí solo otros avisos (estancamientos…) */}
+      {coach.report.headline?.tone === 'warn' && coach.report.sessionsAnalyzed >= 3 && (
+        <Link href="/coach" className="card coach-card" style={{ borderColor: '#f5c542' }}>
+          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">⚠️</span>
           <span><span className="eyebrow" style={{ display: 'block' }}>Tu coach</span>{coach.report.headline.text}</span>
           <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
         </Link>
