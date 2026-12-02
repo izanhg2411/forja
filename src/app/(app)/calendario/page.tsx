@@ -10,7 +10,8 @@ import { shiftDate, todayMadrid } from '@/lib/data';
 import { longDate } from '@/lib/format';
 import { weekdayOf } from '@/lib/routine';
 import { userStreak } from '@/lib/social';
-import { listGoals } from '@/lib/prgoals';
+import { allGoals } from '@/lib/prgoals';
+import { GoalPlan } from '@/components/GoalPlan';
 import { listExercises } from '@/lib/data';
 import { PrGoals } from '@/components/PrGoals';
 
@@ -28,7 +29,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const today = todayMadrid();
   const month = sp.m && /^\d{4}-\d{2}$/.test(sp.m) ? sp.m : today.slice(0, 7);
   const db = await getDb();
-  const [cal, streak, goals, exList] = await Promise.all([monthCalendar(db, me.id, month, today), userStreak(db, me.id, today), listGoals(db, me.id, today), listExercises(db, me.id)]);
+  const [cal, streak, goals, exList] = await Promise.all([monthCalendar(db, me.id, month, today), userStreak(db, me.id, today), allGoals(db, me.id, today), listExercises(db, me.id)]);
   const goalDays = new Map(goals.map((g) => [g.date, g.status]));
   const selected = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : month === today.slice(0, 7) ? today : `${month}-01`;
   const day = cal.days.find((d) => d.date === selected);
@@ -85,6 +86,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <h2>{longDate(day.date).replace(/^./, (c) => c.toUpperCase())}</h2>
             <span className={`tag`}>{LABEL[day.status]}</span>
           </div>
+          {goals.filter((g) => g.date === day.date).map((g) => <GoalPlan key={g.id} g={g} />)}
           {planForSel && planForSel.items.length > 0 ? (
             <p className="muted" style={{ fontSize: '0.92rem' }}><strong style={{ color: 'var(--text)' }}>{planForSel.title || planForSel.label}:</strong> {planForSel.items.map((i) => `${i.name} ${i.sets}×${i.reps}`).join(', ')}</p>
           ) : <p className="muted">Día de descanso en tu rutina.</p>}

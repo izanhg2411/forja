@@ -18,3 +18,20 @@ describe('pickDay: día lógico para intentar un PR', () => {
     expect(pickDay([], 1, '2026-12-09')).toEqual({ date: '2026-12-09', reason: '' });
   });
 });
+
+import { warmup } from '../src/lib/prgoals';
+describe('warmup: aproximaciones a un PR', () => {
+  it('105 kg × 1 en barra: barra, 60, 80, 90, 97,5', () => {
+    expect(warmup(105, 1, 'Barra')).toEqual([
+      { weight: 42.5, reps: 10 }, { weight: 62.5, reps: 5 }, { weight: 80, reps: 3 }, { weight: 90, reps: 1 }, { weight: 97.5, reps: 1 },
+    ]);
+  });
+  it('con muchas repeticiones, menos escalones; mancuernas de 2 en 2', () => {
+    expect(warmup(26, 9, 'Mancuernas')).toEqual([{ weight: 14, reps: 8 }, { weight: 18, reps: 4 }, { weight: 22, reps: 1 }]);
+  });
+  it('pesos bajos en barra: nunca menos que la barra y sin repetir', () => {
+    const w = warmup(40, 1, 'Barra');
+    expect(w[0]).toEqual({ weight: 20, reps: 10, label: 'solo la barra' });
+    expect(new Set(w.map((s) => s.weight)).size).toBe(w.length);
+  });
+});

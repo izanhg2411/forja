@@ -230,6 +230,10 @@ try {
   await page.getByText(/Puesto el/).waitFor();
   await page.goto(B + '/calendario');
   ok(await page.locator('.pr-goals').getByText('🎯 Pendiente').count() >= 1 && await page.locator('.cal-day .goal').count() >= 0, 'la próxima subida se pone en el calendario como objetivo de PR');
+  const tomorrow = await page.evaluate(async () => { const d = new Date(Date.now() + 86400000 + 3600000 * 2).toISOString().slice(0, 10); await fetch('/api/prgoals', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ exerciseId: 1, weight: 100, reps: 1, date: d }) }); return d; });
+  await page.goto(`${B}/calendario?m=${tomorrow.slice(0, 7)}&d=${tomorrow}`);
+  const plan = await page.locator('.goal-plan').filter({ hasText: '100 kg × 1' }).first().textContent();
+  ok(plan.includes('Aproximación') && plan.includes('el intento'), 'al tocar el día del objetivo sale el plan de aproximación');
   await page.goto(B + '/entrenar');
   await page.locator('.next-rankup a[href="/coach"]').first().click();
   await page.waitForURL('**/coach');
