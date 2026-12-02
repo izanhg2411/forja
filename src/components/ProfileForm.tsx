@@ -4,11 +4,11 @@ import { useState } from 'react';
 
 export type ProfileValues = {
   name: string; gender: 'hombre' | 'mujer' | 'otro' | null; birthDate: string | null; heightCm: number | null;
-  weightKg: number | null; isPrivate: boolean; showBodyStats: boolean;
+  weightKg: number | null; isPrivate: boolean; showBodyStats: boolean; gym?: string | null;
 };
 
 /** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
-export function ProfileForm({ initial, mode }: { initial: ProfileValues; mode: 'bienvenida' | 'editar' }) {
+export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValues; mode: 'bienvenida' | 'editar'; gyms?: string[] }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [error, setError] = useState('');
@@ -22,7 +22,7 @@ export function ProfileForm({ initial, mode }: { initial: ProfileValues; mode: '
     setBusy(true); setError('');
     const body = welcome
       ? { gender: v.gender, birthDate: v.birthDate, heightCm: v.heightCm, weightKg: v.weightKg, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats }
-      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats };
+      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats, gym: v.gym ?? null };
     const res = await fetch(welcome ? '/api/perfil/bienvenida' : '/api/perfil', {
       method: welcome ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
@@ -57,6 +57,11 @@ export function ProfileForm({ initial, mode }: { initial: ProfileValues; mode: '
             <input id="pf-weight" className="input num" inputMode="decimal" value={v.weightKg ?? ''} onChange={(e) => set('weightKg', e.target.value ? Number(e.target.value.replace(',', '.')) : null)} /></div>
         )}
       </div>
+      {!welcome && (
+        <div className="field"><label htmlFor="pf-gym">Tu gimnasio <span className="dim">(para el ranking de tu gym; vacío = no sales)</span></label>
+          <input id="pf-gym" className="input" list="pf-gyms" maxLength={60} placeholder="Ej.: McFit Bilbao" value={v.gym ?? ''} onChange={(e) => set('gym', e.target.value || null)} />
+          <datalist id="pf-gyms">{gyms.map((g) => <option key={g} value={g} />)}</datalist></div>
+      )}
 
       <div>
         <label className="switch">
