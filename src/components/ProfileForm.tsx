@@ -8,7 +8,7 @@ export type ProfileValues = {
 };
 
 /** Formulario del perfil. En «bienvenida» pide también el peso y deja elegir pública o privada. */
-export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValues; mode: 'bienvenida' | 'editar'; gyms?: string[] }) {
+export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValues; mode: 'bienvenida' | 'editar'; gyms?: { name: string; count: number }[] }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [error, setError] = useState('');
@@ -60,7 +60,15 @@ export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValu
       {!welcome && (
         <div className="field"><label htmlFor="pf-gym">Tu gimnasio <span className="dim">(para el ranking de tu gym; vacío = no sales)</span></label>
           <input id="pf-gym" className="input" list="pf-gyms" maxLength={60} placeholder="Ej.: McFit Bilbao" value={v.gym ?? ''} onChange={(e) => set('gym', e.target.value || null)} />
-          <datalist id="pf-gyms">{gyms.map((g) => <option key={g} value={g} />)}</datalist></div>
+          <datalist id="pf-gyms">{gyms.map((g) => <option key={g.name} value={g.name} />)}</datalist>
+          {v.gym?.trim() && (() => {
+            const k = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es');
+            const hit = gyms.find((g) => k(g.name) === k(v.gym!));
+            const self = hit && k(initial.gym ?? '') === k(hit.name) ? 1 : 0;
+            const others = (hit?.count ?? 0) - self;
+            return <p className="dim gym-check" style={{ fontSize: '0.85rem', marginTop: '0.3rem' }}>
+              {others > 0 ? `✓ ${hit!.name}: ya ${others === 1 ? 'hay 1 persona' : `hay ${others} personas`} en este gimnasio` : 'Gimnasio nuevo: serás el primero (revisa que esté bien escrito)'}</p>;
+          })()}</div>
       )}
 
       <div>
