@@ -71,6 +71,13 @@
       "when": 1796254714225,
       "tag": "0009_foto_y_redes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796281864825,
+      "tag": "0010_publicaciones",
+      "breakpoints": true
     }
   ]
 }

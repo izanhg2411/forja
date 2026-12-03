@@ -136,6 +136,61 @@ export const prGoals = pgTable('pr_goals', {
   createdOn: date('created_on', { mode: 'string' }).notNull(),
 }, (t) => [index('pr_goals_user_date_idx').on(t.userId, t.date)]);
 
+// ---------- Publicaciones ----------
+
+export const POST_KINDS = ['entreno', 'progreso', 'puntuame', 'tecnica', 'corrigeme'] as const;
+export type PostKind = (typeof POST_KINDS)[number];
+
+/** Publicación con foto o vídeo: «entreno hecho», «ya se me nota la espalda», «puntuadme el pecho», técnica… */
+export const posts = pgTable('posts', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  kind: text('kind').$type<PostKind>().notNull(),
+  caption: text('caption').notNull().default(''),
+  mediaType: text('media_type').$type<'image' | 'video'>(),
+  mediaUrl: text('media_url'), // URL de Vercel Blob (o data URL de la foto si no hay Blob, en local/tests)
+  exerciseId: integer('exercise_id').references(() => exercises.id, { onDelete: 'set null' }),
+  workoutId: integer('workout_id').references(() => workouts.id, { onDelete: 'set null' }),
+  bestCommentId: integer('best_comment_id'), // «Mejor corrección» elegida por el autor
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('posts_user_idx').on(t.userId, t.createdAt), index('posts_created_idx').on(t.createdAt)]);
+
+export const postLikes = pgTable('post_likes', {
+  postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+}, (t) => [uniqueIndex('post_likes_pair_idx').on(t.postId, t.userId)]);
+
+export const postComments = pgTable('post_comments', {
+  id: serial('id').primaryKey(),
+  postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  parentId: integer('parent_id'), // respuesta a otro comentario
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('post_comments_post_idx').on(t.postId)]);
+
+/** Nota del 1 al 10 en las publicaciones «Puntúame». */
+export const postRatings = pgTable('post_ratings', {
+  postId: integer('post_id').notNull().references(() => posts.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  score: integer('score').notNull(),
+}, (t) => [uniqueIndex('post_ratings_pair_idx').on(t.postId, t.userId)]);
+
+export const reports = pgTable('reports', {
+  id: serial('id').primaryKey(),
+  reporterId: uuid('reporter_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  postId: integer('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+  commentId: integer('comment_id').references(() => postComments.id, { onDelete: 'cascade' }),
+  reason: text('reason').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A bloquea a B: no se ven las publicaciones ni los comentarios del otro. */
+export const blocks = pgTable('blocks', {
+  blockerId: uuid('blocker_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  blockedId: uuid('blocked_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+}, (t) => [uniqueIndex('blocks_pair_idx').on(t.blockerId, t.blockedId)]);
+
 export type WorkoutReview = {
   score: number;
   headline: string;

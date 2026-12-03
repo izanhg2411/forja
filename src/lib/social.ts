@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, inArray, ne, sql } from 'drizzle-orm';
 import type { DB } from '@/db';
-import { follows, routineDays, routineItems, routines, sets, users, workouts } from '@/db/schema';
+import { blocks, follows, routineDays, routineItems, routines, sets, users, workouts } from '@/db/schema';
 import { HttpError } from './data';
 import { computeStreak } from './streak';
 
@@ -91,6 +91,9 @@ async function realUser(db: DB, id: string) {
 export async function follow(db: DB, me: string, other: string): Promise<FollowState> {
   if (me === other) throw new HttpError(400, 'No puedes seguirte a ti');
   const u = await realUser(db, other);
+  const [b] = await db.select({ x: blocks.blockerId }).from(blocks)
+    .where(sql`(${blocks.blockerId} = ${me} and ${blocks.blockedId} = ${other}) or (${blocks.blockerId} = ${other} and ${blocks.blockedId} = ${me})`).limit(1);
+  if (b) throw new HttpError(403, 'No puedes seguir a esta persona');
   if (await edge(db, me, other)) throw new HttpError(409, 'Ya le sigues o tienes una solicitud enviada');
   const status = u.isPrivate ? 'pending' : 'accepted';
   await db.insert(follows).values({ followerId: me, followingId: other, status }).onConflictDoNothing();
