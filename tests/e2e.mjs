@@ -82,6 +82,9 @@ try {
   await page.getByRole('button', { name: 'Apuntar' }).click();
   await page.locator('.weight-stats').waitFor();
   ok(await page.locator('.weight-log svg.chart').isVisible(), 'peso corporal: gráfica y estadísticas');
+  await page.locator('.help-fab').click();
+  ok(await page.getByRole('link', { name: /Escribir por la app/ }).isVisible(), 'botón de ayuda abre las vías de contacto');
+  await page.keyboard.press('Escape');
 
   await page.goto(B + '/admin');
   ok(await page.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'un usuario normal no ve el panel de admin');
