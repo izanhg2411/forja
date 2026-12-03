@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Avatar } from '@/components/Avatar';
 import { getDb } from '@/db';
 import { getUser } from '@/lib/auth';
 import { gymRanking } from '@/lib/gym';
@@ -34,11 +35,12 @@ export default async function GymPage({ searchParams }: { searchParams: Promise<
         <Link href="/gym" className="btn btn-sm" aria-current={!muscle ? 'page' : undefined}>Global</Link>
         {BODY_MUSCLES.map((x) => <Link key={x} href={`/gym?m=${encodeURIComponent(x)}`} className="btn btn-sm" aria-current={muscle === x ? 'page' : undefined}>{x}</Link>)}
       </nav>
-      <ol className="card stack gym-ranking" style={{ listStyle: 'none', padding: '0.6rem 1rem', margin: 0 }}>
+      <ol className="stack gym-ranking" style={{ listStyle: 'none', padding: 0, margin: 0, gap: '0.5rem' }}>
         {list.map((u, i) => (
-          <li key={u.id} className="row" style={{ justifyContent: 'space-between', padding: '0.45rem 0', borderBottom: '1px solid var(--line)', fontWeight: u.me ? 800 : 500 }}>
-            <span><span className="num dim" style={{ display: 'inline-block', width: '2rem' }}>{i + 1}</span>
-              <Link href={`/u/${u.id}`}>{u.name}</Link>{u.me && ' (tú)'}</span>
+          <li key={u.id} className={`row gym-row${i < 3 ? ` podium-${i + 1}` : ''}`} style={{ fontWeight: u.me ? 800 : 500 }}>
+            <span className="row" style={{ gap: '0.6rem', flexWrap: 'nowrap', minWidth: 0 }}><span className="num gym-pos">{i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>
+              <Avatar id={u.id} className="avatar-sm" size={38} />
+              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}><Link href={`/u/${u.id}`}>{u.name}</Link>{u.me && ' (tú)'}</span></span>
             <span style={{ color: u.color, fontWeight: 800 }}>{u.label}</span>
           </li>
         ))}

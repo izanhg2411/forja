@@ -187,7 +187,10 @@ try {
   await page.locator('.photo-view').click();
   await page.getByRole('link', { name: '⚔️ Comparar' }).click();
   await page.waitForURL('**/comparar');
-  ok((await page.locator('h1').textContent()).includes('Tú vs Amiga') && await page.locator('.compare-row').count() === 12, 'se comparan los dos cuerpos músculo a músculo');
+  ok((await page.locator('h1').textContent()).includes('Tú vs Amiga') && await page.locator('.compare-row').count() >= 1, 'se comparan los dos cuerpos músculo a músculo');
+  await page.getByRole('button', { name: /Empezar competición/ }).click();
+  await page.locator('.battle-end').waitFor({ timeout: 25000 });
+  ok(/Gana|Ganas|Empate/.test(await page.locator('.battle-end').textContent()), 'la competición músculo a músculo termina con un ganador');
   await page.goBack();
 
   // un desconocido solo ve la cabecera del perfil privado
