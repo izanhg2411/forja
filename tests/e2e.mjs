@@ -81,6 +81,9 @@ try {
   ok(await page.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'un usuario normal no ve el panel de admin');
 
   await page.goto(B + '/rutina');
+  ok(await page.getByRole('heading', { name: '¿No tienes rutina?' }).isVisible() && await page.locator('.routine-card').count() >= 10, 'sin rutina sale el panel con muchas rutinas para elegir');
+  await page.getByRole('button', { name: '👀 Ver rutina' }).first().click();
+  ok(await page.locator('.routine-peek').count() >= 2, 'se puede leer la rutina antes de ponérsela');
   await page.getByRole('button', { name: 'Crear mi rutina' }).click();
   const today = page.locator('.day-card.today');
   await today.waitFor();
@@ -279,6 +282,12 @@ try {
   await page.waitForURL('**/coach');
   ok(await page.getByRole('heading', { name: 'Tu próxima subida de rango' }).isVisible() && await page.locator('.vol-row').count() === 12, 'tu coach analiza el historial');
 
+  page.once('dialog', (d) => d.accept());
+  await page.goto(B + '/rutina/elegir');
+  await page.getByRole('button', { name: '4 días' }).click();
+  await page.getByRole('button', { name: 'Ponérmela' }).first().click();
+  await page.waitForURL('**/rutina?puesta=1');
+  ok(await page.getByText('Rutina puesta').isVisible() && await page.getByText(/📋 .*4 días/).isVisible(), 'se cambia de rutina con un botón');
   ok(errors.length === 0, 'sin errores de JavaScript en la página');
   console.log('\nTodo correcto.');
 } catch (e) {
