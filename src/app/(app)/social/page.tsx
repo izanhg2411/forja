@@ -16,7 +16,7 @@ export default async function SocialPage() {
   const db = await getDb();
   const [o, counts] = await Promise.all([socialOverview(db, me.id, today), followCounts(db, me.id)]);
   return (
-    <div className="stack" style={{ gap: '1.5rem' }}>
+    <div className="stack social-page" style={{ gap: '1.5rem' }}>
       <SocialTabs active="personas" />
       <div className="row between">
         <div>

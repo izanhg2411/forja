@@ -25,7 +25,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     return `/social/feed${q.size ? `?${q}` : ''}`;
   };
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 640 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <SocialTabs active="feed" />
       <div className="row between">
         <h1>Publicaciones</h1>

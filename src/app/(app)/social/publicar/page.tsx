@@ -16,7 +16,7 @@ export default async function PublishPage() {
   const [u] = await db.select({ birthDate: users.birthDate }).from(users).where(eq(users.id, me.id)).limit(1);
   const age = ageOf(u?.birthDate ?? null, todayMadrid());
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 640 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <Link href="/social/feed" className="dim" style={{ fontSize: '0.9rem' }}>← Publicaciones</Link>
       <h1>Nueva publicación</h1>
       {me.isDemo ? <p className="card">Las cuentas de demostración no pueden publicar. Crea una cuenta para hacerlo.</p>

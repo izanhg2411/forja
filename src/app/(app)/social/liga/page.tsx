@@ -23,7 +23,7 @@ export default async function LeaguePage() {
   const me = (await getUser())!;
   const v = await leagueView(await getDb(), me.id, todayMadrid());
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 640 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <SocialTabs active="liga" />
       {!v ? (
         <section className="card stack league-intro" style={{ gap: '0.8rem', textAlign: 'center' }}>

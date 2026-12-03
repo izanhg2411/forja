@@ -445,4 +445,10 @@ input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
 .league-place { color: var(--dim); text-align: center; }
 .league-meta { font-size: 0.78rem; }
 .league-table a { text-decoration: none; color: inherit; }
-@media (max-width: 380px) { .social-tabs a { font-size: 0.78rem; } }
+/* Social: todas las secciones con el mismo ancho, centradas, y pestañas más grandes */
+.social-page { width: 100%; max-width: 760px; margin-inline: auto; }
+.social-tabs { padding: 0.35rem; gap: 0.35rem; }
+.social-tabs a { font-size: 1rem; padding: 0.7rem 0.2rem; color: var(--muted); border-radius: 11px; transition: background 0.15s, color 0.15s; }
+.social-tabs a:hover { color: var(--text); background: var(--card-2); }
+.social-tabs a[aria-current='page'], .social-tabs a[aria-current='page']:hover { background: var(--accent); color: #111; }
+@media (max-width: 520px) { .social-tabs a { display: grid; justify-items: center; gap: 0.1rem; font-size: 0.8rem; padding: 0.45rem 0.1rem; } .social-tabs a span { font-size: 1.15rem; } }
