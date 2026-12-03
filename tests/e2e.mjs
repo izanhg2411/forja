@@ -193,6 +193,30 @@ try {
   ok(/Gana|Ganas|Empate/.test(await page.locator('.battle-end').textContent()) && await page.locator('.compare-row').count() >= 1, 'la competición músculo a músculo termina con un ganador y los resultados');
   await page.goBack();
 
+  // publicaciones: Amiga pide nota con una foto; quien la sigue la ve en su feed, puntúa y comenta
+  await p2.goto(B + '/social/publicar');
+  await p2.getByRole('radio', { name: /Puntúame/ }).click();
+  await p2.locator('input[type=file]').setInputFiles({ name: 'pecho.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') });
+  await p2.fill('#pc-cap', '¿Qué nota le dais al pecho?');
+  if (await p2.getByLabel('Tengo 16 años o más').count()) await p2.getByLabel('Tengo 16 años o más').check();
+  await p2.getByRole('button', { name: 'Publicar' }).click();
+  await p2.waitForURL(/\/social\/p\/\d+$/);
+  await p2.locator('.post-card img.post-media').waitFor();
+  ok(await p2.locator('.post-card img.post-media').isVisible(), 'se publica una foto con su tipo');
+  await page.goto(B + '/social/feed');
+  ok(await page.getByText('¿Qué nota le dais al pecho?').isVisible(), 'la publicación sale en el feed de quien la sigue');
+  await page.getByRole('button', { name: '8', exact: true }).click();
+  await page.getByText('1 voto').waitFor();
+  ok(await page.locator('.post-rate .num').first().textContent() === '8', 'se puede puntuar del 1 al 10 y sale la media');
+  await page.locator('.post-card a[href^="/social/p/"]').last().click();
+  await page.waitForURL(/\/social\/p\/\d+$/);
+  await page.fill('#cm-text', 'Un 8, ¡buen pecho!');
+  await page.getByRole('button', { name: 'Comentar' }).click();
+  await page.getByText('Un 8, ¡buen pecho!').waitFor();
+  ok(true, 'se puede comentar una publicación');
+  await p2.goto(B + '/social/feed?f=descubrir');
+  ok(await p2.getByText('¿Qué nota le dais al pecho?').count() === 0, 'en Descubrir no salen tus propias publicaciones');
+
   // un desconocido solo ve la cabecera del perfil privado
   const ctx3 = await browser.newContext();
   const p3 = await ctx3.newPage();

@@ -4,6 +4,7 @@ import { getDb } from '@/db';
 import { users } from '@/db/schema';
 import { errorResponse, json, sameOrigin } from '@/lib/api';
 import { getUser } from '@/lib/auth';
+import { deleteUserMedia } from '@/lib/media';
 
 const body = z.object({ confirm: z.string() });
 
@@ -22,6 +23,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     if (t.isAdmin) return json({ error: 'No se puede borrar a otro admin' }, 400);
     const { confirm } = body.parse(await req.json());
     if (confirm.trim() !== t.name) return json({ error: `Escribe «${t.name}» exactamente para confirmar` }, 400);
+    await deleteUserMedia(db, id);
     await db.delete(users).where(eq(users.id, id)); // en cascada: entrenamientos, rutina, seguidores, sesiones…
     console.log(`[admin] ${me.id} borra la cuenta ${id}`);
     return json({ ok: true });

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getDb } from '@/db';
 import { adminOverview, adminUsers } from '@/lib/admin';
+import { AdminReports } from '@/components/AdminReports';
+import { listReports } from '@/lib/posts';
 import { todayMadrid } from '@/lib/data';
 import { bigKg, dayMonth, kg } from '@/lib/format';
 
@@ -12,7 +14,7 @@ const dt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', ye
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   const includeDemo = (await searchParams).demo === '1';
   const db = await getDb();
-  const [o, list] = await Promise.all([adminOverview(db, todayMadrid(), includeDemo), adminUsers(db, includeDemo)]);
+  const [o, list, reps] = await Promise.all([adminOverview(db, todayMadrid(), includeDemo), adminUsers(db, includeDemo), listReports(db)]);
   const max = Math.max(3, ...o.signups.map((d) => d.count));
 
   return (
@@ -32,6 +34,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className="stat"><div className="value num">{o.activeLast7}</div><div className="label">han entrenado en 7 días</div></div>
         <div className="stat"><div className="value num">{o.workouts}</div><div className="label">entrenamientos · {o.sets} series</div></div>
         <div className="stat"><div className="value num">{bigKg(o.volume)}</div><div className="label">volumen total levantado</div></div>
+      </section>
+
+      <section className="card stack" aria-labelledby="reportes">
+        <h2 id="reportes">🚩 Reportes <span className="dim num" style={{ fontSize: '1rem' }}>{reps.length}</span></h2>
+        <AdminReports reports={reps.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }))} />
       </section>
 
       <section className="card stack">

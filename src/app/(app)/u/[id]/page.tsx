@@ -13,6 +13,8 @@ import { todayMadrid } from '@/lib/data';
 import { kg } from '@/lib/format';
 import { loadProfile } from '@/lib/profile';
 import { loadCoach } from '@/lib/coach';
+import { listPosts } from '@/lib/posts';
+import { KINDS } from '@/lib/post-kinds';
 import { NextRankUp } from '@/components/NextRankUp';
 import { RANKS } from '@/lib/strength';
 
@@ -30,6 +32,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   if (!p) notFound();
   const myUps = p.isMe ? (await loadCoach(db, me.id, today)).report.ups : [];
   const c = p.content;
+  const userPosts = c ? await listPosts(db, me, { userId: p.id, limit: 30 }) : [];
   const overall = c?.strength.overall?.rank;
   const ring = overall?.color ?? RANKS[0].color;
 
@@ -86,6 +89,22 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         </div>
       ) : (
         <>
+          {(userPosts.length > 0 || p.isMe) && (
+            <section className="card stack" aria-labelledby="publis" style={{ gap: '0.8rem' }}>
+              <div className="row between"><h2 id="publis">Publicaciones</h2>{p.isMe && <Link href="/social/publicar" className="btn btn-sm">＋ Publicar</Link>}</div>
+              {userPosts.length === 0 ? <p className="dim">Aún no has publicado nada. Sube tu entreno, tu progreso o pide que te corrijan la técnica.</p> : (
+                <div className="post-grid">
+                  {userPosts.map((x) => (
+                    <Link key={x.id} href={`/social/p/${x.id}`} className="post-thumb" aria-label={`${KINDS[x.kind].label}: ${x.caption || 'ver publicación'}`}>
+                      {x.mediaType === 'video' ? <video src={`${x.mediaUrl}#t=0.1`} muted playsInline preload="metadata" />
+                        : x.mediaUrl ? <img src={x.mediaUrl} alt="" loading="lazy" /> : <span className="post-thumb-text">{x.caption}</span>}
+                      <span className="post-thumb-kind">{KINDS[x.kind].emoji}{x.mediaType === 'video' ? ' ▶' : ''}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
           <section className="card stack" aria-labelledby="cuerpo">
             <div className="row between">
               <h2 id="cuerpo">Cuerpo y rangos</h2>
