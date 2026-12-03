@@ -18,7 +18,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   const post = await getPost(db, me, id).catch((e) => { if (e instanceof HttpError) notFound(); throw e; });
   const comments = await listComments(db, me.id, id);
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 640 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <Link href="/social/feed" className="dim" style={{ fontSize: '0.9rem' }}>← Publicaciones</Link>
       <PostCard post={post} meId={me.id} isAdmin={me.isAdmin} detail />
       <PostComments postId={id} ownerId={post.userId} kind={post.kind} bestId={post.bestCommentId} comments={comments} meId={me.id} isAdmin={me.isAdmin} />

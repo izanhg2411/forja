@@ -15,7 +15,7 @@ export default async function GymPage({ searchParams }: { searchParams: Promise<
   const { gym, members } = await gymRanking(await getDb(), me.id);
 
   if (!gym) return (
-    <div className="stack" style={{ maxWidth: 680 }}>
+    <div className="stack social-page">
       <h1>Ranking de tu gym</h1>
       <p className="card">Compite con la gente de tu gimnasio. Escribe tu gimnasio en <Link href="/perfil/editar">Editar perfil</Link> y aparecerás aquí con los demás.</p>
     </div>
@@ -28,7 +28,7 @@ export default async function GymPage({ searchParams }: { searchParams: Promise<
     : members.map((u) => ({ ...u, label: u.overall?.rank.label ?? '—', color: u.overall?.rank.color ?? 'var(--dim)' }));
 
   return (
-    <div className="stack" style={{ maxWidth: 680, gap: '1rem' }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <p className="eyebrow">Ranking de tu gym</p>
       <h1>{gym}</h1>
       <nav className="row" style={{ gap: '0.4rem', flexWrap: 'wrap' }} aria-label="Músculo">

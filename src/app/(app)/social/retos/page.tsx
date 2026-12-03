@@ -32,7 +32,7 @@ export default async function ChallengesPage({ searchParams }: { searchParams: P
     common = base.filter((e) => ids.has(e.id)).slice(0, 8);
   }
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 640 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <SocialTabs active="retos" />
       <div>
         <h1>Retos</h1>
