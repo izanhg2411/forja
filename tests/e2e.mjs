@@ -75,7 +75,13 @@ try {
 
   await page.goto(B + '/progreso');
   ok(await page.locator('#ex-pick option:checked').textContent() === 'Sentadilla (1 sesión)', 'progreso muestra el ejercicio');
-  ok(await page.locator('svg.chart').isVisible(), 'dibuja la gráfica');
+  ok(await page.locator('svg.chart').first().isVisible(), 'dibuja la gráfica');
+  // peso corporal: apunta un pesaje de hace 2 semanas y salen gráfica y estadísticas
+  await page.locator('#w-date').fill(new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10));
+  await page.locator('#w-kg').fill('80,4');
+  await page.getByRole('button', { name: 'Apuntar' }).click();
+  await page.locator('.weight-stats').waitFor();
+  ok(await page.locator('.weight-log svg.chart').isVisible(), 'peso corporal: gráfica y estadísticas');
 
   await page.goto(B + '/admin');
   ok(await page.getByRole('heading', { name: 'No encontrado' }).isVisible(), 'un usuario normal no ve el panel de admin');

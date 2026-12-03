@@ -11,6 +11,8 @@ import { allGoals } from '@/lib/prgoals';
 import { GoalPlan } from '@/components/GoalPlan';
 import { NextRankUp } from '@/components/NextRankUp';
 import { scoreColor } from '@/components/ReviewCard';
+import { weightHistory } from '@/lib/body';
+import { daysSinceWeighIn } from '@/lib/weigh';
 
 const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 import { bigKg, dayMonth } from '@/lib/format';
@@ -26,6 +28,7 @@ export default async function TrainPage() {
   const db = await getDb();
   const today = todayMadrid();
   const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
+  const sinceWeigh = daysSinceWeighIn(await weightHistory(db, user.id), today);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
   const todays = recent.find((w) => w.date === today);
@@ -68,6 +71,13 @@ export default async function TrainPage() {
 
       {(await allGoals(db, user.id, today)).filter((g) => g.date === today).map((g) => <GoalPlan key={g.id} g={g} />)}
       <NextRankUp ups={coach.report.ups} today={today} />
+      {(sinceWeigh == null || sinceWeigh >= 7) && (
+        <Link href="/progreso#peso" className="card coach-card weigh-card">
+          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">⚖️</span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>Toca pesarse</span>{sinceWeigh == null ? 'Apunta tu peso y ve tu evolución semana a semana.' : `Hace ${sinceWeigh} días que no te pesas. Apúntalo en un momento.`}</span>
+          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
+        </Link>
+      )}
       {/* las subidas ya salen en «Tu próxima subida»: aquí solo otros avisos (estancamientos…) */}
       {coach.report.headline?.tone === 'warn' && coach.report.sessionsAnalyzed >= 3 && (
         <Link href="/coach" className="card coach-card" style={{ borderColor: '#f5c542' }}>
