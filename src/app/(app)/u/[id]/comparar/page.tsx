@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDb } from '@/db';
+import { Avatar } from '@/components/Avatar';
 import { BodyFigure } from '@/components/BodyFigure';
+import { CompareBattle, type BattleRow } from '@/components/CompareBattle';
 import { getUser } from '@/lib/auth';
 import { todayMadrid } from '@/lib/data';
 import { loadProfile } from '@/lib/profile';
@@ -19,15 +21,19 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
   const [mine, other] = await Promise.all([loadProfile(db, me, me.id, today), loadProfile(db, me, id, today)]);
   if (!mine?.content || !other?.content || other.isMe) notFound();
   const a = mine.content, b = other.content;
-  let wins = 0, losses = 0;
-  const rows = BODY_MUSCLES.map((m) => {
+  const kg = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(n);
+  const side = (r?: (typeof a.strength.ranks)[number]) => ({ label: r?.rank?.label ?? '—', color: r?.rank?.color ?? 'var(--dim)', level: r?.level ?? null,
+    best: r?.best ? `${kg(r.best.weight)} kg × ${r.best.reps}` : null });
+  const rows: BattleRow[] = BODY_MUSCLES.flatMap((m) => {
     const x = a.strength.ranks.find((r) => r.muscle === m), y = b.strength.ranks.find((r) => r.muscle === m);
+    if (x?.level == null && y?.level == null) return [];
     const lx = x?.level ?? -1, ly = y?.level ?? -1;
-    if (lx > ly) wins++; else if (ly > lx) losses++;
-    return { m, x, y, lead: lx === ly ? 0 : lx > ly ? 1 : -1 };
+    return [{ m, a: side(x), b: side(y), lead: lx === ly ? 0 : lx > ly ? 1 : -1 }];
   });
+  const wins = rows.filter((r) => r.lead === 1).length, losses = rows.filter((r) => r.lead === -1).length;
   const col = (p: typeof mine, c: typeof a) => (
     <div className="stack" style={{ alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+      <Avatar id={p.isMe ? me.id : id} className="avatar-lg" size={76} style={{ borderColor: c.strength.overall?.rank.color ?? 'var(--line)' }} />
       <strong>{p.isMe ? 'Tú' : p.name}</strong>
       {c.strength.overall && <span style={{ color: c.strength.overall.rank.color, fontWeight: 800 }}>{c.strength.overall.rank.label}</span>}
       <BodyFigure body={c.body} ranks={c.strength.ranks} />
@@ -39,15 +45,7 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
       <h1>Tú vs {other.name}</h1>
       <p className="card" style={{ fontWeight: 700 }}>Vas por delante en <span style={{ color: 'var(--good)' }}>{wins}</span> músculos y por detrás en <span style={{ color: 'var(--bad)' }}>{losses}</span>.</p>
       <section className="card compare-bodies" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>{col(mine, a)}{col(other, b)}</section>
-      <section className="card stack" style={{ gap: 0 }}>
-        {rows.map(({ m, x, y, lead }) => (
-          <div key={m} className="compare-row" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '0.5rem', padding: '0.45rem 0', borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
-            <span style={{ color: x?.rank?.color ?? 'var(--dim)', fontWeight: lead === 1 ? 800 : 500 }}>{lead === 1 && '▲ '}{x?.rank?.label ?? '—'}</span>
-            <span className="dim" style={{ fontSize: '0.85rem', textAlign: 'center' }}>{m}</span>
-            <span style={{ color: y?.rank?.color ?? 'var(--dim)', fontWeight: lead === -1 ? 800 : 500, textAlign: 'right' }}>{y?.rank?.label ?? '—'}{lead === -1 && ' ▲'}</span>
-          </div>
-        ))}
-      </section>
+      <CompareBattle rows={rows} meId={me.id} otherId={id} otherName={other.name} />
     </div>
   );
 }
