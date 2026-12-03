@@ -28,6 +28,12 @@ export default async function TrainPage() {
   const db = await getDb();
   const today = todayMadrid();
   const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
+  // resumen: la primera semana de cada mes, el del mes pasado; del 15 de diciembre en adelante, el del año
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const [ty, tm, td] = today.split('-').map(Number);
+  const wrapped = !stats.totalWorkouts ? null
+    : tm === 12 && td >= 15 ? { key: String(ty), label: `de ${ty}` }
+    : td <= 7 ? { key: tm === 1 ? `${ty - 1}-12` : `${ty}-${String(tm - 1).padStart(2, '0')}`, label: `de ${MES[(tm + 10) % 12]}` } : null;
   const sinceWeigh = daysSinceWeighIn(await weightHistory(db, user.id), today);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
@@ -71,6 +77,13 @@ export default async function TrainPage() {
 
       {(await allGoals(db, user.id, today)).filter((g) => g.date === today).map((g) => <GoalPlan key={g.id} g={g} />)}
       <NextRankUp ups={coach.report.ups} today={today} />
+      {wrapped && (
+        <Link href={`/resumen?p=${wrapped.key}`} className="card coach-card wrapped-card">
+          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">🎁</span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>GymRise Wrapped</span>Ya está tu resumen {wrapped.label}: récords, kilos levantados y más. ¡Compártelo!</span>
+          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
+        </Link>
+      )}
       {(sinceWeigh == null || sinceWeigh >= 7) && (
         <Link href="/progreso#peso" className="card coach-card weigh-card">
           <span style={{ fontSize: '1.5rem' }} aria-hidden="true">⚖️</span>

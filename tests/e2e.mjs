@@ -82,6 +82,9 @@ try {
   await page.getByRole('button', { name: 'Apuntar' }).click();
   await page.locator('.weight-stats').waitFor();
   ok(await page.locator('.weight-log svg.chart').isVisible(), 'peso corporal: gráfica y estadísticas');
+  await page.goto(B + '/resumen');
+  ok(await page.getByRole('heading', { name: /Tu resumen en/ }).isVisible() && await page.locator('.wr-slide').count() >= 2, 'resumen (wrapped) con sus tarjetas');
+  ok(await page.getByRole('button', { name: /Compartir mi resumen/ }).isVisible(), 'botón para compartir el resumen');
   await page.locator('.help-fab').click();
   ok(await page.getByRole('link', { name: /Escribir por la app/ }).isVisible(), 'botón de ayuda abre las vías de contacto');
   await page.keyboard.press('Escape');
