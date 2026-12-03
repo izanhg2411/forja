@@ -10,7 +10,7 @@ const LINKS = [
   { href: '/historial', label: 'Historial', Icon: IconHistory },
   { href: '/progreso', label: 'Progreso', Icon: IconChart },
   { href: '/coach', label: 'Coach', Icon: IconChart },
-  { href: '/social', label: 'Social', Icon: IconFriends },
+  { href: '/social/feed', label: 'Social', Icon: IconFriends },
   { href: '/ejercicios', label: 'Ejercicios', Icon: IconList },
 ];
 // en el móvil caben 5 pestañas: Ejercicios se abre desde Rutina y desde Mi cuenta
@@ -21,7 +21,7 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
 export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today }: { userId: string; name: string; isDemo: boolean; isAdmin: boolean; pending?: number; today: string }) {
   const path = usePathname();
   const router = useRouter();
-  const active = (href: string) => path === href || path.startsWith(href + '/');
+  const active = (href: string) => href === '/social/feed' ? path.startsWith('/social') : path === href || path.startsWith(href + '/');
 
   async function logout() {
     await fetch('/api/auth/salir', { method: 'POST' });
@@ -38,7 +38,7 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today }: { 
           <nav className="nav desktop" aria-label="Principal">
             {LINKS.map(({ href, label, Icon }) => (
               <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}
-                {href === '/social' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
+                {href === '/social/feed' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
             ))}
           </nav>
           <div className="header-actions">
@@ -54,7 +54,7 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today }: { 
       <nav className="tabbar" aria-label="Principal">
         {MOBILE.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} style={{ position: 'relative' }}><Icon />{label}
-            {href === '/social' && pending > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: '22%' }} aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
+            {href === '/social/feed' && pending > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: '22%' }} aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
         ))}
       </nav>
     </>

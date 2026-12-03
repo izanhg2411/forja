@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getDb } from '@/db';
 import { SocialClient } from '@/components/SocialClient';
+import { SocialTabs } from '@/components/SocialTabs';
 import { streakMessage } from '@/components/StreakBadge';
 import { getUser } from '@/lib/auth';
 import { todayMadrid } from '@/lib/data';
@@ -16,6 +17,7 @@ export default async function SocialPage() {
   const [o, counts] = await Promise.all([socialOverview(db, me.id, today), followCounts(db, me.id)]);
   return (
     <div className="stack" style={{ gap: '1.5rem' }}>
+      <SocialTabs active="personas" />
       <div className="row between">
         <div>
           <h1>Social</h1>
