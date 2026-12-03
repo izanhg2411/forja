@@ -81,8 +81,11 @@ export function parseCsv(text: string): { rows: ImportRow[]; errors: string[] } 
   return { rows, errors };
 }
 
-/** Importa (o solo revisa, con dryRun) las filas en la cuenta del usuario. */
-export async function importRows(db: DB, userId: string, rows: ImportRow[], dryRun: boolean) {
+/**
+ * Importa (o solo revisa, con dryRun) las filas en la cuenta del usuario.
+ * Con `replace`, primero borra los entrenos que ya hubiera en las fechas del archivo (para corregir una importación).
+ */
+export async function importRows(db: DB, userId: string, rows: ImportRow[], dryRun: boolean, replace = false) {
   // entrenamientos: mismas fecha y nombre, en el orden del archivo
   const groups = new Map<string, { date: string; title: string; notes: string[]; rows: ImportRow[] }>();
   for (const r of rows) {
@@ -99,7 +102,7 @@ export async function importRows(db: DB, userId: string, rows: ImportRow[], dryR
     ? await db.select({ date: workouts.date, title: workouts.title }).from(workouts).where(and(eq(workouts.userId, userId), inArray(workouts.date, dates)))
     : [];
   const exists = new Set(existing.map((w) => `${w.date}|${w.title}`));
-  const toImport = [...groups.entries()].filter(([k]) => !exists.has(k)).map(([, g]) => g);
+  const toImport = [...groups.entries()].filter(([k]) => replace || !exists.has(k)).map(([, g]) => g);
 
   // ejercicios: por nombre (sin distinguir mayúsculas) entre el catálogo y los propios
   const visible = await db.select({ id: exercises.id, name: exercises.name }).from(exercises)
@@ -122,6 +125,7 @@ export async function importRows(db: DB, userId: string, rows: ImportRow[], dryR
     withSets: toImport.filter((g) => g.rows.length).length,
     sets: toImport.reduce((n, g) => n + g.rows.length, 0),
     skipped: groups.size - toImport.length,
+    replaced: replace ? existing.length : 0,
     newExercises: [...newExercises.values()].map((e) => e.name),
     from: toImport.map((g) => g.date).sort()[0] ?? null,
     to: toImport.map((g) => g.date).sort().at(-1) ?? null,
@@ -129,6 +133,7 @@ export async function importRows(db: DB, userId: string, rows: ImportRow[], dryR
   if (dryRun || !toImport.length) return summary;
 
   await db.transaction(async (tx) => {
+    if (replace && dates.length) await tx.delete(workouts).where(and(eq(workouts.userId, userId), inArray(workouts.date, dates)));
     if (newExercises.size) {
       const created = await tx.insert(exercises).values([...newExercises.values()].map((e) => ({ ...e, userId }))).returning({ id: exercises.id, name: exercises.name });
       for (const c of created) byName.set(c.name.toLowerCase(), c.id);

@@ -91,3 +91,17 @@ describe('importar CSV', () => {
     expect(s.status).not.toBe('no_routine');
   });
 });
+
+describe('importar reemplazando', () => {
+  it('corrige una importación: borra lo de esas fechas y lo vuelve a crear, sin duplicar', async () => {
+    const [u] = await db.insert(schema.users).values({ name: 'Rep', email: `rep${Date.now()}@x.es`, passwordHash: 'x' }).returning();
+    const csv = (ex: string) => `fecha;entreno;ejercicio;grupo;material;peso_kg;reps;rpe;notas\n2026-03-02;Pierna;${ex};Cuádriceps;Máquina;100;8;;\n`;
+    await importRows(db, u.id, parseCsv(csv('Leg press')).rows, false);
+    const fix = await importRows(db, u.id, parseCsv(csv('Prensa en máquina')).rows, false, true);
+    expect(fix.replaced).toBe(1);
+    const ws = await db.select().from(schema.workouts).where(eq(schema.workouts.userId, u.id));
+    expect(ws).toHaveLength(1);
+    const names = (await db.select({ n: schema.exercises.name }).from(schema.sets).innerJoin(schema.exercises, eq(schema.exercises.id, schema.sets.exerciseId)).where(eq(schema.sets.workoutId, ws[0].id))).map((r) => r.n);
+    expect(names).toEqual(['Prensa en máquina']);
+  });
+});

@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-type Summary = { workouts: number; withSets: number; sets: number; skipped: number; newExercises: string[]; from: string | null; to: string | null; errors: string[]; errorCount: number; imported: boolean };
+type Summary = { workouts: number; withSets: number; sets: number; skipped: number; replaced?: number; newExercises: string[]; from: string | null; to: string | null; errors: string[]; errorCount: number; imported: boolean };
 
 export function ImportExport() {
   const router = useRouter();
@@ -11,10 +11,11 @@ export function ImportExport() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [replace, setReplace] = useState(false);
 
-  async function send(dryRun: boolean) {
+  async function send(dryRun: boolean, rep = replace) {
     setBusy(true); setError('');
-    const res = await fetch('/api/importar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ csv, dryRun }) });
+    const res = await fetch('/api/importar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ csv, dryRun, replace: rep }) });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(data.error ?? 'No se pudo leer el archivo');
@@ -69,12 +70,19 @@ export function ImportExport() {
               <p>Se van a importar <strong>{summary.workouts} entrenamientos</strong> ({summary.withSets} con series, <strong>{summary.sets} series</strong>)
                 {summary.from && <> del {fmt(summary.from)} al {fmt(summary.to)}</>}.</p>
               {summary.skipped > 0 && <p className="muted">{summary.skipped} ya los tienes y no se duplicarán.</p>}
+              {(summary.replaced ?? 0) > 0 && <p className="error">Se borrarán {summary.replaced} entrenos que ya tienes en esas fechas y se volverán a crear con este archivo.</p>}
               {summary.newExercises.length > 0 && <p className="muted">Ejercicios nuevos que se crearán como tuyos: {summary.newExercises.join(', ')}.</p>}
               {summary.errorCount > 0 && (
                 <div className="error">
                   <p>{summary.errorCount} filas con errores. Corrígelas y vuelve a subir el archivo:</p>
                   <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.2rem' }}>{summary.errors.map((e) => <li key={e}>{e}</li>)}</ul>
                 </div>
+              )}
+              {summary.errorCount === 0 && (
+                <label className="row" style={{ gap: '0.5rem', alignItems: 'flex-start', fontSize: '0.9rem' }}>
+                  <input type="checkbox" checked={replace} onChange={(e) => { setReplace(e.target.checked); send(true, e.target.checked); }} />
+                  <span>Reemplazar los entrenos de esas fechas <span className="dim">(borra lo que ya haya esos días y lo vuelve a crear con este archivo; para corregir una importación)</span></span>
+                </label>
               )}
               {summary.errorCount === 0 && summary.workouts > 0 && (
                 <div><button className="btn btn-primary" disabled={busy} onClick={() => send(false)}>{busy ? 'Importando…' : `Importar ${summary.workouts} entrenamientos`}</button></div>
