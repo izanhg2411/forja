@@ -31,7 +31,7 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
     return [{ m, a: side(x), b: side(y), lead: lx === ly ? 0 : lx > ly ? 1 : -1 }];
   });
   const col = (p: typeof mine, c: typeof a) => (
-    <div className="stack" style={{ alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
+    <div className="stack" style={{ justifyItems: 'center', alignContent: 'start', textAlign: 'center', gap: '0.3rem', minWidth: 0 }}>
       <Avatar id={p.isMe ? me.id : id} className="avatar-lg" size={76} style={{ borderColor: c.strength.overall?.rank.color ?? 'var(--line)' }} />
       <strong>{p.isMe ? 'Tú' : p.name}</strong>
       {c.strength.overall && <span style={{ color: c.strength.overall.rank.color, fontWeight: 800 }}>{c.strength.overall.rank.label}</span>}
@@ -39,10 +39,10 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
     </div>
   );
   return (
-    <div className="stack" style={{ gap: '1rem', maxWidth: 720 }}>
+    <div className="stack social-page" style={{ gap: '1rem' }}>
       <Link href={`/u/${id}`} className="dim" style={{ fontSize: '0.9rem' }}>← Perfil de {other.name}</Link>
       <h1>Tú vs {other.name}</h1>
-      <section className="card compare-bodies" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>{col(mine, a)}{col(other, b)}</section>
+      <section className="card compare-bodies" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.8rem', overflow: 'hidden' }}>{col(mine, a)}{col(other, b)}</section>
       <CompareBattle rows={rows} meId={me.id} otherId={id} otherName={other.name} />
     </div>
   );
