@@ -19,6 +19,11 @@ export default async function AccountPage() {
         <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link>.</p>
       </section>
       <ImportExport />
+      <section className="card stack" style={{ gap: '0.5rem' }}>
+        <h2>¿Dudas o problemas?</h2>
+        <p className="muted">Si algo no funciona o tienes una idea, escríbeme y te respondo por correo.</p>
+        <Link href="/contacto" className="btn btn-sm" style={{ width: 'fit-content' }}>✉️ Contactar</Link>
+      </section>
       {!user.isDemo && <DeleteAccount />}
       {user.isDemo && <p className="muted">Esta es una cuenta de demostración: se borra sola a las 24 horas.</p>}
     </div>

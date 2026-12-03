@@ -191,6 +191,20 @@ export const blocks = pgTable('blocks', {
   blockedId: uuid('blocked_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
 }, (t) => [uniqueIndex('blocks_pair_idx').on(t.blockerId, t.blockedId)]);
 
+// ---------- Contacto ----------
+
+/** Mensajes del formulario de contacto (dudas, problemas, sugerencias). Solo los ve el admin. */
+export const contactMessages = pgTable('contact_messages', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  topic: text('topic').$type<'duda' | 'problema' | 'sugerencia' | 'otro'>().notNull(),
+  body: text('body').notNull(),
+  readAt: timestamp('read_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type WorkoutReview = {
   score: number;
   headline: string;
