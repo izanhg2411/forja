@@ -85,6 +85,12 @@ try {
   await page.goto(B + '/resumen');
   ok(await page.getByRole('heading', { name: /Tu resumen en/ }).isVisible() && await page.locator('.wr-slide').count() >= 2, 'resumen (wrapped) con sus tarjetas');
   ok(await page.getByRole('button', { name: /Compartir mi resumen/ }).isVisible(), 'botón para compartir el resumen');
+  await page.goto(B + '/social/liga');
+  await page.getByRole('button', { name: /Entrar en la liga/ }).click();
+  await page.getByRole('heading', { name: /División Bronce/ }).waitFor();
+  ok(await page.locator('.league-table li.me').isVisible(), 'liga: entra en Bronce y sale en la clasificación');
+  await page.goto(B + '/social/retos');
+  ok(await page.getByRole('heading', { name: 'Retos', exact: true }).isVisible() && await page.getByRole('heading', { name: /Nuevo reto/ }).isVisible(), 'página de retos');
   await page.locator('.help-fab').click();
   ok(await page.getByRole('link', { name: /Escribir por la app/ }).isVisible(), 'botón de ayuda abre las vías de contacto');
   await page.keyboard.press('Escape');

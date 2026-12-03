@@ -205,6 +205,47 @@ export const contactMessages = pgTable('contact_messages', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ---------- Retos 1 contra 1 (gana quien más mejora su PR en %) ----------
+
+export const challenges = pgTable('challenges', {
+  id: serial('id').primaryKey(),
+  creatorId: uuid('creator_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  opponentId: uuid('opponent_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  exerciseId: integer('exercise_id').notNull().references(() => exercises.id, { onDelete: 'cascade' }),
+  weeks: integer('weeks').notNull(),
+  status: text('status').$type<'pending' | 'active' | 'declined' | 'cancelled'>().notNull().default('pending'),
+  // al aceptar: fechas y el PR (1RM estimado) de cada uno al empezar
+  startDate: date('start_date', { mode: 'string' }),
+  endDate: date('end_date', { mode: 'string' }),
+  creatorBase: doublePrecision('creator_base'),
+  opponentBase: doublePrecision('opponent_base'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('challenges_creator_idx').on(t.creatorId), index('challenges_opponent_idx').on(t.opponentId)]);
+
+// ---------- Liga semanal (opcional): divisiones, puntos por semana, suben 3 y bajan 3 ----------
+
+export const leagueMembers = pgTable('league_members', {
+  userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  division: integer('division').notNull().default(0), // 0 bronce … 4 diamante
+  joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Resultado de cada semana cerrada (la semana se cierra una vez, la primera visita después del domingo). */
+export const leagueResults = pgTable('league_results', {
+  id: serial('id').primaryKey(),
+  week: date('week', { mode: 'string' }).notNull(), // lunes de la semana
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  division: integer('division').notNull(),
+  points: integer('points').notNull(),
+  place: integer('place').notNull(),
+  move: integer('move').notNull(), // +1 sube, 0 se queda, -1 baja
+}, (t) => [uniqueIndex('league_results_week_user_idx').on(t.week, t.userId)]);
+
+export const leagueWeeks = pgTable('league_weeks', {
+  week: date('week', { mode: 'string' }).primaryKey(),
+  closedAt: timestamp('closed_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type WorkoutReview = {
   score: number;
   headline: string;
