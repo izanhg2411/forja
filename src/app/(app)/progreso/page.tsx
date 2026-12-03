@@ -8,6 +8,9 @@ import { ExercisePicker } from '@/components/ExercisePicker';
 import { getUser } from '@/lib/auth';
 import { exerciseProgress } from '@/lib/data';
 import { kg, longDate, shortDate } from '@/lib/format';
+import { weightHistory } from '@/lib/body';
+import { todayMadrid } from '@/lib/data';
+import { WeightLog } from '@/components/WeightLog';
 
 export const metadata: Metadata = { title: 'Progreso' };
 
@@ -25,6 +28,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     .where(and(eq(workouts.userId, user.id), sql`${sets.weight} > 0`))
     .groupBy(exercises.id, exercises.name)
     .orderBy(sql`count(distinct ${workouts.id}) desc`, sql`max(${sets.weight}) desc`, exercises.name);
+  const weightCard = <WeightLog initial={await weightHistory(db, user.id)} today={todayMadrid()} />;
 
   if (!done.length) {
     return (
@@ -32,6 +36,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         <h1>Progreso</h1>
         <div className="card empty"><p>Cuando registres series con peso, aquí verás cómo evoluciona cada ejercicio.</p>
           <Link href="/entrenar" className="btn btn-primary">Ir a entrenar</Link></div>
+        {weightCard}
       </div>
     );
   }
@@ -72,6 +77,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           1RM estimado con la fórmula de Epley: peso × (1 + reps / 30), contando como máximo 12 repeticiones. Es una estimación, no una prueba de máximo.
         </p>
       </section>
+
+      {weightCard}
 
       <section className="card">
         <h2 style={{ marginBottom: '0.6rem' }}>Sesiones</h2>
