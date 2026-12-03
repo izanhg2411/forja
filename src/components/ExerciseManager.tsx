@@ -68,12 +68,12 @@ export function ExerciseManager({ initial, muscles, equipment }: { initial: Ex[]
         <span className="muted" style={{ fontSize: '0.9rem' }}>{visible.length} de {list.length}</span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
+      <div className="ex-columns">
         {groups.map((m) => {
           const items = visible.filter((x) => x.muscle === m).sort((a, b) => a.name.localeCompare(b.name, 'es'));
           if (!items.length) return null;
           return (
-            <section key={m} className="card">
+            <section key={m} className="card ex-group">
               <h2 style={{ fontSize: '1.05rem', marginBottom: '0.5rem' }}>{m} <span className="dim num">{items.length}</span></h2>
               <ul className="list" style={{ gap: 0 }}>
                 {items.map((x) => (

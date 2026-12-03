@@ -46,7 +46,7 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today }: { 
               <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
             </Link>
             {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-sm">Admin</span></Link>}
-            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><Avatar id={userId} className="avatar-sm show-sm" /></Link>
+            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><Avatar id={userId} className="avatar-sm" size={36} /></Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>
