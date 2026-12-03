@@ -10,13 +10,14 @@ export default function PrivacyPage() {
       <Link href="/" className="logo" style={{ marginBottom: '2rem' }}><Logo className="logo-mark" /><Brand /></Link>
       <article className="prose">
         <h1>Privacidad</h1>
-        <p>GymRise es un proyecto personal y de portfolio de Izan Hernández García, estudiante de Desarrollo de Aplicaciones Web. Esta página explica qué datos guarda y para qué.</p>
+        <p>GymRise es una app creada y gestionada por Izan Hernández García, responsable de los datos. Esta página explica qué datos guarda y para qué.</p>
         <h2>Qué datos se guardan</h2>
         <ul>
           <li>Tu <strong>nombre</strong> y tu <strong>correo</strong>, para identificar tu cuenta.</li>
           <li>Tu <strong>contraseña cifrada</strong> con bcrypt. Nadie puede leerla, tampoco el administrador.</li>
           <li>Lo que registras: entrenamientos, series, notas, rutina y ejercicios propios.</li>
           <li>Las <strong>publicaciones</strong> que subes (fotos, vídeos y texto), tus comentarios, «me gusta», notas y reportes, y a quién has bloqueado.</li>
+          <li>Si escribes por el <strong>formulario de contacto</strong>: tu nombre, tu correo y tu mensaje, solo para responderte.</li>
           <li>Una <strong>cookie de sesión</strong> técnica para mantenerte conectado. No hay cookies de publicidad ni de seguimiento.</li>
         </ul>
         <h2>Para qué y quién los ve</h2>
@@ -28,7 +29,7 @@ export default function PrivacyPage() {
         <h2>Dónde se guardan</h2>
         <p>La app se aloja en Vercel la base de datos en Neon (PostgreSQL) y las fotos y vídeos de las publicaciones en Vercel Blob, servicios que actúan como proveedores de infraestructura.</p>
         <h2>Tus derechos</h2>
-        <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong>. Para cualquier otra petición, escribe a través del <a href="https://izanhg2411.github.io/portfolio/contacto.html">formulario de contacto</a>.</p>
+        <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong>. Para cualquier otra petición, escribe a través del <Link href="/contacto">formulario de contacto</Link>.</p>
         <p className="dim">Las cuentas de demostración se borran automáticamente a las 24 horas.</p>
         <p><Link href="/" className="btn btn-sm">Volver a GymRise</Link></p>
       </article>

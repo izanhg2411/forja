@@ -236,6 +236,19 @@ try {
   const extranoId = p3.url().split('/u/')[1];
 
   // admin: entrar en la cuenta de otro, editar y volver; luego borrarla
+  // contacto: abierto sin cuenta y llega al panel de admin
+  const ctx4 = await browser.newContext();
+  const p4 = await ctx4.newPage();
+  await p4.goto(B + '/contacto');
+  await p4.fill('#ct-name', 'Visitante');
+  await p4.fill('#ct-email', 'visitante@test.es');
+  await p4.getByRole('radio', { name: /Problema/ }).click();
+  await p4.fill('#ct-body', 'No me carga el calendario en el móvil');
+  await p4.getByRole('button', { name: 'Enviar mensaje' }).click();
+  await p4.getByText('Mensaje enviado').waitFor();
+  ok(true, 'el formulario de contacto propio funciona sin cuenta');
+  await ctx4.close();
+
   const ctxA = await browser.newContext();
   const pa = await ctxA.newPage();
   await pa.goto(B + '/registro');
@@ -256,6 +269,7 @@ try {
   await pa.fill('#del-confirm', 'Extraño');
   await pa.getByRole('button', { name: 'Borrar cuenta' }).click();
   await pa.waitForURL('**/admin');
+  ok(await pa.getByText('No me carga el calendario en el móvil').isVisible() && await pa.getByRole('link', { name: /Responder a visitante@test.es/ }).isVisible(), 'el mensaje de contacto llega al panel de admin');
   await p3.goto(B + '/entrenar');
   await p3.waitForURL(B + '/entrar**');
   ok(true, 'el admin borra la cuenta y su sesión deja de valer');

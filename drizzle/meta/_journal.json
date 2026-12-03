@@ -78,6 +78,13 @@
       "when": 1796281864825,
       "tag": "0010_publicaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796290525630,
+      "tag": "0011_contacto",
+      "breakpoints": true
     }
   ]
 }
