@@ -67,6 +67,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           {p.isMe ? <Link href="/perfil/editar" className="btn btn-sm">Editar perfil</Link>
             : <span className="row" style={{ gap: '0.4rem' }}>
               {c && <Link href={`/u/${p.id}/comparar`} className="btn btn-sm">⚔️ Comparar</Link>}
+              {c && !me.isDemo && p.state === 'following' && <Link href={`/social/retos?con=${p.id}#nuevo`} className="btn btn-sm">🏁 Retar</Link>}
               {!me.isDemo && <FollowButton userId={p.id} initial={p.state} isPrivate={p.isPrivate} followsMe={p.followsMe} />}
             </span>}
         </div>

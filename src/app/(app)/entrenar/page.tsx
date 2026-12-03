@@ -13,6 +13,7 @@ import { NextRankUp } from '@/components/NextRankUp';
 import { scoreColor } from '@/components/ReviewCard';
 import { weightHistory } from '@/lib/body';
 import { daysSinceWeighIn } from '@/lib/weigh';
+import { pendingChallenges } from '@/lib/challenges';
 
 const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 import { bigKg, dayMonth } from '@/lib/format';
@@ -34,6 +35,7 @@ export default async function TrainPage() {
   const wrapped = !stats.totalWorkouts ? null
     : tm === 12 && td >= 15 ? { key: String(ty), label: `de ${ty}` }
     : td <= 7 ? { key: tm === 1 ? `${ty - 1}-12` : `${ty}-${String(tm - 1).padStart(2, '0')}`, label: `de ${MES[(tm + 10) % 12]}` } : null;
+  const invites = await pendingChallenges(db, user.id);
   const sinceWeigh = daysSinceWeighIn(await weightHistory(db, user.id), today);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
@@ -77,6 +79,13 @@ export default async function TrainPage() {
 
       {(await allGoals(db, user.id, today)).filter((g) => g.date === today).map((g) => <GoalPlan key={g.id} g={g} />)}
       <NextRankUp ups={coach.report.ups} today={today} />
+      {invites > 0 && (
+        <Link href="/social/retos" className="card coach-card" style={{ borderColor: 'var(--accent)' }}>
+          <span style={{ fontSize: '1.5rem' }} aria-hidden="true">🏁</span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>Te han retado</span>{invites === 1 ? 'Tienes un reto esperando tu respuesta.' : `Tienes ${invites} retos esperando tu respuesta.`}</span>
+          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
+        </Link>
+      )}
       {wrapped && (
         <Link href={`/resumen?p=${wrapped.key}`} className="card coach-card wrapped-card">
           <span style={{ fontSize: '1.5rem' }} aria-hidden="true">🎁</span>
