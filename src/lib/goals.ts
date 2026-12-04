@@ -31,7 +31,9 @@ export function suggest(last: LastSession | null, target: { low: number; high: n
   if (!target) return { weight: top, reps: repsAtTop, reason: 'repetir', last: lastTop };
   const inc = increment(equipment, top);
   if (repsAtTop >= target.high && inc > 0) return { weight: top + inc, reps: target.low, reason: 'subir', last: lastTop };
-  return { weight: top, reps: Math.min(target.high, Math.max(target.low, repsAtTop + 1)), reason: 'repetir', last: lastTop };
+  // una repetición más que la última vez con ese peso; aunque esté por debajo del rango (38 × 6 → 38 × 7, no 38 × 8):
+  // pedir dos o tres repeticiones de golpe con un peso nuevo no es realista
+  return { weight: top, reps: Math.min(target.high, repsAtTop + 1), reason: 'repetir', last: lastTop };
 }
 
 /** Última sesión anterior de cada ejercicio (sin contar el entrenamiento indicado). */

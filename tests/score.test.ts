@@ -22,7 +22,7 @@ describe('objetivos (doble progresión)', () => {
     expect(suggest({ date: 'x', sets: [[80, 12], [80, 11]] }, r, 'Barra')).toMatchObject({ weight: 82.5, reps: 8, reason: 'subir' });
     expect(suggest({ date: 'x', sets: [[30, 12]] }, r, 'Mancuernas')).toMatchObject({ weight: 32, reason: 'subir' });
     expect(suggest({ date: 'x', sets: [[160, 12]] }, r, 'Máquina')).toMatchObject({ weight: 165 });
-    expect(suggest({ date: 'x', sets: [[70, 9], [75, 6]] }, r, 'Barra')).toMatchObject({ weight: 75, reps: 8, reason: 'repetir' });
+    expect(suggest({ date: 'x', sets: [[70, 9], [75, 6]] }, r, 'Barra')).toMatchObject({ weight: 75, reps: 7, reason: 'repetir' }); // +1, no +2
     expect(suggest({ date: 'x', sets: [[80, 9]] }, r, 'Barra')).toMatchObject({ weight: 80, reps: 10 });
     expect(suggest(null, r, 'Barra')).toMatchObject({ reason: 'primera' });
     expect(suggest({ date: 'x', sets: [[0, 12]] }, r, 'Peso corporal')).toMatchObject({ weight: 0, reps: 12, reason: 'repetir' });
@@ -57,13 +57,41 @@ describe('nota del entrenamiento', () => {
     expect(r.score).toBeLessThanOrEqual(4);
     expect(r.missing.join(' ')).toMatch(/Te faltó Peck deck/);
     expect(r.missing.join(' ')).toMatch(/hiciste 2 de 3 series/);
-    expect(r.missing.join(' ')).toMatch(/rendido menos que la última vez \(80 → 70 kg\)/);
+    expect(r.missing.join(' ')).toMatch(/Objetivo de Press banca: 82,5 kg × 8 \(llegaste a 70 × 8, menos que la última vez\)/);
     expect(r.missing.join(' ')).toMatch(/Objetivo de Press banca: 82,5 kg × 8/);
   });
   it('más peso con alguna repetición menos también cumple el objetivo', () => {
     const r = computeReview({ plan: [goal(1, 'Press banca', 70, 9)], done: [{ exerciseId: 1, name: 'Press banca', sets: [[75, 8], [75, 7], [60, 10]], records: 0 }], previousBest: prev, averageSets: null });
     expect(r.good.join(' ')).toMatch(/Objetivo cumplido en Press banca/);
     expect(r.missing.join(' ')).not.toMatch(/Objetivo de Press banca/);
+  });
+  it('una serie más pesada por debajo del rango después de otras buenas no es un fallo (36 × 8 y luego 38 × 6)', () => {
+    const inc = (id: number, w: number, reps: number) => ({ ...goal(id, 'Press inclinado', w, reps), range: { low: 8, high: 12 } });
+    const r = computeReview({
+      plan: [inc(5, 34, 8)],
+      done: [{ exerciseId: 5, name: 'Press inclinado', sets: [[36, 8], [38, 6], [38, 5]], records: 0 }],
+      previousBest: new Map([[5, { e1rm: e(34, 7), topWeight: 34 }]]), averageSets: null,
+      allTimeTop: new Map([[5, 36]]),
+    });
+    const bad = r.missing.join(' ');
+    expect(bad).not.toMatch(/Press inclinado/);
+    expect(r.good.join(' ')).toMatch(/Peso máximo de siempre en Press inclinado: 38 kg × 6 \(antes nunca pasaste de 36 kg\)/);
+    expect(r.score).toBeGreaterThanOrEqual(8);
+  });
+  it('más peso que nunca nunca sale como «has rendido menos», aunque salgan pocas repeticiones', () => {
+    const r = computeReview({ plan: null, done: [{ exerciseId: 1, name: 'Press banca', sets: [[85, 3]], records: 0 }], previousBest: prev, averageSets: 3, allTimeTop: new Map([[1, 80]]) });
+    expect(r.missing.join(' ')).not.toMatch(/rendido menos/);
+    expect(r.good.join(' ')).toMatch(/Peso máximo de siempre en Press banca/);
+  });
+  it('si no llegas y has ido a menos, lo dice en una sola línea', () => {
+    const r = computeReview({ plan: [goal(1, 'Press banca', 80, 10)], done: [{ exerciseId: 1, name: 'Press banca', sets: [[80, 6], [80, 5], [80, 5]], records: 0 }], previousBest: prev, averageSets: null, allTimeTop: new Map([[1, 80]]) });
+    expect(r.missing.join(' ')).toMatch(/Objetivo de Press banca: 80 kg × 10 \(llegaste a 80 × 6, menos que la última vez\)/);
+    expect(r.missing).toHaveLength(1); // una sola línea por ejercicio
+  });
+  it('el cansancio cuenta: 38 × 6 después de 36 × 8 vale más que 38 × 6 en fresco', async () => {
+    const { sessionBest } = await import('@/lib/review');
+    expect(sessionBest([[36, 8], [38, 6]])).toBeGreaterThan(sessionBest([[38, 6]]));
+    expect(sessionBest([[20, 10], [100, 3]])).toBe(sessionBest([[100, 3]])); // un calentamiento ligero no cansa
   });
   it('sin rutina: compara con tus series de siempre', () => {
     const r = computeReview({ plan: null, done: [{ exerciseId: 1, name: 'Press banca', sets: [[80, 10], [80, 10]], records: 0 }], previousBest: prev, averageSets: 18 });
