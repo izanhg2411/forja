@@ -98,7 +98,7 @@ export function genderFactor(gender: string | null | undefined, muscle: string) 
   return upper ? 0.8 : 0.875; // «otro» o sin indicar: punto intermedio
 }
 
-export type ExerciseBest = { exerciseId: number; name: string; muscle: string; equipment: string; weight: number; reps: number };
+export type ExerciseBest = { exerciseId: number; name: string; muscle: string; equipment: string; weight: number; reps: number; date?: string };
 
 /** Nivel de una marca: 1 = referencia élite. null si no sirve para medir. */
 export function levelFor(b: ExerciseBest, bodyweight: number, gender: string | null | undefined) {
@@ -113,7 +113,7 @@ export function levelFor(b: ExerciseBest, bodyweight: number, gender: string | n
 export const BODY_MUSCLES = ['Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Antebrazo', 'Core', 'Cuádriceps', 'Femoral', 'Glúteo', 'Aductores', 'Gemelo'] as const;
 export type BodyMuscle = (typeof BODY_MUSCLES)[number];
 
-export type RankOption = { exerciseId: number; name: string; equipment: string; weight: number; reps: number; level: number; rank: Rank; free: boolean };
+export type RankOption = { exerciseId: number; name: string; equipment: string; weight: number; reps: number; level: number; rank: Rank; free: boolean; date?: string };
 export type MuscleRank = {
   muscle: BodyMuscle; level: number | null; rank: Rank | null;
   best: { exerciseId: number; name: string; weight: number; reps: number; e1rm: number } | null;
@@ -135,7 +135,7 @@ export function muscleRanks(bests: ExerciseBest[], bodyweight: number, gender: s
     for (const b of bests) {
       if (b.muscle !== muscle) continue;
       const level = levelFor(b, bodyweight, gender);
-      if (level != null) options.push({ exerciseId: b.exerciseId, name: b.name, equipment: b.equipment, weight: b.weight, reps: b.reps, level, rank: rankFor(level), free: FREE_WEIGHT.has(b.equipment) });
+      if (level != null) options.push({ exerciseId: b.exerciseId, name: b.name, equipment: b.equipment, weight: b.weight, reps: b.reps, level, rank: rankFor(level), free: FREE_WEIGHT.has(b.equipment), date: b.date });
     }
     options.sort((a, b) => b.level - a.level);
     const mine = options.find((o) => o.exerciseId === picks[muscle]);
