@@ -93,7 +93,7 @@ export function NotificationSettings({ isDemo }: { isDemo: boolean }) {
   }
 
   return (
-    <section className="card stack" id="avisos" aria-labelledby="avisos-t" style={{ gap: '0.6rem' }}>
+    <section className="card stack" id="avisos" aria-labelledby="avisos-t" style={{ gap: '0.6rem', scrollMarginTop: '5.5rem' }}>
       <h2 id="avisos-t">🔔 Avisos en el móvil</h2>
       {isDemo ? <p className="muted">Crea una cuenta para recibir avisos.</p>
         : state === 'loading' ? <p className="dim">Cargando…</p>
@@ -103,7 +103,7 @@ export function NotificationSettings({ isDemo }: { isDemo: boolean }) {
               <ol style={{ paddingLeft: '1.2rem', lineHeight: 1.6 }}>
                 <li>En Safari, toca <b>Compartir</b> (el cuadrado con la flecha ↑).</li>
                 <li>Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.</li>
-                <li>Abre IronRivals desde el icono nuevo y vuelve aquí (Cuenta → Avisos).</li>
+                <li>Abre IronRivals desde el icono nuevo y toca la campana 🔔 de arriba.</li>
               </ol>
             </div>
           ) : state === 'unsupported' ? <p className="muted">Este navegador no admite avisos. Prueba con Chrome, Edge, Firefox o Safari actualizados.</p>

@@ -64,7 +64,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             {p.visible ? <Link href={`/u/${p.id}/seguidores`}><b>{p.counts.followers}</b><small>seguidores</small></Link> : <span><b>{p.counts.followers}</b><small>seguidores</small></span>}
             {p.visible ? <Link href={`/u/${p.id}/siguiendo`}><b>{p.counts.following}</b><small>siguiendo</small></Link> : <span><b>{p.counts.following}</b><small>siguiendo</small></span>}
           </div>
-          {p.isMe ? <Link href="/perfil/editar" className="btn btn-sm">Editar perfil</Link>
+          {p.isMe ? <span className="row" style={{ gap: '0.4rem' }}><Link href="/perfil/editar" className="btn btn-sm">Editar perfil</Link><Link href="/cuenta" className="btn btn-sm">⚙️ Cuenta y avisos</Link></span>
             : <span className="row" style={{ gap: '0.4rem' }}>
               {c && <Link href={`/u/${p.id}/comparar`} className="btn btn-sm">⚔️ Comparar</Link>}
               {c && !me.isDemo && p.state === 'following' && <Link href={`/social/retos?con=${p.id}#nuevo`} className="btn btn-sm">🏁 Retar</Link>}
