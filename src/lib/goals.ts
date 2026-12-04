@@ -16,7 +16,7 @@ export function parseReps(reps: string): { low: number; high: number } | null {
 export { increment } from './increment';
 import { increment } from './increment';
 
-export type LastSession = { date: string; sets: [number, number][] };
+export type LastSession = { date: string; sets: [number, number][]; workoutId?: number };
 export type Suggestion = { weight: number; reps: number; reason: 'subir' | 'repetir' | 'primera'; last: { weight: number; reps: number; date: string } | null };
 
 /**
@@ -49,7 +49,7 @@ export async function lastSessions(db: DB, userId: string, exerciseIds: number[]
   for (const r of rows) {
     if (!chosen.has(r.exerciseId)) chosen.set(r.exerciseId, r.workoutId);
     if (chosen.get(r.exerciseId) !== r.workoutId) continue;
-    const s = out.get(r.exerciseId) ?? { date: r.date, sets: [] };
+    const s = out.get(r.exerciseId) ?? { date: r.date, sets: [], workoutId: r.workoutId };
     s.sets.push([r.weight, r.reps]);
     out.set(r.exerciseId, s);
   }

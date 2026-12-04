@@ -25,7 +25,7 @@ export async function gymRanking(db: DB, viewerId: string) {
     .where(and(sql`lower(regexp_replace(trim(${users.gym}), '\\s+', ' ', 'g')) = ${key}`, or(eq(users.isPrivate, false), eq(users.id, viewerId), sql`exists (select 1 from ${follows} where ${follows.followerId} = ${viewerId} and ${follows.followingId} = ${users.id} and ${follows.status} = 'accepted')`)))
     .limit(200);
   const members = await Promise.all(rows.map(async (u) => {
-    const p = await strengthProfile(db, u.id, u.gender, (await currentWeight(db, u.id))?.weightKg ?? null);
+    const p = await strengthProfile(db, u.id, u.gender, (await currentWeight(db, u.id))?.weightKg ?? null, false);
     return { ...u, me: u.id === viewerId, overall: p.overall, ranks: p.ranks };
   }));
   members.sort((a, b) => (b.overall?.level ?? -1) - (a.overall?.level ?? -1));

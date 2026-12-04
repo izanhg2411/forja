@@ -477,3 +477,4 @@ input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
 .input-prefix > .input { padding-left: 2rem; width: 100%; }
 .ok-text { color: var(--good); }
 .handle { color: var(--dim); font-weight: 500; font-size: 0.88em; }
+.rank-pick { display: block; margin-top: 0.3rem; width: 100%; max-width: 26rem; text-overflow: ellipsis; background: var(--card-2); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.5rem; font: inherit; font-size: 0.8rem; }

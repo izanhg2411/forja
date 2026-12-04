@@ -16,7 +16,7 @@ import { exercises, sets, users, workouts } from '@/db/schema';
 import { currentWeight } from './body';
 import { e1rm, E1RM_MAX_REPS, round1 } from './calc';
 import { increment } from './goals';
-import { BODY_MUSCLES, levelFor, RANKS, rankFor, SKIP, type BodyMuscle, type ExerciseBest, type Rank } from './strength';
+import { BODY_MUSCLES, FREE_WEIGHT, levelFor, RANKS, rankFor, SKIP, type BodyMuscle, type ExerciseBest, type Rank } from './strength';
 
 export type CoachSet = { weight: number; reps: number };
 export type CoachSession = { date: string; exerciseId: number; name: string; muscle: string; equipment: string; sets: CoachSet[] };
@@ -94,13 +94,14 @@ export type RankUp = {
   bodyweight: boolean;
 };
 
-export function rankUps(sessions: CoachSession[], bw: number, gender: string | null | undefined, today: string): RankUp[] {
+export function rankUps(sessions: CoachSession[], bw: number, gender: string | null | undefined, today: string, picks: Record<string, number> = {}): RankUp[] {
   const groups = byExercise(sessions);
   const t = toDay(today);
   const out: RankUp[] = [];
   for (const muscle of BODY_MUSCLES) {
-    // el ejercicio que marca el rango de ese músculo
-    let top: { level: number; list: CoachSession[]; best: ExerciseBest; e1: number } | null = null;
+    // el ejercicio que marca el rango de ese músculo: el que elijas tú o, si no, el mejor de peso libre (igual que en «Cuerpo y rangos»)
+    type Cand = { level: number; list: CoachSession[]; best: ExerciseBest; e1: number };
+    const cands: Cand[] = [];
     for (const list of groups.values()) {
       if (list[0].muscle !== muscle) continue;
       let best: ExerciseBest | null = null, bestE = 0;
@@ -110,8 +111,10 @@ export function rankUps(sessions: CoachSession[], bw: number, gender: string | n
       }
       if (!best) continue;
       const level = levelFor(best, bw, gender);
-      if (level != null && level > 0 && (!top || level > top.level)) top = { level, list, best, e1: bestE };
+      if (level != null && level > 0) cands.push({ level, list, best, e1: bestE });
     }
+    cands.sort((a, b) => b.level - a.level);
+    const top = cands.find((c) => c.best.exerciseId === picks[muscle]) ?? cands.find((c) => FREE_WEIGHT.has(c.best.equipment)) ?? cands[0];
     if (!top) continue;
     const from = rankFor(top.level);
     const idx = RANKS.findIndex((r) => r.key === from.key);
@@ -264,8 +267,8 @@ export type CoachReport = {
   sessionsAnalyzed: number;
 };
 
-export function coachReport(sessions: CoachSession[], bw: number, gender: string | null | undefined, today: string): CoachReport {
-  const ups = rankUps(sessions, bw, gender, today);
+export function coachReport(sessions: CoachSession[], bw: number, gender: string | null | undefined, today: string, picks: Record<string, number> = {}): CoachReport {
+  const ups = rankUps(sessions, bw, gender, today, picks);
   const volume = weeklyVolume(sessions, today);
   const pl = plateaus(sessions, bw, today);
   const insights = [...imbalances(volume, ups), ...forgotten(sessions, today)];
@@ -282,7 +285,7 @@ export function coachReport(sessions: CoachSession[], bw: number, gender: string
 // ---------- Carga desde la base de datos ----------
 
 export async function loadCoach(db: DB, userId: string, today: string) {
-  const [u] = await db.select({ gender: users.gender }).from(users).where(eq(users.id, userId)).limit(1);
+  const [u] = await db.select({ gender: users.gender, picks: users.rankPicks }).from(users).where(eq(users.id, userId)).limit(1);
   const w = await currentWeight(db, userId);
   const bw = w?.weightKg ?? (u?.gender === 'mujer' ? 62 : 75);
   const rows = await db.select({
@@ -297,5 +300,5 @@ export async function loadCoach(db: DB, userId: string, today: string) {
     s.sets.push({ weight: r.weight, reps: r.reps });
     map.set(k, s);
   }
-  return { report: coachReport([...map.values()], bw, u?.gender, today), bodyweightKnown: Boolean(w) };
+  return { report: coachReport([...map.values()], bw, u?.gender, today, u?.picks ?? {}), bodyweightKnown: Boolean(w) };
 }

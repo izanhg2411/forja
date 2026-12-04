@@ -113,20 +113,38 @@ export function levelFor(b: ExerciseBest, bodyweight: number, gender: string | n
 export const BODY_MUSCLES = ['Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Antebrazo', 'Core', 'Cuádriceps', 'Femoral', 'Glúteo', 'Aductores', 'Gemelo'] as const;
 export type BodyMuscle = (typeof BODY_MUSCLES)[number];
 
-export type MuscleRank = { muscle: BodyMuscle; level: number | null; rank: Rank | null; best: { name: string; weight: number; reps: number; e1rm: number } | null };
+export type RankOption = { exerciseId: number; name: string; equipment: string; weight: number; reps: number; level: number; rank: Rank; free: boolean };
+export type MuscleRank = {
+  muscle: BodyMuscle; level: number | null; rank: Rank | null;
+  best: { exerciseId: number; name: string; weight: number; reps: number; e1rm: number } | null;
+  chosen: 'auto' | 'yo'; // la marca que lo representa: elegida por la app o por ti
+  options: RankOption[]; // todas tus marcas de ese músculo, de mejor a peor
+};
 
-/** Rango de cada músculo a partir de la mejor serie de cada ejercicio. */
-export function muscleRanks(bests: ExerciseBest[], bodyweight: number, gender: string | null | undefined): MuscleRank[] {
+/**
+ * Peso libre: barra, mancuernas, barra Z, kettlebell y tu propio cuerpo. Es lo que se puede comparar entre gimnasios.
+ * Las máquinas y poleas cambian muchísimo de una marca a otra (65 kg en un contractor no son 65 kg en otro),
+ * así que solo representan un músculo si no tienes ninguna marca de peso libre en él, o si tú lo eliges.
+ */
+export const FREE_WEIGHT = new Set(['Barra', 'Mancuernas', 'Barra Z', 'Kettlebell', 'Peso corporal']);
+
+/** Rango de cada músculo: tu mejor marca de peso libre (o la que elijas tú); sin peso libre, la mejor que haya. */
+export function muscleRanks(bests: ExerciseBest[], bodyweight: number, gender: string | null | undefined, picks: Record<string, number> = {}): MuscleRank[] {
   return BODY_MUSCLES.map((muscle) => {
-    let top: { level: number; b: ExerciseBest } | null = null;
+    const options: RankOption[] = [];
     for (const b of bests) {
       if (b.muscle !== muscle) continue;
       const level = levelFor(b, bodyweight, gender);
-      if (level != null && (!top || level > top.level)) top = { level, b };
+      if (level != null) options.push({ exerciseId: b.exerciseId, name: b.name, equipment: b.equipment, weight: b.weight, reps: b.reps, level, rank: rankFor(level), free: FREE_WEIGHT.has(b.equipment) });
     }
-    return top
-      ? { muscle, level: top.level, rank: rankFor(top.level), best: { name: top.b.name, weight: top.b.weight, reps: top.b.reps, e1rm: e1rm(top.b.equipment === 'Peso corporal' ? bodyweight + top.b.weight : top.b.weight, top.b.reps) } }
-      : { muscle, level: null, rank: null, best: null };
+    options.sort((a, b) => b.level - a.level);
+    const mine = options.find((o) => o.exerciseId === picks[muscle]);
+    const top = mine ?? options.find((o) => o.free) ?? options[0];
+    if (!top) return { muscle, level: null, rank: null, best: null, chosen: 'auto', options };
+    return {
+      muscle, level: top.level, rank: top.rank, chosen: mine ? 'yo' : 'auto', options,
+      best: { exerciseId: top.exerciseId, name: top.name, weight: top.weight, reps: top.reps, e1rm: e1rm(top.equipment === 'Peso corporal' ? bodyweight + top.weight : top.weight, top.reps) },
+    };
   });
 }
 

@@ -113,6 +113,13 @@
       "when": 1796371883408,
       "tag": "0015_usuarios",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796420680288,
+      "tag": "0016_marcas_elegidas",
+      "breakpoints": true
     }
   ]
 }

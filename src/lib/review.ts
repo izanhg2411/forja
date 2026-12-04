@@ -16,6 +16,39 @@ export type ReviewInput = {
   previousBest: Map<number, { e1rm: number; topWeight: number }>; // última sesión de cada ejercicio
   averageSets: number | null; // media de series de sus últimos entrenamientos (sin rutina)
   allTimeTop?: Map<number, number>; // el peso más alto que habías levantado nunca en cada ejercicio (antes de hoy)
+  // orden de los ejercicios: series duras del mismo músculo hechas ANTES de cada ejercicio, hoy y en la sesión con la que se compara
+  orderFatigue?: Map<number, { today: number; last: number }>;
+};
+
+/** Músculos que trabajan juntos: hacerlos antes también cansa (cuenta la mitad). */
+const RELATED: Record<string, string[]> = {
+  Pecho: ['Hombro', 'Tríceps'], Hombro: ['Pecho', 'Tríceps'], Tríceps: ['Pecho', 'Hombro'],
+  Espalda: ['Bíceps', 'Antebrazo'], Bíceps: ['Espalda', 'Antebrazo'], Antebrazo: ['Bíceps', 'Espalda'],
+  Cuádriceps: ['Glúteo', 'Aductores'], Glúteo: ['Cuádriceps', 'Femoral', 'Aductores'], Femoral: ['Glúteo'], Aductores: ['Cuádriceps', 'Glúteo'],
+};
+
+/**
+ * Cuánto cansancio de otros ejercicios llevabas al empezar uno: series duras (3 o más repeticiones) del mismo músculo
+ * hechas antes en ese entrenamiento (1 cada una) y de músculos que ayudan (0,5). Las series van en el orden en que se apuntaron.
+ */
+export function priorFatigue(rows: { exerciseId: number; muscle: string; reps: number }[], exerciseId: number) {
+  const first = rows.findIndex((x) => x.exerciseId === exerciseId);
+  if (first < 0) return 0;
+  const muscle = rows[first].muscle;
+  let n = 0;
+  for (const x of rows.slice(0, first)) {
+    if (x.exerciseId === exerciseId || x.reps < 3) continue;
+    if (x.muscle === muscle) n += 1;
+    else if (RELATED[muscle]?.includes(x.muscle)) n += 0.5;
+  }
+  return n;
+}
+
+/** Ventaja por llegar más cansado que la última vez: un 2,5 % por cada serie dura de más, hasta un 10 %. */
+const orderBonus = (f?: { today: number; last: number }) => 1 + 0.025 * Math.min(4, Math.max(0, (f?.today ?? 0) - (f?.last ?? 0)));
+const tiredText = (d: DoneExercise, f?: { today: number; last: number }) => {
+  const n = Math.round((f?.today ?? 0) * 2) / 2;
+  return `después de ${fmt(n)} ${n === 1 ? 'serie' : 'series'} de ${(d.muscle ?? 'ese músculo').toLowerCase()}${f && f.last === 0 ? ' (la última vez fue lo primero)' : ''}`;
 };
 
 /**
@@ -38,7 +71,7 @@ export function sessionBest(sets: [number, number][]) {
  *  - Progreso (hasta 4): mejor 1RM estimado de cada ejercicio frente a la última vez (igual ≈ 3,2; +2 % o más = 4).
  *  - Objetivos y récords (hasta 2): ejercicios en los que llegas al peso y repeticiones sugeridos, y récords.
  */
-export function computeReview({ plan, done, previousBest, averageSets, allTimeTop }: ReviewInput): WorkoutReview {
+export function computeReview({ plan, done, previousBest, averageSets, allTimeTop, orderFatigue }: ReviewInput): WorkoutReview {
   const good: string[] = [], missing: string[] = [];
   const doneMap = new Map(done.map((d) => [d.exerciseId, d]));
   const totalSets = done.reduce((n, d) => n + d.sets.length, 0);
@@ -89,12 +122,17 @@ export function computeReview({ plan, done, previousBest, averageSets, allTimeTo
     if (d.records > 0) improved.add(d.exerciseId);
     const prev = previousBest.get(d.exerciseId);
     if (!prev || prev.e1rm <= 0) { prog.push(0.75); continue; }
-    const ratio = today / prev.e1rm;
+    const raw = today / prev.e1rm;
+    // si hoy llegabas más cansado que la última vez (otro ejercicio del mismo músculo antes), se compara en igualdad
+    const f = orderFatigue?.get(d.exerciseId), bonus = orderBonus(f);
+    const ratio = raw * bonus;
     // con un peso que no habías movido nunca, el progreso cuenta al menos como «igual o mejor»
     prog.push(Math.max(clamp((ratio - 0.92) / 0.1, 0, 1), weightPR.has(d.exerciseId) ? 0.85 : 0));
     if (ratio >= 1.02) improved.add(d.exerciseId);
-    if (ratio >= 1.02 && topToday > prev.topWeight) good.push(`Has subido en ${d.name}: ${fmt(prev.topWeight)} → ${fmt(topToday)} kg.`);
-    else if (ratio >= 1.02) good.push(`Más repeticiones que la última vez en ${d.name}.`);
+    const hasTarget = (plan ?? []).some((g) => g.exerciseId === d.exerciseId && g.suggestion && g.suggestion.reason !== 'primera');
+    if (raw >= 1.02 && topToday > prev.topWeight) good.push(`Has subido en ${d.name}: ${fmt(prev.topWeight)} → ${fmt(topToday)} kg.`);
+    else if (raw >= 1.02) good.push(`Más repeticiones que la última vez en ${d.name}.`);
+    else if (bonus > 1 && ratio >= 0.98) { if (!hasTarget) good.push(`En ${d.name} has ${ratio >= 1.02 ? 'rendido más que la última vez' : 'mantenido tu nivel'} aunque hoy iba ${tiredText(d, f)}.`); }
     else if (ratio < 0.95 && topToday <= prev.topWeight && !improved.has(d.exerciseId)) {
       weaker.set(d.exerciseId, topToday < prev.topWeight
         ? `En ${d.name} has rendido menos que la última vez (${fmt(prev.topWeight)} → ${fmt(topToday)} kg).`
@@ -115,11 +153,20 @@ export function computeReview({ plan, done, previousBest, averageSets, allTimeTo
     if (!s || s.reason === 'primera' || !d) continue;
     withTarget++;
     // cumplido si alguna serie llega al objetivo o lo supera en 1RM estimado (75 × 8 vale por 70 × 9), contando el cansancio
-    if (d.sets.some(([w, r]) => w >= s.weight && r >= s.reps) || (s.weight > 0 && sessionBest(d.sets) >= e1rm(s.weight, s.reps))) { hits++; objectiveHit.add(g.exerciseId); good.push(`Objetivo cumplido en ${g.name} (${s.weight > 0 ? `${fmt(s.weight)} kg × ` : ''}${s.reps}).`); }
+    const f = orderFatigue?.get(g.exerciseId), bonus = orderBonus(f);
+    const target = `${s.weight > 0 ? `${fmt(s.weight)} kg × ` : ''}${s.reps}`;
+    if (d.sets.some(([w, r]) => w >= s.weight && r >= s.reps) || (s.weight > 0 && sessionBest(d.sets) >= e1rm(s.weight, s.reps))) { hits++; objectiveHit.add(g.exerciseId); good.push(`Objetivo cumplido en ${g.name} (${target}).`); }
+    // el objetivo sale de una sesión en la que este ejercicio iba más descansado: contando eso, ¿llegaste?
+    else if (bonus > 1 && s.weight > 0 && sessionBest(d.sets) * bonus >= e1rm(s.weight, s.reps)) {
+      hits++; objectiveHit.add(g.exerciseId);
+      const best = d.sets.reduce((a, b) => (e1rm(b[0], b[1]) > e1rm(a[0], a[1]) ? b : a));
+      good.push(`Objetivo de ${g.name} cumplido contando el cansancio: ${fmt(best[0])} × ${best[1]} ${tiredText(d, f)} vale por ${target} en fresco.`);
+    }
     else if (weightPR.has(g.exerciseId)) hits += 0.5; // has ido a por más peso del que nunca habías movido: no es un fallo
     else {
       const best = d.sets.reduce((a, b) => (e1rm(b[0], b[1]) > e1rm(a[0], a[1]) ? b : a));
-      objectiveMiss.set(g.exerciseId, `Objetivo de ${g.name}: ${s.weight > 0 ? `${fmt(s.weight)} kg × ` : ''}${s.reps} (llegaste a ${best[0] > 0 ? `${fmt(best[0])} × ` : ''}${best[1]}).`);
+      objectiveMiss.set(g.exerciseId, `Objetivo de ${g.name}: ${target} (llegaste a ${best[0] > 0 ? `${fmt(best[0])} × ` : ''}${best[1]}${bonus > 1 ? `, ${tiredText(d, f)}` : ''}).`);
+      if (bonus > 1) hits += 0.25 * (bonus - 1) / 0.1; // cuanto más cansado ibas, menos cuenta no llegar
     }
     // «demasiado peso» solo si NINGUNA serie llega al mínimo del rango y además no has mejorado:
     // una serie pesada por debajo del rango después de otras dentro del rango es ir a por más, no un error
@@ -178,6 +225,16 @@ export async function finishWorkout(db: DB, userId: string, workoutId: number) {
   const tops = ids.length ? await db.select({ id: sets.exerciseId, top: sql<number>`max(${sets.weight})` }).from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId))
     .where(and(eq(workouts.userId, userId), ne(workouts.id, workoutId), lte(workouts.date, w.date), inArray(sets.exerciseId, ids), gt(sets.reps, 0))).groupBy(sets.exerciseId) : [];
   const allTimeTop = new Map(tops.map((t) => [t.id, Number(t.top)]));
+  // orden: series de cada entrenamiento (hoy y los de la última vez de cada ejercicio) en el orden en que se apuntaron
+  const lastIds = [...new Set([...last.values()].map((x) => x.workoutId!).filter(Boolean))];
+  const ordered = await db.select({ workoutId: sets.workoutId, exerciseId: sets.exerciseId, muscle: exercises.muscle, reps: sets.reps }).from(sets)
+    .innerJoin(exercises, eq(exercises.id, sets.exerciseId)).where(inArray(sets.workoutId, [workoutId, ...lastIds])).orderBy(sets.id);
+  const rowsOf = (wid: number) => ordered.filter((x) => x.workoutId === wid);
+  const todayRows = rowsOf(workoutId);
+  const orderFatigue = new Map(ids.map((id) => {
+    const lw = last.get(id)?.workoutId;
+    return [id, { today: priorFatigue(todayRows, id), last: lw ? priorFatigue(rowsOf(lw), id) : 0 }];
+  }));
   const recent = await db.select({ n: sql<number>`count(${sets.id})::int` }).from(workouts).leftJoin(sets, eq(sets.workoutId, workouts.id))
     .where(and(eq(workouts.userId, userId), ne(workouts.id, workoutId))).groupBy(workouts.id).orderBy(desc(workouts.date)).limit(10);
   const withSets = recent.map((r) => Number(r.n)).filter((n) => n > 0);
@@ -187,6 +244,7 @@ export async function finishWorkout(db: DB, userId: string, workoutId: number) {
     previousBest,
     averageSets: withSets.length ? withSets.reduce((a, b) => a + b, 0) / withSets.length : null,
     allTimeTop,
+    orderFatigue,
   });
   await db.update(workouts).set({ finishedAt: new Date(), score: review.score, review }).where(eq(workouts.id, workoutId));
   return review;

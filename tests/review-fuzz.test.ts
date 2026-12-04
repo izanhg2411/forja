@@ -12,7 +12,7 @@ const RANGES = [{ low: 3, high: 5 }, { low: 5, high: 8 }, { low: 6, high: 10 }, 
 
 function scenario() {
   const n = 1 + Math.floor(rnd() * 5);
-  const plan: Goal[] = [], done = [], previousBest = new Map(), allTimeTop = new Map();
+  const plan: Goal[] = [], done = [], previousBest = new Map(), allTimeTop = new Map(), orderFatigue = new Map();
   const withPlan = rnd() < 0.7;
   for (let id = 1; id <= n; id++) {
     const base = pick([2.5, 10, 20, 36, 60, 80, 140]);
@@ -21,11 +21,12 @@ function scenario() {
     const prevW = base + pick([-5, -2.5, 0, 2.5]), prevR = 1 + Math.floor(rnd() * 12);
     if (rnd() < 0.85) previousBest.set(id, { e1rm: e1rm(prevW, prevR), topWeight: prevW });
     if (rnd() < 0.85) allTimeTop.set(id, Math.max(prevW, base + pick([-2.5, 0, 2.5, 5])));
-    done.push({ exerciseId: id, name: `Ej${id}`, sets, records: rnd() < 0.15 ? 1 : 0 });
+    done.push({ exerciseId: id, name: `Ej${id}`, muscle: pick(['Pecho', 'Espalda', 'Hombro']), sets, records: rnd() < 0.15 ? 1 : 0 });
+    if (rnd() < 0.6) orderFatigue.set(id, { today: Math.floor(rnd() * 8) / 2, last: Math.floor(rnd() * 8) / 2 });
     if (withPlan) plan.push({ exerciseId: id, name: `Ej${id}`, equipment: 'Barra', sets: 3, reps: `${range.low}-${range.high}`, range,
       suggestion: rnd() < 0.8 ? { weight: base + pick([0, 2.5]), reps: range.low + Math.floor(rnd() * 3), reason: 'repetir', last: null } : null, lastBestE1rm: null });
   }
-  return { plan: withPlan ? plan : null, done, previousBest, allTimeTop, averageSets: rnd() < 0.5 ? 10 + Math.floor(rnd() * 10) : null };
+  return { plan: withPlan ? plan : null, done, previousBest, allTimeTop, orderFatigue, averageSets: rnd() < 0.5 ? 10 + Math.floor(rnd() * 10) : null };
 }
 
 describe('la valoración no se contradice (5000 entrenamientos al azar)', () => {
@@ -46,6 +47,15 @@ describe('la valoración no se contradice (5000 entrenamientos al azar)', () => 
         const g = s.plan?.find((x) => x.exerciseId === d.exerciseId);
         if (g?.range && d.sets.some(([, reps]) => reps >= g.range!.low)) expect(r.missing.some((m) => m.includes(d.name) && /ninguna serie/i.test(m))).toBe(false);
       }
+    }
+  });
+
+  it('llegar más cansado a un ejercicio (por el orden) nunca baja la nota', () => {
+    for (let i = 0; i < 3000; i++) {
+      const s = scenario();
+      const id = s.done[0].exerciseId, f = s.orderFatigue.get(id) ?? { today: 0, last: 0 };
+      const more = { ...s, orderFatigue: new Map([...s.orderFatigue, [id, { ...f, today: f.today + 1 + Math.floor(rnd() * 3) }]]) };
+      expect(computeReview(more).score, JSON.stringify(s)).toBeGreaterThanOrEqual(computeReview(s).score);
     }
   });
 

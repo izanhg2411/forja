@@ -113,11 +113,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             </div>
             <div className="body-grid">
               <BodyFigure body={c.body} ranks={c.strength.ranks} />
-              <RankLegend ranks={c.strength.ranks} />
+              <RankLegend ranks={c.strength.ranks} editable={p.isMe} />
             </div>
             {p.isMe && <NextRankUp ups={myUps} today={today} />}
             <p className="dim" style={{ fontSize: '0.8rem' }}>
-              Cada músculo toma el rango de su mejor marca (1RM estimado) respecto al peso corporal{c.body.gender ? ' y al género' : ''}. Es orientativo: las máquinas cambian mucho entre gimnasios.
+              Cada músculo toma el rango de su mejor marca con peso libre (o la que elijas), en 1RM estimado respecto al peso corporal{c.body.gender ? ' y al género' : ''}. Es orientativo: las máquinas cambian mucho entre gimnasios.
               {c.strength.estimatedBodyweight && (p.isMe ? <> Falta tu peso: <Link href="/perfil/editar">añádelo</Link> para que los rangos sean exactos.</> : ' Sin peso corporal, se usa uno aproximado.')}
             </p>
           </section>

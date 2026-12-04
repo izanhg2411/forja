@@ -106,7 +106,7 @@ describe('datos corporales', () => {
 });
 
 describe('rangos de fuerza', () => {
-  const b = (name: string, muscle: string, equipment: string, weight: number, reps: number) => ({ exerciseId: 1, name, muscle, equipment, weight, reps });
+  const b = (name: string, muscle: string, equipment: string, weight: number, reps: number) => ({ exerciseId: name.length, name, muscle, equipment, weight, reps });
   it('escala de rangos', () => {
     expect(rankFor(0.1).label).toBe('Hierro');
     expect(rankFor(0.56).label).toBe('Oro');
@@ -124,7 +124,14 @@ describe('rangos de fuerza', () => {
   it('cada músculo toma su mejor ejercicio; el global necesita 3', () => {
     const r = muscleRanks([b('Press banca', 'Pecho', 'Barra', 60, 8), b('Peck deck en máquina', 'Pecho', 'Máquina', 60, 10)], 80, 'hombre');
     const pecho = r.find((x) => x.muscle === 'Pecho')!;
-    expect(pecho.best!.name).toBe('Peck deck en máquina');
+    // la máquina da más «nivel», pero manda el peso libre: las máquinas no se pueden comparar entre gimnasios
+    expect(pecho.best!.name).toBe('Press banca');
+    expect(pecho.options.map((o) => o.name)).toEqual(['Peck deck en máquina', 'Press banca']);
+    // tú eliges la que te representa
+    const elegido = muscleRanks([b('Press banca', 'Pecho', 'Barra', 60, 8), b('Peck deck en máquina', 'Pecho', 'Máquina', 60, 10)], 80, 'hombre', { Pecho: 'Peck deck en máquina'.length });
+    expect(elegido.find((x) => x.muscle === 'Pecho')).toMatchObject({ chosen: 'yo', best: { name: 'Peck deck en máquina' } });
+    // sin peso libre, la mejor máquina
+    expect(muscleRanks([b('Gemelo en máquina de pie', 'Gemelo', 'Máquina', 160, 12)], 80, 'hombre').find((x) => x.muscle === 'Gemelo')!.best!.name).toBe('Gemelo en máquina de pie');
     expect(r.find((x) => x.muscle === 'Femoral')!.rank).toBeNull();
     expect(overallRank(r)).toBeNull();
   });
