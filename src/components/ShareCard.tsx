@@ -45,7 +45,7 @@ function draw(review: WorkoutReview, title: string, date: string, streak: number
     text(`${next.exercise}: ${kg(next.weight)} kg × ${next.reps}`, 1570, 40, '#f1efe9', 600);
     if (next.eta) text(`📅 hacia el ${day(next.eta)}`, 1635, 42, '#ffd23f', 700);
   }
-  text('GYMRISE · ¿y tú qué rango tienes?', 1800, 40, '#9aa0aa', 700);
+  text('IRONRIVALS · ¿y tú qué rango tienes?', 1800, 40, '#9aa0aa', 700);
   return new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), 'image/png'));
 }
 

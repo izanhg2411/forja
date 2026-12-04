@@ -408,7 +408,7 @@ input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
 .help-opt { justify-content: flex-start; gap: 0.7rem; text-align: left; font-size: 1.2rem; }
 .help-opt span { display: grid; font-size: 0.95rem; }
 .help-opt small { color: var(--dim); font-weight: 500; font-size: 0.8rem; overflow-wrap: anywhere; }
-/* GymRise Wrapped */
+/* IronRivals Wrapped */
 .wrapped { display: grid; gap: 0.9rem; }
 @media (min-width: 761px) { .wrapped { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wr-slide { display: grid; align-content: center; justify-items: center; text-align: center; gap: 0.3rem; min-height: 15rem; padding: 1.6rem 1.2rem; border-radius: 22px; border: 1px solid var(--line); animation: pop 0.5s ease both; }

@@ -7,7 +7,7 @@ export default function NotFound() {
       <Logo className="logo-mark" />
       <h1>No encontrado</h1>
       <p>Esta página no existe o no es tuya.</p>
-      <Link href="/entrenar" className="btn btn-primary">Volver a GymRise</Link>
+      <Link href="/entrenar" className="btn btn-primary">Volver a IronRivals</Link>
     </main>
   );
 }

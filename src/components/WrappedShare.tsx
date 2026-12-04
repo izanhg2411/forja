@@ -21,7 +21,7 @@ function draw(w: Wrapped) {
   };
   const box = (y: number, h: number, color: string) => { g.fillStyle = color; g.beginPath(); g.roundRect(80, y, W - 160, h, 44); g.fill(); };
 
-  text('GYMRISE WRAPPED', 170, 54, '#ff8a3d', 900);
+  text('IRONRIVALS WRAPPED', 170, 54, '#ff8a3d', 900);
   text(w.period.label.toUpperCase(), 250, 76);
   text(w.name, 320, 44, '#9aa0aa', 600);
 
@@ -48,8 +48,8 @@ function draw(w: Wrapped) {
     text(`en ${w.improvement.exercise}, donde más he mejorado`, y + 165, 36, '#c9ccd2', 600);
     y += 250;
   }
-  if (w.percentile != null && y < 1700) text(`Más que el ${w.percentile}% de GymRise 💪`, y + 60, 46, '#f1efe9', 700);
-  text('¿Y tú cuánto levantas? · GYMRISE', 1830, 38, '#9aa0aa', 700);
+  if (w.percentile != null && y < 1700) text(`Más que el ${w.percentile}% de IronRivals 💪`, y + 60, 46, '#f1efe9', 700);
+  text('¿Y tú cuánto levantas? · IRONRIVALS', 1830, 38, '#9aa0aa', 700);
   return new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), 'image/png'));
 }
 
@@ -59,7 +59,7 @@ export function WrappedShare({ w }: { w: Wrapped }) {
     setBusy(true); setError('');
     try {
       await document.fonts.ready;
-      const file = new File([await draw(w)], `gymrise-${w.period.key}.png`, { type: 'image/png' });
+      const file = new File([await draw(w)], `ironrivals-${w.period.key}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] }).catch(() => {});
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); URL.revokeObjectURL(a.href); }
     } catch { setError('No se pudo crear la imagen.'); }

@@ -29,7 +29,7 @@ export default async function WrappedPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack" style={{ gap: '1.2rem' }}>
       <div>
-        <p className="eyebrow">GymRise Wrapped</p>
+        <p className="eyebrow">IronRivals Wrapped</p>
         <h1>Tu resumen {of}</h1>
       </div>
       <nav className="row chips-scroll" style={{ gap: '0.35rem' }} aria-label="Periodo">
@@ -53,7 +53,7 @@ export default async function WrappedPage({ searchParams }: { searchParams: Prom
               <span className="wr-k">Has levantado en total</span>
               <b className="wr-big num">{n(w.volume)} kg</b>
               <span className="wr-eq">{w.equivalence.emoji} Eso son <b>{n(w.equivalence.n)} {w.equivalence.label}</b></span>
-              {w.percentile != null && <span className="wr-sub">Más que el <b>{w.percentile}%</b> de la gente de GymRise</span>}
+              {w.percentile != null && <span className="wr-sub">Más que el <b>{w.percentile}%</b> de la gente de IronRivals</span>}
             </section>
 
             {w.prs > 0 && (

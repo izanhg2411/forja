@@ -58,7 +58,7 @@ export function RoutinePicker({ library, community, level, hasRoutine }: { libra
               <div className="row" style={{ gap: '0.6rem', flexWrap: 'nowrap' }}>
                 <Avatar id={c.ownerId} className="avatar-sm" size={38} />
                 <span style={{ minWidth: 0 }}><b>{c.name}</b><br /><span className="dim" style={{ fontSize: '0.85rem' }}>
-                  {c.creator ? `De ${c.ownerName}, creador de GymRise · ` : ''}{people(c.users)} · {c.days.length} días</span></span>
+                  {c.creator ? `De ${c.ownerName}, creador de IronRivals · ` : ''}{people(c.users)} · {c.days.length} días</span></span>
               </div>
               <div className="row" style={{ gap: '0.4rem' }}>
                 <button type="button" className="btn btn-sm" onClick={() => setOpen(open === c.ownerId ? null : c.ownerId)}>{open === c.ownerId ? 'Ocultar' : '👀 Ver rutina'}</button>

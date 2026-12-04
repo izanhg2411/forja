@@ -28,7 +28,7 @@ export default async function Home() {
             <p className="eyebrow">Rangos de fuerza · gratis · en español</p>
             <h1 className={styles.title}>Apunta la serie.<br /><span>Mira cómo subes.</span></h1>
             <p className={styles.lead}>
-              Cada músculo tiene su rango, de Hierro a Élite. GymRise te dice <strong>qué serie exacta te sube de rango
+              Cada músculo tiene su rango, de Hierro a Élite. IronRivals te dice <strong>qué serie exacta te sube de rango
               y qué día lo vas a conseguir</strong>, y te compara con la gente de tu gimnasio. Gratis de verdad, sin anuncios.
             </p>
             <div className="row" style={{ marginTop: '1.6rem', alignItems: 'flex-start' }}>
@@ -82,7 +82,7 @@ export default async function Home() {
       </main>
 
       <footer className="container dim" style={{ padding: '2.5rem 0', fontSize: '0.88rem' }}>
-        © GymRise · <Link href="/contacto">Contacto</Link> · <Link href="/privacidad">Privacidad</Link>
+        © IronRivals · <Link href="/contacto">Contacto</Link> · <Link href="/privacidad">Privacidad</Link>
       </footer>
     </div>
   );

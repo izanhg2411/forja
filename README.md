@@ -1,10 +1,10 @@
-# GymRise
+# IronRivals
 
 *(antes «Forja»)*
 
 **Registro de entrenamientos de fuerza con rangos, rachas y social.** Apunta cada serie en segundos, detecta tus récords automáticamente y mira tu progreso en cada ejercicio.
 
-**Pruébala:** https://forja-theta-coral.vercel.app (botón «Probar la demo», sin registrarse)
+**Pruébala:** https://ironrivals.app (botón «Probar la demo», sin registrarse)
 
 Proyecto de portfolio de Izan (2.º de DAW). Aplicación web completa: interfaz, API REST, base de datos PostgreSQL, autenticación propia y pruebas automáticas.
 

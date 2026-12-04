@@ -4,7 +4,7 @@ import { useState } from 'react';
 const TOPICS = { duda: '❓ Duda', problema: '🐞 Problema o error', sugerencia: '💡 Sugerencia', otro: '✉️ Otro' } as const;
 type Topic = keyof typeof TOPICS;
 
-/** Formulario para escribir al creador de GymRise. Llega a su panel de admin. */
+/** Formulario para escribir al creador de IronRivals. Llega a su panel de admin. */
 export function ContactForm({ name = '', email = '' }: { name?: string; email?: string }) {
   const [f, setF] = useState({ name, email, topic: 'duda' as Topic, body: '', web: '' });
   const [busy, setBusy] = useState(false), [sent, setSent] = useState(false), [error, setError] = useState('');
