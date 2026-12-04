@@ -2,7 +2,7 @@
 import { Avatar } from './Avatar';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Brand, Logo } from './icons';
+import { IconBell, IconChart, IconFriends, IconHistory, IconList, IconLogout, IconRoutine, IconShield, IconTrain, Brand, Logo } from './icons';
 
 const LINKS = [
   { href: '/entrenar', label: 'Entrenar', Icon: IconTrain },
@@ -46,6 +46,7 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today, admi
               <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
             </Link>
             {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-sm">Admin</span>{adminUnread > 0 && <span className="nav-badge" aria-label={`${adminUnread} mensajes sin leer`}>{adminUnread}</span>}</Link>}
+            <Link href="/cuenta#avisos" className="btn btn-ghost btn-icon" aria-label="Avisos y mi cuenta" title="Avisos y mi cuenta" aria-current={active('/cuenta') ? 'page' : undefined}><IconBell /></Link>
             <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><Avatar id={userId} className="avatar-sm" size={36} /></Link>
             <button className="btn btn-ghost btn-icon" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
