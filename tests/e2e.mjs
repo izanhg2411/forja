@@ -10,7 +10,7 @@ const DIR = './.pglite-test';
 rmSync(DIR, { recursive: true, force: true });
 // si el puerto ya está ocupado, la prueba iría contra otro servidor: mejor parar
 if (await fetch(B).then(() => true, () => false)) { console.error(`El puerto ${PORT} ya está en uso.`); process.exit(1); }
-const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR, E2E_ADMIN_EMAIL: 'admin-e2e@test.es' }, stdio: 'ignore', detached: true });
+const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env: { ...process.env, PGLITE_DIR: DIR, E2E_ADMIN_EMAIL: 'admin-e2e@test.es', MAIL_OUTBOX: '1' }, stdio: 'ignore', detached: true });
 let browser, page;
 // registro inicial (género, nacimiento, altura, peso y privacidad)
 async function onboard(p, { privada = false } = {}) {
@@ -297,8 +297,24 @@ try {
   await ctxA.close();
   await ctx2.close(); await ctx3.close();
 
+  // en el móvil, cerrar sesión está en Mi cuenta (la cabecera solo deja lo esencial)
+  ok(!(await page.locator('.app-header').getByRole('button', { name: 'Cerrar sesión' }).isVisible()), 'móvil: la cabecera no lleva cerrar sesión');
+  await page.goto(B + '/cuenta');
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.waitForURL(B + '/');
+  // he olvidado mi contraseña
+  await page.goto(B + '/entrar');
+  ok(await page.getByRole('link', { name: '¿Has olvidado tu contraseña?' }).isVisible(), 'entrar: enlace para recuperar la contraseña');
+  await page.goto(B + '/recuperar');
+  await page.waitForLoadState('networkidle');
+  await page.fill('#email', 'nadie-existe@test.es');
+  await page.getByRole('button', { name: 'Mandarme el enlace' }).click();
+  await page.getByText(/Si hay una cuenta con ese correo/).waitFor();
+  ok(await page.getByText(/Si hay una cuenta con ese correo/).isVisible(), 'recuperar contraseña: responde igual exista o no la cuenta');
+  ok((await page.goto(B + '/verificar?token=malo')).ok() && await page.getByText('Enlace no válido').isVisible(), 'un enlace de confirmación falso no vale');
+  await page.goto(B + '/terminos');
+  ok(await page.getByRole('heading', { name: 'Condiciones de uso' }).isVisible(), 'página de condiciones de uso');
+  await page.goto(B + '/');
   await page.getByRole('button', { name: 'Probar la demo' }).click();
   await page.waitForURL('**/entrenar');
   ok(await page.getByText('Estás en una cuenta de demostración').isVisible(), 'la demo entra con datos de ejemplo');

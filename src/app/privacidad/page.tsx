@@ -19,6 +19,7 @@ export default function PrivacyPage() {
           <li>Las <strong>publicaciones</strong> que subes (fotos, vídeos y texto), tus comentarios, «me gusta», notas y reportes, y a quién has bloqueado.</li>
           <li>Si escribes por el <strong>formulario de contacto</strong>: tu nombre, tu correo y tu mensaje, solo para responderte.</li>
           <li>Si activas los <strong>avisos</strong>: la dirección de avisos que da tu navegador (Apple, Google o Mozilla los entregan) y qué tipos de aviso quieres. El texto de cada aviso solo dice cosas como «Ana te ha retado». Puedes desactivarlos cuando quieras en Mi cuenta.</li>
+          <li>Si confirmas tu correo o pides cambiar la contraseña: un enlace de un solo uso que caduca (se guarda cifrado).</li>
           <li>Una <strong>cookie de sesión</strong> técnica para mantenerte conectado. No hay cookies de publicidad ni de seguimiento.</li>
         </ul>
         <h2>Para qué y quién los ve</h2>
@@ -28,7 +29,7 @@ export default function PrivacyPage() {
         <p>Los datos solo se usan para que la app funcione. No se venden ni se comparten con nadie. El administrador de la app puede ver la lista de usuarios (nombre, correo y fecha de registro) y sus entrenamientos, para mantener el servicio y ver cómo se usa.</p>
         <p><strong>Administración:</strong> para dar soporte o moderar (por ejemplo, corregir una rutina o un entrenamiento, o retirar contenido inapropiado), el administrador puede entrar en una cuenta o borrarla. Solo lo hace cuando hace falta.</p>
         <h2>Dónde se guardan</h2>
-        <p>La app se aloja en Vercel la base de datos en Neon (PostgreSQL) y las fotos y vídeos de las publicaciones en Vercel Blob, servicios que actúan como proveedores de infraestructura.</p>
+        <p>La app se aloja en Vercel, la base de datos en Neon (PostgreSQL) y las fotos y vídeos de las publicaciones en Vercel Blob. Los correos de la cuenta (bienvenida, confirmar correo y cambiar contraseña) se envían con Resend. Todos actúan como proveedores de infraestructura. No se mandan correos de publicidad.</p>
         <h2>Tus derechos</h2>
         <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong>. Para cualquier otra petición, escribe a través del <Link href="/contacto">formulario de contacto</Link>.</p>
         <p className="dim">Las cuentas de demostración se borran automáticamente a las 24 horas.</p>

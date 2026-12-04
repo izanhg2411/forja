@@ -82,7 +82,7 @@ export default async function Home() {
       </main>
 
       <footer className="container dim" style={{ padding: '2.5rem 0', fontSize: '0.88rem' }}>
-        © IronRivals · <Link href="/contacto">Contacto</Link> · <Link href="/privacidad">Privacidad</Link>
+        © IronRivals · <Link href="/contacto">Contacto</Link> · <Link href="/privacidad">Privacidad</Link> · <Link href="/terminos">Condiciones</Link>
       </footer>
     </div>
   );

@@ -1,9 +1,11 @@
 import { eq, sql } from 'drizzle-orm';
+import { after } from 'next/server';
 import { getDb } from '@/db';
 import { users } from '@/db/schema';
 import { errorResponse, json, sameOrigin } from '@/lib/api';
 import { hashPassword, startSession } from '@/lib/auth';
 import { registerSchema } from '@/lib/validation';
+import { sendWelcome } from '@/lib/account-mail';
 
 export async function POST(req: Request) {
   try {
@@ -18,6 +20,8 @@ export async function POST(req: Request) {
       isAdmin: Boolean(process.env.E2E_ADMIN_EMAIL) && input.email === process.env.E2E_ADMIN_EMAIL!.toLowerCase(),
     }).returning({ id: users.id });
     await startSession(user.id);
+    // correo de bienvenida con el enlace para confirmar el correo (después de responder)
+    after(() => sendWelcome(db, { id: user.id, name: input.name, email: input.email }).catch((e) => console.error('bienvenida', e)));
     return json({ ok: true }, 201);
   } catch (e) {
     return errorResponse(e);

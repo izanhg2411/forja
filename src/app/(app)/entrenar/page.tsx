@@ -22,12 +22,17 @@ import { goalsFor, goalText } from '@/lib/goals';
 import { userStreak } from '@/lib/social';
 import { StreakBadge, streakMessage } from '@/components/StreakBadge';
 import { PushPrompt } from '@/components/PushPrompt';
+import { VerifyEmailCard } from '@/components/VerifyEmailCard';
+import { users } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { mailEnabled } from '@/lib/mail';
 
 export const metadata: Metadata = { title: 'Entrenar' };
 
 export default async function TrainPage() {
   const user = (await getUser())!;
   const db = await getDb();
+  const needsVerify = !user.isDemo && mailEnabled() && !(await db.select({ v: users.emailVerifiedAt }).from(users).where(eq(users.id, user.id)))[0]?.v;
   const today = todayMadrid();
   const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
   // resumen: la primera semana de cada mes, el del mes pasado; del 15 de diciembre en adelante, el del año
@@ -101,6 +106,7 @@ export default async function TrainPage() {
           <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
         </Link>
       )}
+      {needsVerify && <VerifyEmailCard email={user.email} />}
       {!user.isDemo && <PushPrompt />}
       {/* las subidas ya salen en «Tu próxima subida»: aquí solo otros avisos (estancamientos…) */}
       {coach.report.headline?.tone === 'warn' && coach.report.sessionsAnalyzed >= 3 && (
