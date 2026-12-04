@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import type { DB } from '@/db';
 import { blocks, follows, routineDays, routineItems, routines, sets, users, workouts } from '@/db/schema';
 import { HttpError } from './data';
@@ -140,11 +140,11 @@ export async function pendingCount(db: DB, me: string) {
   return Number(r.n);
 }
 
-type Person = { id: string; name: string; isPrivate: boolean; lastActiveAt: Date | null };
+type Person = { id: string; name: string; username: string | null; isPrivate: boolean; lastActiveAt: Date | null };
 
 async function people(db: DB, ids: string[]): Promise<Map<string, Person>> {
   if (!ids.length) return new Map();
-  const rows = await db.select({ id: users.id, name: users.name, isPrivate: users.isPrivate, lastActiveAt: users.lastActiveAt }).from(users).where(inArray(users.id, ids));
+  const rows = await db.select({ id: users.id, name: users.name, username: users.username, isPrivate: users.isPrivate, lastActiveAt: users.lastActiveAt }).from(users).where(inArray(users.id, ids));
   return new Map(rows.map((r) => [r.id, r]));
 }
 
@@ -158,21 +158,21 @@ export async function followList(db: DB, userId: string, kind: 'followers' | 'fo
   const mine = ids.length ? await db.select().from(follows).where(and(eq(follows.followerId, me), inArray(follows.followingId, ids))) : [];
   return ids.map((id) => {
     const m = mine.find((f) => f.followingId === id);
-    return { id, name: ppl.get(id)?.name ?? '?', state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
+    return { id, name: ppl.get(id)?.name ?? '?', username: ppl.get(id)?.username ?? null, state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
   });
 }
 
-/** Busca por nombre (nunca por correo). No salen cuentas demo ni tú. */
+/** Busca por nombre o @usuario (nunca por correo). No salen cuentas demo ni tú. */
 export async function searchUsers(db: DB, me: string, q: string) {
-  const term = q.trim().replace(/[%_\\]/g, '');
+  const term = q.trim().replace(/^@/, '').replace(/[%_\\]/g, '');
   if (term.length < 2) return [];
-  const rows = await db.select({ id: users.id, name: users.name, isPrivate: users.isPrivate }).from(users)
-    .where(and(ilike(users.name, `%${term}%`), eq(users.isDemo, false), ne(users.id, me)))
+  const rows = await db.select({ id: users.id, name: users.name, username: users.username, isPrivate: users.isPrivate }).from(users)
+    .where(and(or(ilike(users.name, `%${term}%`), ilike(users.username, `%${term}%`)), eq(users.isDemo, false), ne(users.id, me)))
     .orderBy(users.name).limit(20);
   const mine = rows.length ? await db.select().from(follows).where(and(eq(follows.followerId, me), inArray(follows.followingId, rows.map((r) => r.id)))) : [];
   return rows.map((r) => {
     const m = mine.find((f) => f.followingId === r.id);
-    return { id: r.id, name: r.name, isPrivate: r.isPrivate, state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
+    return { id: r.id, name: r.name, username: r.username, isPrivate: r.isPrivate, state: (m ? (m.status === 'accepted' ? 'following' : 'pending') : 'none') as FollowState };
   });
 }
 
@@ -189,18 +189,18 @@ export async function socialOverview(db: DB, me: string, today: string, now = ne
   const lastMap = new Map(last.map((l) => [l.userId, l.date]));
   const following = followingIds.map((id) => {
     const p = ppl.get(id)!;
-    return { id, name: p.name, online: isOnline(p.lastActiveAt, now), lastSeen: lastSeenText(p.lastActiveAt, now), streak: streaks.get(id)!, lastWorkout: lastMap.get(id) ?? null };
+    return { id, name: p.name, username: p.username, online: isOnline(p.lastActiveAt, now), lastSeen: lastSeenText(p.lastActiveAt, now), streak: streaks.get(id)!, lastWorkout: lastMap.get(id) ?? null };
   }).sort((a, b) => Number(b.online) - Number(a.online) || b.streak.current - a.streak.current || a.name.localeCompare(b.name, 'es'));
   return {
     following,
-    requests: inc.map((f) => ({ id: f.followerId, name: ppl.get(f.followerId)?.name ?? '?' })),
-    sent: pendingIds.map((id) => ({ id, name: ppl.get(id)?.name ?? '?' })),
+    requests: inc.map((f) => ({ id: f.followerId, name: ppl.get(f.followerId)?.name ?? '?', username: ppl.get(f.followerId)?.username ?? null })),
+    sent: pendingIds.map((id) => ({ id, name: ppl.get(id)?.name ?? '?', username: ppl.get(id)?.username ?? null })),
   };
 }
 
 export async function publicProfile(db: DB, id: string) {
   const [u] = await db.select({
-    id: users.id, name: users.name, lastActiveAt: users.lastActiveAt, createdAt: users.createdAt, isDemo: users.isDemo,
+    id: users.id, name: users.name, username: users.username, lastActiveAt: users.lastActiveAt, createdAt: users.createdAt, isDemo: users.isDemo,
     isPrivate: users.isPrivate, showBodyStats: users.showBodyStats, gender: users.gender, birthDate: users.birthDate, heightCm: users.heightCm, gym: users.gym, avatar: users.avatar, instagram: users.instagram, tiktok: users.tiktok,
   }).from(users).where(eq(users.id, id)).limit(1);
   return u ?? null;

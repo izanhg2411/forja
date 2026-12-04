@@ -3,8 +3,15 @@ import { EQUIPMENT, MUSCLES } from '@/db/schema';
 
 const email = z.string().trim().toLowerCase().email('Escribe un correo válido').max(200);
 
+/** @usuario: 3 a 20 caracteres, letras sin tildes, números, punto y guion bajo. Se guarda en minúsculas. */
+export const username = z.string().trim().transform((u) => u.replace(/^@/, '').toLowerCase())
+  .pipe(z.string().min(3, 'El nombre de usuario necesita al menos 3 caracteres').max(20, 'El nombre de usuario puede tener como mucho 20 caracteres')
+    .regex(/^[a-z0-9._]+$/, 'En el nombre de usuario solo valen letras sin tildes, números, punto y guion bajo')
+    .refine((u) => !/^\.|\.$|\.\./.test(u), 'El nombre de usuario no puede empezar ni acabar en punto'));
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, 'El nombre necesita al menos 2 letras').max(60),
+  username,
   email,
   password: z.string().min(8, 'La contraseña necesita al menos 8 caracteres').max(200),
 });
@@ -68,6 +75,7 @@ export const weightSchema = z.object({
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'El nombre necesita al menos 2 letras').max(60).optional(),
+  username: username.optional(),
   gender: z.enum(['hombre', 'mujer', 'otro']).nullable().optional(),
   birthDate: isoDate.nullable().optional().refine((d) => {
     if (!d) return true;

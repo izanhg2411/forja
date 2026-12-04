@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DemoButton } from './DemoButton';
 import { Brand, Logo } from './icons';
+import { UsernameField } from './UsernameField';
 
 export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
   const router = useRouter();
@@ -11,6 +12,7 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
+  const [user, setUser] = useState('');
   const isLogin = mode === 'entrar';
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -42,6 +44,7 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
               <input className="input" id="name" name="name" autoComplete="given-name" required minLength={2} maxLength={60} />
             </div>
           )}
+          {!isLogin && <UsernameField value={user} onChange={setUser} />}
           <div className="field">
             <label htmlFor="email">Correo</label>
             <input className="input" id="email" name="email" type="email" autoComplete="email" required />

@@ -39,7 +39,9 @@ try {
   ok(page.url().includes('/entrar?next=%2Fprogreso'), 'sin sesión redirige a entrar');
 
   await page.goto(B + '/registro');
+  const handle = `prueba${Date.now() % 1000000}`;
   await page.fill('#name', 'Prueba');
+  await page.fill('#username', handle);
   await page.fill('#email', `e2e${Date.now()}@test.es`);
   await page.fill('#password', 'corta');
   await page.click('button:has-text("Crear cuenta")');
@@ -181,15 +183,21 @@ try {
   const p2 = await ctx2.newPage();
   await p2.goto(B + '/registro');
   await p2.fill('#name', 'Amiga');
+  await p2.fill('#username', handle.toUpperCase());
+  await p2.getByText('Ese nombre de usuario ya existe').waitFor();
+  ok(true, 'avisa de que el nombre de usuario ya existe mientras se escribe');
+  await p2.fill('#username', `amiga${Date.now() % 1000000}`);
+  await p2.getByText(/está libre/).waitFor();
   await p2.fill('#email', `amiga${Date.now()}@test.es`);
   await p2.fill('#password', 'contraseña-larga');
   await p2.click('button:has-text("Crear cuenta")');
   await onboard(p2);
   await p2.goto(B + '/social');
-  await p2.fill('#buscar', 'Prueba');
+  await p2.fill('#buscar', '@' + handle);
+  await p2.getByText('@' + handle).waitFor();
   await p2.getByRole('button', { name: 'Seguir' }).first().click();
   await p2.getByText('Solicitud enviada').first().waitFor();
-  ok(true, 'busca por nombre y pide seguir a una cuenta privada');
+  ok(true, 'busca por @usuario y pide seguir a una cuenta privada');
   await p2.goto(myProfile);
   ok(await p2.getByText('Esta cuenta es privada.').isVisible(), 'sin aceptar, la cuenta privada no enseña su contenido');
 
@@ -256,6 +264,7 @@ try {
   const p3 = await ctx3.newPage();
   await p3.goto(B + '/registro');
   await p3.fill('#name', 'Extraño');
+  await p3.fill('#username', `x${Date.now() % 1000000}`);
   await p3.fill('#email', `x${Date.now()}@test.es`);
   await p3.fill('#password', 'contraseña-larga');
   await p3.click('button:has-text("Crear cuenta")');
@@ -284,6 +293,7 @@ try {
   const pa = await ctxA.newPage();
   await pa.goto(B + '/registro');
   await pa.fill('#name', 'Admin');
+  await pa.fill('#username', 'admin_e2e');
   await pa.fill('#email', 'admin-e2e@test.es');
   await pa.fill('#password', 'contraseña-larga');
   await pa.click('button:has-text("Crear cuenta")');

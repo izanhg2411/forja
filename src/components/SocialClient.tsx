@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react';
 import type { Streak } from '@/lib/streak';
 import { OnlineDot, StreakBadge } from './StreakBadge';
 
-type Following = { id: string; name: string; online: boolean; lastSeen: string; streak: Streak; streakText: string };
-type Person = { id: string; name: string };
-type Result = { id: string; name: string; isPrivate: boolean; state: 'none' | 'pending' | 'following' };
+type Following = { id: string; name: string; username?: string | null; online: boolean; lastSeen: string; streak: Streak; streakText: string };
+type Person = { id: string; name: string; username?: string | null };
+type Result = { id: string; name: string; username?: string | null; isPrivate: boolean; state: 'none' | 'pending' | 'following' };
 
 export function SocialClient({ initial }: { initial: { following: Following[]; requests: Person[]; sent: Person[] } }) {
   const router = useRouter();
@@ -45,7 +45,7 @@ export function SocialClient({ initial }: { initial: { following: Following[]; r
               <li key={r.id} className="row between" style={{ borderTop: '1px solid var(--line)', padding: '0.5rem 0', flexWrap: 'nowrap' }}>
                 <Link href={`/u/${r.id}`} className="row" style={{ gap: '0.6rem', flexWrap: 'nowrap', minWidth: 0, textDecoration: 'none' }}>
                   <Avatar id={r.id} />
-                  <span>{r.name} {r.isPrivate && <span title="Cuenta privada">🔒</span>}</span>
+                  <span>{r.name}{r.username && <span className="handle"> @{r.username}</span>} {r.isPrivate && <span title="Cuenta privada">🔒</span>}</span>
                 </Link>
                 {r.state === 'none' && <button className="btn btn-sm btn-primary" onClick={() => act(r.id, 'follow')}>Seguir</button>}
                 {r.state === 'pending' && <button className="btn btn-sm" onClick={() => act(r.id, 'unfollow')}>Solicitud enviada</button>}
@@ -62,7 +62,7 @@ export function SocialClient({ initial }: { initial: { following: Following[]; r
           <h2 style={{ fontSize: '1.1rem' }}>Quieren seguirte <span className="badge">{initial.requests.length}</span></h2>
           {initial.requests.map((p) => (
             <div key={p.id} className="row between">
-              <Link href={`/u/${p.id}`}><strong>{p.name}</strong></Link>
+              <Link href={`/u/${p.id}`}><strong>{p.name}</strong>{p.username && <span className="handle"> @{p.username}</span>}</Link>
               <span className="row" style={{ gap: '0.4rem' }}>
                 <button className="btn btn-sm btn-primary" onClick={() => act(p.id, 'accept')}>Aceptar</button>
                 <button className="btn btn-sm btn-ghost" onClick={() => act(p.id, 'reject')}>Rechazar</button>
@@ -83,7 +83,7 @@ export function SocialClient({ initial }: { initial: { following: Following[]; r
                 <Link href={`/u/${f.id}`} className="card friend-item">
                   <Avatar id={f.id} />
                   <span style={{ minWidth: 0 }}>
-                    <strong>{f.name}</strong>
+                    <strong>{f.name}</strong>{f.username && <span className="handle"> @{f.username}</span>}
                     <span style={{ display: 'block' }}><OnlineDot online={f.online} label={f.lastSeen} /></span>
                     <span className="dim" style={{ display: 'block', fontSize: '0.82rem' }}>{f.streakText}</span>
                   </span>

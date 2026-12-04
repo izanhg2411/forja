@@ -75,7 +75,7 @@ describe('seguir', () => {
 
   it('busca por nombre con estado y candado', async () => {
     const r = await searchUsers(db, carla, 'be');
-    expect(r).toEqual([{ id: beto, name: 'Beto', isPrivate: true, state: 'none' }]);
+    expect(r).toEqual([{ id: beto, name: 'Beto', username: null, isPrivate: true, state: 'none' }]);
     expect(await searchUsers(db, carla, 'demo')).toEqual([]);
     const o = await socialOverview(db, ana, today);
     expect(o.following.map((f) => f.name)).toEqual(['Beto']);

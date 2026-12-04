@@ -7,6 +7,7 @@ import {
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
+  username: text('username'), // @usuario: único (sin distinguir mayúsculas), para distinguir a gente con el mismo nombre
   email: text('email').notNull(),
   passwordHash: text('password_hash').notNull(),
   isDemo: boolean('is_demo').notNull().default(false),
@@ -25,7 +26,7 @@ export const users = pgTable('users', {
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);
+}, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`), uniqueIndex('users_username_idx').on(sql`lower(${t.username})`)]);
 
 export const sessions = pgTable('sessions', {
   id: text('id').primaryKey(), // hash SHA-256 del token; el token solo vive en la cookie
