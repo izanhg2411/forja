@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import type { DB } from '@/db';
-import { exercises, sets, workouts } from '@/db/schema';
+import { exercises, sets, users, workouts } from '@/db/schema';
 import { ageOn, currentWeight } from './body';
 import { e1rm } from './calc';
 import { getWorkoutDetail, listWorkouts, shiftDate } from './data';
@@ -8,7 +8,7 @@ import { getRoutine } from './routine';
 import { canView, followCounts, followState, isOnline, lastSeenText, publicProfile, trainedDays, userStreak } from './social';
 import { muscleRanks, overallRank, type ExerciseBest } from './strength';
 
-/** La mejor serie (mayor 1RM estimado) de cada ejercicio del usuario. */
+/** La mejor serie (mayor 1RM estimado; si empatan, la de más peso) de cada ejercicio del usuario. */
 export async function bestPerExercise(db: DB, userId: string): Promise<ExerciseBest[]> {
   const rows = await db.select({
     exerciseId: sets.exerciseId, name: exercises.name, muscle: exercises.muscle, equipment: exercises.equipment, weight: sets.weight, reps: sets.reps,
@@ -17,14 +17,18 @@ export async function bestPerExercise(db: DB, userId: string): Promise<ExerciseB
   const best = new Map<number, ExerciseBest>();
   for (const r of rows) {
     const b = best.get(r.exerciseId);
-    if (!b || e1rm(r.weight, r.reps) > e1rm(b.weight, b.reps)) best.set(r.exerciseId, r);
+    // a igual 1RM estimado, la serie más pesada (38 × 6 dice más que 36 × 8)
+    const now = e1rm(r.weight, r.reps), was = b ? e1rm(b.weight, b.reps) : -1;
+    if (!b || now > was || (now === was && r.weight > b.weight)) best.set(r.exerciseId, r);
   }
   return [...best.values()];
 }
 
-export async function strengthProfile(db: DB, userId: string, gender: string | null, bodyweight: number | null) {
+/** usePicks = false en los rankings entre personas: ahí manda siempre la regla común (peso libre primero). */
+export async function strengthProfile(db: DB, userId: string, gender: string | null, bodyweight: number | null, usePicks = true) {
   const bw = bodyweight ?? (gender === 'mujer' ? 62 : 75);
-  const ranks = muscleRanks(await bestPerExercise(db, userId), bw, gender);
+  const [u] = usePicks ? await db.select({ picks: users.rankPicks }).from(users).where(eq(users.id, userId)) : [];
+  const ranks = muscleRanks(await bestPerExercise(db, userId), bw, gender, u?.picks ?? {});
   return { ranks, overall: overallRank(ranks), estimatedBodyweight: bodyweight == null };
 }
 

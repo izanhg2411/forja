@@ -22,6 +22,7 @@ export const users = pgTable('users', {
   avatar: text('avatar'), // foto de perfil: imagen de 1024 px en data URL, sin servicio externo
   instagram: text('instagram'),
   tiktok: text('tiktok'),
+  rankPicks: jsonb('rank_picks').$type<Record<string, number>>(), // músculo → ejercicio que elige para representarlo en «Cuerpo y rangos»
   gym: text('gym'), // gimnasio (texto libre) para el ranking de tu gym; null = no sale en ningún ranking
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
