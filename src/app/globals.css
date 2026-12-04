@@ -129,6 +129,20 @@ main.app-main { padding: 1.5rem 0 6rem; }
   .header-actions { gap: 0.3rem; }
 }
 @media (min-width: 761px) { .tabbar { display: none; } }
+/* la barra de arriba tiene más cosas que el contenido: un poco más ancha, y en pantallas medianas se compacta */
+.app-header .container { width: min(1380px, 100% - 2rem); }
+.app-header .nav-badge { margin-left: 0.1rem; }
+@media (max-width: 1420px) {
+  .hide-md { display: none; }
+  .nav a { padding: 0.5rem 0.65rem; }
+  .app-header .admin-btn { position: relative; padding: 0; width: 40px; justify-content: center; }
+  .app-header .admin-btn .nav-badge, .nav a .nav-badge { position: absolute; top: -4px; right: -4px; }
+}
+@media (max-width: 1240px) and (min-width: 761px) {
+  .nav-label { display: none; }
+  .nav a { padding: 0.55rem; }
+  .app-header .container { gap: 0.5rem; }
+}
 
 /* ---------- Métricas ---------- */
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }

@@ -37,7 +37,7 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today, admi
           <Link href="/entrenar" className="logo"><Logo className="logo-mark" /><Brand /></Link>
           <nav className="nav desktop" aria-label="Principal">
             {LINKS.map(({ href, label, Icon }) => (
-              <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon />{label}
+              <Link key={href} href={href} title={label} aria-current={active(href) ? 'page' : undefined} style={{ position: 'relative' }}><Icon /><span className="nav-label">{label}</span>
                 {href === '/social/feed' && pending > 0 && <span className="nav-badge" aria-label={`${pending} solicitudes`}>{pending}</span>}</Link>
             ))}
           </nav>
@@ -45,9 +45,9 @@ export function AppNav({ userId, name, isDemo, isAdmin, pending = 0, today, admi
             <Link href="/calendario" className="mini-cal" aria-label={`Calendario: hoy es ${Number(today.slice(8))} de ${MONTHS[Number(today.slice(5, 7)) - 1]}`} title="Calendario" aria-current={active('/calendario') ? 'page' : undefined}>
               <span className="mo">{MONTHS[Number(today.slice(5, 7)) - 1]}</span><span className="dd">{Number(today.slice(8))}</span>
             </Link>
-            {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost admin-btn" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-sm">Admin</span>{adminUnread > 0 && <span className="nav-badge" aria-label={`${adminUnread} mensajes sin leer`}>{adminUnread}</span>}</Link>}
+            {isAdmin && <Link href="/admin" className="btn btn-sm btn-ghost admin-btn" aria-label="Admin" aria-current={active('/admin') ? 'page' : undefined}><IconShield /><span className="hide-md">Admin</span>{adminUnread > 0 && <span className="nav-badge" aria-label={`${adminUnread} mensajes sin leer`}>{adminUnread}</span>}</Link>}
             <Link href="/cuenta#avisos" className="btn btn-ghost btn-icon" aria-label="Avisos y mi cuenta" title="Avisos y mi cuenta" aria-current={active('/cuenta') ? 'page' : undefined}><IconBell /></Link>
-            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-sm">{name}</span><Avatar id={userId} className="avatar-sm" size={36} /></Link>
+            <Link href="/perfil" className="muted user-link" title="Mi perfil" aria-label={`Mi perfil (${name})`}><span className="hide-md">{name}</span><Avatar id={userId} className="avatar-sm" size={36} /></Link>
             <button className="btn btn-ghost btn-icon hide-sm" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión"><IconLogout /></button>
           </div>
         </div>
