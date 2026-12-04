@@ -156,6 +156,16 @@ try {
   ok((await page.getByRole('status').last().textContent()).includes('2 entrenamientos'), 'revisa el CSV antes de importar');
   await page.getByRole('button', { name: /Importar 2 entrenamientos/ }).click();
   await page.getByText('¡Importado!').waitFor();
+  // pegar las notas del móvil
+  await page.getByRole('tab', { name: /Pegar mis notas/ }).click();
+  await page.locator('#notes-text').fill('Lunes 9/11/2026 Espalda\n- Jalón al pecho: 50x10, 55x8\nDominadas 8, 6\nesto no son series\n');
+  await page.getByRole('button', { name: 'Revisar' }).click();
+  await page.getByText('Se van a importar').waitFor();
+  const notesSum = await page.getByRole('status').last().textContent();
+  ok(notesSum.includes('1 entrenamientos') && notesSum.includes('4 series') && notesSum.includes('1 líneas que no hemos entendido'), 'revisa las notas pegadas antes de importar');
+  await page.getByRole('button', { name: /Importar 1 entrenamientos/ }).click();
+  await page.getByText('¡Importado!').waitFor();
+  ok(true, 'importa las notas pegadas');
   await page.goto(B + '/historial');
   ok(await page.getByText('noviembre de 2026').isVisible() && await page.getByText('octubre de 2026').isVisible(), 'los entrenamientos importados aparecen en el historial');
 
