@@ -146,6 +146,9 @@ try {
 
   // importar un CSV desde Mi cuenta
   await page.goto(B + '/cuenta');
+  ok(await page.getByRole('heading', { name: /Avisos en el móvil/ }).isVisible(), 'cuenta: sección de avisos');
+  const push = await page.evaluate(() => fetch('/api/push').then((r) => r.json()));
+  ok(push.publicKey?.length > 40 && push.prefs.retos === true && push.subscribed === false, 'avisos: clave pública y preferencias por defecto');
   await page.setInputFiles('#csv-file', { name: 'notas.csv', mimeType: 'text/csv', buffer: Buffer.from(
     'fecha;entreno;ejercicio;grupo;material;peso_kg;reps;notas\n2026-11-02;Pecho;Press banca;;;70;8;De mis notas\n2026-11-02;Pecho;Press banca;;;75;6;\n2026-10-30;Entreno;;;;;;Sin detalle\n') });
   await page.getByRole('button', { name: 'Revisar' }).click();

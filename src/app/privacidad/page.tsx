@@ -18,6 +18,7 @@ export default function PrivacyPage() {
           <li>Lo que registras: entrenamientos, series, notas, rutina y ejercicios propios.</li>
           <li>Las <strong>publicaciones</strong> que subes (fotos, vídeos y texto), tus comentarios, «me gusta», notas y reportes, y a quién has bloqueado.</li>
           <li>Si escribes por el <strong>formulario de contacto</strong>: tu nombre, tu correo y tu mensaje, solo para responderte.</li>
+          <li>Si activas los <strong>avisos</strong>: la dirección de avisos que da tu navegador (Apple, Google o Mozilla los entregan) y qué tipos de aviso quieres. El texto de cada aviso solo dice cosas como «Ana te ha retado». Puedes desactivarlos cuando quieras en Mi cuenta.</li>
           <li>Una <strong>cookie de sesión</strong> técnica para mantenerte conectado. No hay cookies de publicidad ni de seguimiento.</li>
         </ul>
         <h2>Para qué y quién los ve</h2>

@@ -25,7 +25,7 @@ export function challengeScore(during: S[], base: number | null) {
   return { pct: from > 0 ? round1(Math.max(0, ((top - from) / from) * 100)) : 0, best: { weight: best.weight, reps: best.reps, e1rm: top }, base: from };
 }
 
-async function setsOf(db: DB, userId: string, exerciseId: number, from: string | null, to: string) {
+export async function setsOf(db: DB, userId: string, exerciseId: number, from: string | null, to: string) {
   return db.select({ date: workouts.date, weight: sets.weight, reps: sets.reps }).from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId))
     .where(and(eq(workouts.userId, userId), eq(sets.exerciseId, exerciseId), from ? gte(workouts.date, from) : undefined, lte(workouts.date, to)));
 }

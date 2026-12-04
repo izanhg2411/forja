@@ -219,6 +219,7 @@ export const challenges = pgTable('challenges', {
   endDate: date('end_date', { mode: 'string' }),
   creatorBase: doublePrecision('creator_base'),
   opponentBase: doublePrecision('opponent_base'),
+  endNotified: boolean('end_notified').notNull().default(false), // aviso de fin ya enviado
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('challenges_creator_idx').on(t.creatorId), index('challenges_opponent_idx').on(t.opponentId)]);
 
@@ -239,11 +240,39 @@ export const leagueResults = pgTable('league_results', {
   points: integer('points').notNull(),
   place: integer('place').notNull(),
   move: integer('move').notNull(), // +1 sube, 0 se queda, -1 baja
+  notified: boolean('notified').notNull().default(false), // aviso del resultado ya enviado
 }, (t) => [uniqueIndex('league_results_week_user_idx').on(t.week, t.userId)]);
 
 export const leagueWeeks = pgTable('league_weeks', {
   week: date('week', { mode: 'string' }).primaryKey(),
   closedAt: timestamp('closed_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------- Notificaciones push (avisos en el móvil) ----------
+
+/** Cada dispositivo donde el usuario activó los avisos. */
+export const pushSubscriptions = pgTable('push_subscriptions', {
+  id: serial('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  endpoint: text('endpoint').notNull(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('push_subscriptions_endpoint_idx').on(t.endpoint), index('push_subscriptions_user_idx').on(t.userId)]);
+
+/** Qué avisos quiere cada usuario (si no hay fila, todos activados). */
+export const notifyPrefs = pgTable('notify_prefs', {
+  userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  retos: boolean('retos').notNull().default(true),
+  liga: boolean('liga').notNull().default(true),
+  peso: boolean('peso').notNull().default(true),
+  lastWeighReminder: date('last_weigh_reminder', { mode: 'string' }),
+});
+
+/** Claves que la app genera ella sola la primera vez (las de los avisos push). */
+export const appKeys = pgTable('app_keys', {
+  name: text('name').primaryKey(),
+  value: text('value').notNull(),
 });
 
 export type WorkoutReview = {

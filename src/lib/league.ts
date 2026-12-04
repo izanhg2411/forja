@@ -43,7 +43,12 @@ export function moves(points: number[], division: number) {
   });
 }
 
-async function setsUntil(db: DB, userIds: string[], until: string) {
+/** Orden de la clasificación: puntos, luego récords, días y nombre. */
+export function leagueOrder<T extends { points: number; prs: number; days: number; name: string }>(rows: T[]) {
+  return [...rows].sort((a, b) => b.points - a.points || b.prs - a.prs || b.days - a.days || a.name.localeCompare(b.name));
+}
+
+export async function setsUntil(db: DB, userIds: string[], until: string) {
   if (!userIds.length) return new Map<string, WSet[]>();
   const rows = await db.select({ userId: workouts.userId, id: sets.id, date: workouts.date, workoutId: workouts.id, exercise: exercises.name, muscle: exercises.muscle, weight: sets.weight, reps: sets.reps })
     .from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId)).innerJoin(exercises, eq(exercises.id, sets.exerciseId))
@@ -93,8 +98,7 @@ export async function leagueView(db: DB, userId: string, today: string) {
   const group = await db.select({ userId: leagueMembers.userId, name: users.name }).from(leagueMembers).innerJoin(users, eq(users.id, leagueMembers.userId))
     .where(eq(leagueMembers.division, me.division));
   const all = await setsUntil(db, group.map((g) => g.userId), today);
-  const table = group.map((g) => ({ ...g, ...weekPoints(all.get(g.userId) ?? [], monday, today) }))
-    .sort((a, b) => b.points - a.points || b.prs - a.prs || b.days - a.days || a.name.localeCompare(b.name));
+  const table = leagueOrder(group.map((g) => ({ ...g, ...weekPoints(all.get(g.userId) ?? [], monday, today) })));
   const mv = moves(table.map((t) => t.points), me.division);
   const [last] = await db.select().from(leagueResults).where(eq(leagueResults.userId, userId)).orderBy(desc(leagueResults.week)).limit(1);
   return {
