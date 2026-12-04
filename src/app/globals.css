@@ -123,6 +123,10 @@ main.app-main { padding: 1.5rem 0 6rem; }
   .hide-sm { display: none; }
   .show-sm { display: inline-grid; }
   .user-link { text-decoration: none; }
+  /* en el móvil: admin solo con el icono y el número encima; cerrar sesión está en Mi cuenta */
+  .app-header .admin-btn { position: relative; padding: 0; width: 40px; justify-content: center; }
+  .app-header .admin-btn .nav-badge { position: absolute; top: -5px; right: -5px; }
+  .header-actions { gap: 0.3rem; }
 }
 @media (min-width: 761px) { .tabbar { display: none; } }
 

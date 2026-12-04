@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { ImportExport } from '@/components/ImportExport';
+import { LogoutButton } from '@/components/LogoutButton';
 import { NotificationSettings } from '@/components/NotificationSettings';
 import { getUser } from '@/lib/auth';
 
@@ -17,7 +18,8 @@ export default async function AccountPage() {
         <p><span className="muted">Correo:</span> {user.email}</p>
         {user.isAdmin && <p><span className="badge">Administrador</span></p>}
         <p style={{ marginTop: '0.4rem' }}><Link href="/ejercicios">Catálogo de ejercicios</Link> · <Link href="/social">Social</Link> · <Link href={`/u/${user.id}`}>Mi perfil</Link></p>
-        <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link>.</p>
+        <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link> · <Link href="/terminos">condiciones de uso</Link>.</p>
+        <LogoutButton />
       </section>
       <NotificationSettings isDemo={user.isDemo} />
       <ImportExport />

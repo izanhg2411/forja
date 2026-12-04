@@ -23,6 +23,7 @@ export const users = pgTable('users', {
   tiktok: text('tiktok'),
   gym: text('gym'), // gimnasio (texto libre) para el ranking de tu gym; null = no sale en ningún ranking
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+  emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('users_email_idx').on(sql`lower(${t.email})`)]);
 
@@ -33,6 +34,15 @@ export const sessions = pgTable('sessions', {
   // si la sesión es de un admin «dentro» de la cuenta de otro usuario, aquí está el admin
   impersonatorId: uuid('impersonator_id').references(() => users.id, { onDelete: 'cascade' }),
 }, (t) => [index('sessions_user_idx').on(t.userId)]);
+
+/** Enlaces de un solo uso que se mandan por correo (confirmar correo, nueva contraseña). Solo se guarda el hash. */
+export const emailTokens = pgTable('email_tokens', {
+  id: text('id').primaryKey(), // hash SHA-256 del token
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  kind: text('kind').$type<'verify' | 'reset'>().notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('email_tokens_user_idx').on(t.userId)]);
 
 export const MUSCLES = [
   'Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Antebrazo',

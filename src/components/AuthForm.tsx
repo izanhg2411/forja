@@ -10,6 +10,7 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
   const params = useSearchParams();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
   const isLogin = mode === 'entrar';
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -46,13 +47,15 @@ export function AuthForm({ mode }: { mode: 'entrar' | 'registro' }) {
             <input className="input" id="email" name="email" type="email" autoComplete="email" required />
           </div>
           <div className="field">
-            <label htmlFor="password">Contraseña</label>
-            <input className="input" id="password" name="password" type="password" required
+            <div className="row between"><label htmlFor="password">Contraseña</label>
+              <button type="button" className="link-btn dim" style={{ fontSize: '0.85rem' }} onClick={() => setShow((v) => !v)} aria-pressed={show}>{show ? 'Ocultar' : 'Mostrar'}</button></div>
+            <input className="input" id="password" name="password" type={show ? 'text' : 'password'} required
               minLength={isLogin ? 1 : 8} autoComplete={isLogin ? 'current-password' : 'new-password'}
               aria-describedby={isLogin ? undefined : 'pw-help'} />
             {!isLogin && <span id="pw-help" className="dim" style={{ fontSize: '0.85rem' }}>Mínimo 8 caracteres.</span>}
+            {isLogin && <Link href="/recuperar" style={{ fontSize: '0.88rem', width: 'fit-content' }}>¿Has olvidado tu contraseña?</Link>}
           </div>
-          {!isLogin && <p className="dim" style={{ fontSize: '0.85rem' }}>Al crear la cuenta aceptas la <Link href="/privacidad">política de privacidad</Link>.</p>}
+          {!isLogin && <p className="dim" style={{ fontSize: '0.85rem' }}>Al crear la cuenta aceptas las <Link href="/terminos">condiciones de uso</Link> y la <Link href="/privacidad">política de privacidad</Link>.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="btn btn-primary" disabled={busy}>{busy ? 'Un momento…' : isLogin ? 'Entrar' : 'Crear cuenta'}</button>
         </form>

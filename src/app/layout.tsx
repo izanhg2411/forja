@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'IronRivals', locale: 'es_ES', url: '/', title: 'IronRivals · Tu progreso en el gym', description: 'Apunta tus entrenos, sube de rango en cada músculo y reta a tus amigos.' },
   alternates: { canonical: '/' },
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon.svg', apple: '/icon-192.png' },
+  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
   appleWebApp: { capable: true, title: 'IronRivals', statusBarStyle: 'black-translucent' },
 };
 

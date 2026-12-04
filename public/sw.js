@@ -1,6 +1,6 @@
 // Service worker mínimo: guarda en caché los recursos estáticos y muestra una página
 // sin conexión si no hay red. Los datos (API) nunca se cachean.
-const CACHE = 'ironrivals-v2';
+const CACHE = 'ironrivals-v3';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {
