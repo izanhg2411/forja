@@ -21,6 +21,7 @@ import { getRoutine, weekdayOf } from '@/lib/routine';
 import { goalsFor, goalText } from '@/lib/goals';
 import { userStreak } from '@/lib/social';
 import { StreakBadge, streakMessage } from '@/components/StreakBadge';
+import { PushPrompt } from '@/components/PushPrompt';
 
 export const metadata: Metadata = { title: 'Entrenar' };
 
@@ -100,6 +101,7 @@ export default async function TrainPage() {
           <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
         </Link>
       )}
+      {!user.isDemo && <PushPrompt />}
       {/* las subidas ya salen en «Tu próxima subida»: aquí solo otros avisos (estancamientos…) */}
       {coach.report.headline?.tone === 'warn' && coach.report.sessionsAnalyzed >= 3 && (
         <Link href="/coach" className="card coach-card" style={{ borderColor: '#f5c542' }}>

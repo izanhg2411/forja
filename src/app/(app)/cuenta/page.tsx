@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DeleteAccount } from '@/components/DeleteAccount';
 import { ImportExport } from '@/components/ImportExport';
+import { NotificationSettings } from '@/components/NotificationSettings';
 import { getUser } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Mi cuenta' };
@@ -18,6 +19,7 @@ export default async function AccountPage() {
         <p style={{ marginTop: '0.4rem' }}><Link href="/ejercicios">Catálogo de ejercicios</Link> · <Link href="/social">Social</Link> · <Link href={`/u/${user.id}`}>Mi perfil</Link></p>
         <p className="dim" style={{ fontSize: '0.9rem', marginTop: '0.4rem' }}>Cómo se usan tus datos: <Link href="/privacidad">política de privacidad</Link>.</p>
       </section>
+      <NotificationSettings isDemo={user.isDemo} />
       <ImportExport />
       <section className="card stack" style={{ gap: '0.5rem' }}>
         <h2>¿Dudas o problemas?</h2>
