@@ -13,7 +13,11 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'IronRivals', locale: 'es_ES', url: '/', title: 'IronRivals · Tu progreso en el gym', description: 'Apunta tus entrenos, sube de rango en cada músculo y reta a tus amigos.' },
   alternates: { canonical: '/' },
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  icons: {
+    // Google usa el primero que pueda leer: PNG de 48 y 96 px (múltiplos de 48), luego el SVG
+    icon: [{ url: '/icon-48.png', sizes: '48x48', type: 'image/png' }, { url: '/icon-96.png', sizes: '96x96', type: 'image/png' }, { url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: '/apple-icon.png',
+  },
   appleWebApp: { capable: true, title: 'IronRivals', statusBarStyle: 'black-translucent' },
 };
 
