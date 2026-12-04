@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Mi cuenta' };
 export default async function AccountPage() {
   const user = (await getUser())!;
   return (
-    <div className="stack" style={{ gap: '1.5rem', maxWidth: 640 }}>
+    <div className="stack" style={{ gap: '1.5rem', maxWidth: 640, width: '100%', marginInline: 'auto' }}>
       <h1>Mi cuenta</h1>
       <section className="card stack" style={{ gap: '0.4rem' }}>
         <p><span className="muted">Nombre:</span> {user.name}</p>

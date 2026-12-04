@@ -16,7 +16,7 @@ export default async function EditProfile() {
   const db = await getDb();
   const [p, weights, gyms] = await Promise.all([publicProfile(db, me.id), weightHistory(db, me.id), gymNames(db)]);
   return (
-    <div className="stack" style={{ gap: '1.3rem', maxWidth: 680 }}>
+    <div className="stack" style={{ gap: '1.3rem', maxWidth: 680, width: '100%', marginInline: 'auto' }}>
       <Link href={`/u/${me.id}`} className="dim" style={{ fontSize: '0.9rem' }}>← Mi perfil</Link>
       <h1>Editar perfil</h1>
       <ProfileForm mode="editar" initial={{
