@@ -25,7 +25,7 @@ export function AdminMessages({ messages }: { messages: M[] }) {
           </span>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.body}</p>
           <span className="row" style={{ gap: '0.4rem' }}>
-            <a className="btn btn-sm btn-primary" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: tu mensaje a GymRise')}`} onClick={() => !m.read && act(m.id, 'read')}>✉️ Responder a {m.email}</a>
+            <a className="btn btn-sm btn-primary" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: tu mensaje a IronRivals')}`} onClick={() => !m.read && act(m.id, 'read')}>✉️ Responder a {m.email}</a>
             <button type="button" className="btn btn-sm" onClick={() => act(m.id, m.read ? 'unread' : 'read')}>{m.read ? 'Marcar no leído' : 'Marcar leído'}</button>
             <button type="button" className="btn btn-sm" onClick={() => act(m.id, 'delete')}>🗑️</button>
           </span>

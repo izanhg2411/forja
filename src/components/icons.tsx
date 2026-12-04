@@ -11,7 +11,7 @@ export const Logo = ({ className }: P) => (
 );
 
 /** Nombre de la app con «Rise» en el color de acento. */
-export const Brand = () => <span>Gym<span style={{ color: 'var(--accent)' }}>Rise</span></span>;
+export const Brand = () => <span>Iron<span style={{ color: 'var(--accent)' }}>Rivals</span></span>;
 export const IconTrain = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" /></svg>);
 export const IconHistory = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>);
 export const IconChart = (p: P) => (<svg viewBox="0 0 24 24" {...base} {...p}><path d="M3 20h18M5 16l4.5-5 4 3L20 6" /></svg>);

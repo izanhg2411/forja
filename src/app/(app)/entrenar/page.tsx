@@ -89,7 +89,7 @@ export default async function TrainPage() {
       {wrapped && (
         <Link href={`/resumen?p=${wrapped.key}`} className="card coach-card wrapped-card">
           <span style={{ fontSize: '1.5rem' }} aria-hidden="true">🎁</span>
-          <span><span className="eyebrow" style={{ display: 'block' }}>GymRise Wrapped</span>Ya está tu resumen {wrapped.label}: récords, kilos levantados y más. ¡Compártelo!</span>
+          <span><span className="eyebrow" style={{ display: 'block' }}>IronRivals Wrapped</span>Ya está tu resumen {wrapped.label}: récords, kilos levantados y más. ¡Compártelo!</span>
           <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--accent)' }}>›</span>
         </Link>
       )}

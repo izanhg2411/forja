@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <Link href="/" className="logo" style={{ marginBottom: '2rem' }}><Logo className="logo-mark" /><Brand /></Link>
       <article className="prose">
         <h1>Privacidad</h1>
-        <p>GymRise es una app creada y gestionada por Izan Hernández García, responsable de los datos. Esta página explica qué datos guarda y para qué.</p>
+        <p>IronRivals es una app creada y gestionada por Izan Hernández García, responsable de los datos. Esta página explica qué datos guarda y para qué.</p>
         <h2>Qué datos se guardan</h2>
         <ul>
           <li>Tu <strong>nombre</strong> y tu <strong>correo</strong>, para identificar tu cuenta.</li>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <h2>Tus derechos</h2>
         <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong>. Para cualquier otra petición, escribe a través del <Link href="/contacto">formulario de contacto</Link>.</p>
         <p className="dim">Las cuentas de demostración se borran automáticamente a las 24 horas.</p>
-        <p><Link href="/" className="btn btn-sm">Volver a GymRise</Link></p>
+        <p><Link href="/" className="btn btn-sm">Volver a IronRivals</Link></p>
       </article>
     </main>
   );

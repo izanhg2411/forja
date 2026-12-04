@@ -40,7 +40,7 @@ export default async function CoachPage() {
       <div>
         <p className="eyebrow">Análisis de {r.sessionsAnalyzed} días de entreno</p>
         <h1>Tu coach</h1>
-        <p className="muted">Lo calcula GymRise con todo tu historial. Es orientativo: tú decides.</p>
+        <p className="muted">Lo calcula IronRivals con todo tu historial. Es orientativo: tú decides.</p>
       </div>
 
       {r.headline && <div className={`card coach-headline ${r.headline.tone}`} role="status">{r.headline.tone === 'good' ? '🎯 ' : '⚠️ '}{r.headline.text}</div>}

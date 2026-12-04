@@ -116,7 +116,7 @@ function mondayOf(d: string) {
 
 export type Wrapped = ReturnType<typeof buildWrapped> & { name: string; percentile: number | null; weight: { from: number; to: number } | null };
 
-/** Resumen de un usuario en un periodo, con su posición frente al resto de GymRise. */
+/** Resumen de un usuario en un periodo, con su posición frente al resto de IronRivals. */
 export async function loadWrapped(db: DB, userId: string, p: Period): Promise<Wrapped> {
   const rows = await db.select({ id: sets.id, date: workouts.date, workoutId: workouts.id, exercise: exercises.name, muscle: exercises.muscle, weight: sets.weight, reps: sets.reps })
     .from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId)).innerJoin(exercises, eq(exercises.id, sets.exerciseId))
