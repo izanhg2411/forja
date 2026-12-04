@@ -3,6 +3,7 @@ import type { DB } from '@/db';
 import { bodyWeights, users } from '@/db/schema';
 import { HttpError } from './data';
 import { acceptAllPending } from './social';
+import { assertUsernameFree, isUsernameClash, TAKEN } from './usernames';
 
 export type Gender = 'hombre' | 'mujer' | 'otro';
 
@@ -37,14 +38,17 @@ export async function deleteWeight(db: DB, userId: string, id: number) {
 }
 
 export type ProfileInput = {
+  username?: string;
   gender?: Gender | null; birthDate?: string | null; heightCm?: number | null;
   isPrivate?: boolean; showBodyStats?: boolean; name?: string; gym?: string | null; avatar?: string | null; instagram?: string | null; tiktok?: string | null;
 };
 
 export async function updateProfile(db: DB, userId: string, input: ProfileInput, opts: { onboard?: boolean } = {}) {
   const [before] = await db.select({ isPrivate: users.isPrivate }).from(users).where(eq(users.id, userId));
+  if (input.username !== undefined) await assertUsernameFree(db, input.username, userId);
   await db.update(users).set({
     ...(input.name !== undefined && { name: input.name }),
+    ...(input.username !== undefined && { username: input.username }),
     ...(input.gender !== undefined && { gender: input.gender }),
     ...(input.birthDate !== undefined && { birthDate: input.birthDate }),
     ...(input.heightCm !== undefined && { heightCm: input.heightCm }),
@@ -55,7 +59,7 @@ export async function updateProfile(db: DB, userId: string, input: ProfileInput,
     ...(input.instagram !== undefined && { instagram: input.instagram }),
     ...(input.tiktok !== undefined && { tiktok: input.tiktok }),
     ...(opts.onboard && { onboardedAt: new Date() }),
-  }).where(eq(users.id, userId));
+  }).where(eq(users.id, userId)).catch((e) => { throw isUsernameClash(e) ? new HttpError(409, TAKEN) : e; });
   // de privada a pública: quien estaba esperando pasa a seguirte
   if (before?.isPrivate && input.isPrivate === false) await acceptAllPending(db, userId);
 }

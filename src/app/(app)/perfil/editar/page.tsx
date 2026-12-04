@@ -20,7 +20,7 @@ export default async function EditProfile() {
       <Link href={`/u/${me.id}`} className="dim" style={{ fontSize: '0.9rem' }}>← Mi perfil</Link>
       <h1>Editar perfil</h1>
       <ProfileForm mode="editar" initial={{
-        name: p!.name, gender: p!.gender, birthDate: p!.birthDate, heightCm: p!.heightCm, weightKg: weights.at(-1)?.weightKg ?? null,
+        name: p!.name, username: p!.username, gender: p!.gender, birthDate: p!.birthDate, heightCm: p!.heightCm, weightKg: weights.at(-1)?.weightKg ?? null,
         isPrivate: p!.isPrivate, showBodyStats: p!.showBodyStats, gym: p!.gym, avatar: p!.avatar, instagram: p!.instagram, tiktok: p!.tiktok,
       }} gyms={gyms} />
       <WeightLog initial={weights} today={todayMadrid()} />

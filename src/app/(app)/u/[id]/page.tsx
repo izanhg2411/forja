@@ -46,7 +46,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             : <span className="avatar-lg" style={{ borderColor: ring, color: ring, background: ring + '1f' }} aria-hidden="true">{p.name[0]?.toUpperCase()}</span>}
           <div className="stack" style={{ gap: '0.35rem' }}>
             <div className="row" style={{ gap: '0.5rem' }}>
-              <h1 style={{ fontSize: '1.9rem' }}>{p.name}</h1>
+              <h1 style={{ fontSize: '1.9rem' }}>{p.name}</h1>{p.username && <p className="handle" style={{ margin: 0 }}>@{p.username}</p>}
               {p.isPrivate && <span className="tag" title="Cuenta privada">🔒 Privada</span>}
               {overall && <RankChip label={`Rango ${overall.label}`} color={overall.color} />}
             </div>

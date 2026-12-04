@@ -1,9 +1,10 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { UsernameField } from './UsernameField';
 
 export type ProfileValues = {
-  name: string; gender: 'hombre' | 'mujer' | 'otro' | null; birthDate: string | null; heightCm: number | null;
+  name: string; username?: string | null; gender: 'hombre' | 'mujer' | 'otro' | null; birthDate: string | null; heightCm: number | null;
   weightKg: number | null; isPrivate: boolean; showBodyStats: boolean; gym?: string | null; avatar?: string | null; instagram?: string | null; tiktok?: string | null;
 };
 
@@ -34,7 +35,7 @@ export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValu
     setBusy(true); setError('');
     const body = welcome
       ? { gender: v.gender, birthDate: v.birthDate, heightCm: v.heightCm, weightKg: v.weightKg, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats }
-      : { name: v.name, gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats, gym: v.gym ?? null, avatar: v.avatar ?? null, instagram: v.instagram ?? null, tiktok: v.tiktok ?? null };
+      : { name: v.name, ...(v.username && v.username !== initial.username ? { username: v.username } : {}), gender: v.gender, birthDate: v.birthDate || null, heightCm: v.heightCm || null, isPrivate: v.isPrivate, showBodyStats: v.showBodyStats, gym: v.gym ?? null, avatar: v.avatar ?? null, instagram: v.instagram ?? null, tiktok: v.tiktok ?? null };
     const res = await fetch(welcome ? '/api/perfil/bienvenida' : '/api/perfil', {
       method: welcome ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
@@ -51,6 +52,7 @@ export function ProfileForm({ initial, mode, gyms = [] }: { initial: ProfileValu
         <div className="field"><label htmlFor="pf-name">Nombre</label>
           <input id="pf-name" className="input" value={v.name} maxLength={60} onChange={(e) => set('name', e.target.value)} /></div>
       )}
+      {!welcome && <UsernameField id="pf-username" value={v.username ?? ''} initial={initial.username} onChange={(u) => set('username', u)} />}
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="label" style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 600, marginBottom: '0.35rem' }}>Género (para el dibujo del cuerpo y los rangos)</legend>
         <div className="choice">
