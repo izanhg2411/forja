@@ -11,7 +11,7 @@ import { muscleRanks, overallRank, type ExerciseBest } from './strength';
 /** La mejor serie (mayor 1RM estimado; si empatan, la de más peso) de cada ejercicio del usuario. */
 export async function bestPerExercise(db: DB, userId: string): Promise<ExerciseBest[]> {
   const rows = await db.select({
-    exerciseId: sets.exerciseId, name: exercises.name, muscle: exercises.muscle, equipment: exercises.equipment, weight: sets.weight, reps: sets.reps,
+    exerciseId: sets.exerciseId, name: exercises.name, muscle: exercises.muscle, equipment: exercises.equipment, weight: sets.weight, reps: sets.reps, date: workouts.date,
   }).from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId)).innerJoin(exercises, eq(exercises.id, sets.exerciseId))
     .where(eq(workouts.userId, userId));
   const best = new Map<number, ExerciseBest>();
