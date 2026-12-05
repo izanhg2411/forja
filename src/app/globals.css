@@ -478,3 +478,10 @@ input[type='date'].input::-webkit-date-and-time-value { text-align: left; }
 .ok-text { color: var(--good); }
 .handle { color: var(--dim); font-weight: 500; font-size: 0.88em; }
 .rank-pick { display: block; margin-top: 0.3rem; width: 100%; max-width: 26rem; text-overflow: ellipsis; background: var(--card-2); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.5rem; font: inherit; font-size: 0.8rem; }
+
+/* esqueleto mientras carga una pestaña */
+.sk { border-radius: 16px; background: linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%); background-size: 200% 100%; animation: sk 1.1s ease-in-out infinite; }
+.sk-title { height: 2.4rem; width: 55%; border-radius: 10px; }
+.sk-card { height: 96px; border: 1px solid var(--line); }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
