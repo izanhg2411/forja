@@ -29,4 +29,10 @@ describe('wrapped', () => {
     expect(w.improvement?.pct).toBeCloseTo(9.3, 1);
     expect(w.topPrs[0]).toMatchObject({ exercise: 'Press banca', weight: 85, reps: 6 });
   });
+  it('cuenta todos los entrenos: también los días sin series o solo de peso corporal', () => {
+    const all = [s('2026-11-03', 2, 'Press banca', 80, 6)];
+    const trained = [{ id: 2, date: '2026-11-03' }, { id: 7, date: '2026-11-05' }, { id: 8, date: '2026-11-07' }, { id: 9, date: '2025-12-30' }];
+    const w = buildWrapped(all, parsePeriod('2026-11')!, trained);
+    expect(w).toMatchObject({ workouts: 3, days: 3, sets: 1 });
+  });
 });

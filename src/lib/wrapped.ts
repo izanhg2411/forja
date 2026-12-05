@@ -39,11 +39,13 @@ export function equivalence(volumeKg: number) {
  * Resumen de un periodo a partir de TODAS las series del usuario (las anteriores sirven
  * para saber qué es récord y cuánto has mejorado). Función pura, para probarla aislada.
  */
-export function buildWrapped(all: WSet[], p: Period) {
+export function buildWrapped(all: WSet[], p: Period, trained: { id: number; date: string }[] = []) {
   const ordered = [...all].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const inP = ordered.filter((s) => s.date >= p.from && s.date <= p.to);
-  const workoutIds = new Set(inP.map((s) => s.workoutId));
-  const dates = [...new Set(inP.map((s) => s.date))];
+  // los entrenos cuentan todos: también los días sin series apuntadas o solo con peso corporal
+  const tr = trained.filter((w) => w.date >= p.from && w.date <= p.to);
+  const workoutIds = new Set([...inP.map((s) => s.workoutId), ...tr.map((w) => w.id)]);
+  const dates = [...new Set([...inP.map((s) => s.date), ...tr.map((w) => w.date)])].sort();
   const volume = Math.round(inP.reduce((n, s) => n + s.weight * s.reps, 0));
   const reps = inP.reduce((n, s) => n + s.reps, 0);
 
@@ -121,7 +123,9 @@ export async function loadWrapped(db: DB, userId: string, p: Period): Promise<Wr
   const rows = await db.select({ id: sets.id, date: workouts.date, workoutId: workouts.id, exercise: exercises.name, muscle: exercises.muscle, weight: sets.weight, reps: sets.reps })
     .from(sets).innerJoin(workouts, eq(workouts.id, sets.workoutId)).innerJoin(exercises, eq(exercises.id, sets.exerciseId))
     .where(and(eq(workouts.userId, userId), lte(workouts.date, p.to), sql`${sets.weight} > 0`, sql`${sets.reps} > 0`));
-  const w = buildWrapped(rows, p);
+  const trained = await db.select({ id: workouts.id, date: workouts.date }).from(workouts)
+    .where(and(eq(workouts.userId, userId), gte(workouts.date, p.from), lte(workouts.date, p.to)));
+  const w = buildWrapped(rows, p, trained);
   const [me] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
 
   // percentil por volumen: solo entre usuarios reales que entrenaron en el periodo (y si hay suficientes)
