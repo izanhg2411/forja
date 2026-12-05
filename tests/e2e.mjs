@@ -28,7 +28,15 @@ const ok = (cond, msg) => { if (!cond) throw new Error('FALLO: ' + msg); console
 try {
   for (let i = 0; i < 60; i++) { try { if ((await fetch(B)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  // al cambiar de pestaña primero sale el esqueleto de carga: las comprobaciones esperan a la página de verdad
+  function settle(pg) {
+    const wait = pg.waitForURL.bind(pg), go = pg.goto.bind(pg);
+    const done = () => pg.locator('.page-loading').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+    pg.waitForURL = async (...a) => { const r = await wait(...a); await done(); return r; };
+    pg.goto = async (...a) => { const r = await go(...a); await done(); return r; };
+    return pg;
+  }
+  page = settle(await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage());
   const errors = [];
   // los 400 esperados (p. ej. contraseña corta) aparecen como «Failed to load resource»: no son fallos
   page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push('console: ' + m.text()));
@@ -53,7 +61,8 @@ try {
   await page.getByRole('alert').waitFor();
   ok(true, 'la bienvenida pide los datos del perfil');
   await onboard(page, { privada: true });
-  ok(await page.getByRole('heading', { name: 'Tu primer entrenamiento' }).isVisible(), 'registro, perfil inicial y panel vacío');
+  await page.getByRole('heading', { name: 'Tu primer entrenamiento' }).waitFor();
+  ok(true, 'registro, perfil inicial y panel vacío');
 
   await page.getByRole('button', { name: 'Empezar entrenamiento' }).first().click();
   await page.waitForURL(/\/entrenar\/\d+$/);
@@ -180,7 +189,7 @@ try {
 
   // seguir: otra persona se registra y pide seguir (la cuenta de la primera es privada)
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const p2 = await ctx2.newPage();
+  const p2 = settle(await ctx2.newPage());
   await p2.goto(B + '/registro');
   await p2.fill('#name', 'Amiga');
   await p2.fill('#username', handle.toUpperCase());
@@ -261,7 +270,7 @@ try {
 
   // un desconocido solo ve la cabecera del perfil privado
   const ctx3 = await browser.newContext();
-  const p3 = await ctx3.newPage();
+  const p3 = settle(await ctx3.newPage());
   await p3.goto(B + '/registro');
   await p3.fill('#name', 'Extraño');
   await p3.fill('#username', `x${Date.now() % 1000000}`);
@@ -278,7 +287,7 @@ try {
   // admin: entrar en la cuenta de otro, editar y volver; luego borrarla
   // contacto: abierto sin cuenta y llega al panel de admin
   const ctx4 = await browser.newContext();
-  const p4 = await ctx4.newPage();
+  const p4 = settle(await ctx4.newPage());
   await p4.goto(B + '/contacto');
   await p4.fill('#ct-name', 'Visitante');
   await p4.fill('#ct-email', 'visitante@test.es');
@@ -290,7 +299,7 @@ try {
   await ctx4.close();
 
   const ctxA = await browser.newContext();
-  const pa = await ctxA.newPage();
+  const pa = settle(await ctxA.newPage());
   await pa.goto(B + '/registro');
   await pa.fill('#name', 'Admin');
   await pa.fill('#username', 'admin_e2e');

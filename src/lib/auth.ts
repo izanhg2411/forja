@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { and, eq, gt, lt } from 'drizzle-orm';
@@ -53,7 +54,8 @@ export type SessionUser = Pick<User, 'id' | 'name' | 'email' | 'isDemo' | 'isAdm
   impersonator: { id: string; name: string } | null;
 };
 
-export async function getUser(): Promise<SessionUser | null> {
+/** Quién eres. Con cache(): en una misma carga de página la consulta se hace una sola vez (el marco y la página la comparten). */
+export const getUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
@@ -76,7 +78,7 @@ export async function getUser(): Promise<SessionUser | null> {
     await touchActivity(db, u.id, lastActiveAt).catch(() => {});
   }
   return { ...user, impersonator };
-}
+});
 
 /** Admin: entrar en la cuenta de otro usuario (2 horas como máximo). */
 export async function impersonate(admin: SessionUser, targetId: string) {
