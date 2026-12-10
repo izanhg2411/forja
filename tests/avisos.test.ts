@@ -63,6 +63,8 @@ describe('avisos push', () => {
 
   it('avisa a quien adelantas en la liga, y solo entonces', async () => {
     await joinLeague(db, ana); await joinLeague(db, bea);
+    // joinLeague guarda la fecha real de hoy; la fijamos al día de la prueba para que no dependa de cuándo se ejecute.
+    await db.update(schema.leagueMembers).set({ joinedAt: new Date(`${today}T00:00:00Z`) });
     await lift(bea, '2026-12-01', 50); // Bea: 10 puntos
     await lift(ana, '2026-11-30', 40); // Ana: 10 puntos (empate)
     const s = await lift(ana, '2026-12-02', 40); // Ana: 20 puntos → adelanta a Bea
