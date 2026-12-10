@@ -35,11 +35,12 @@ export default async function TrainPage() {
   const needsVerify = !user.isDemo && mailEnabled() && !(await db.select({ v: users.emailVerifiedAt }).from(users).where(eq(users.id, user.id)))[0]?.v;
   const today = todayMadrid();
   const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
-  // resumen: la primera semana de cada mes, el del mes pasado; del 15 de diciembre en adelante, el del año
+  // resumen: todo diciembre y hasta el 15 de enero, el del año; la primera semana de cada mes, el del mes pasado
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const [ty, tm, td] = today.split('-').map(Number);
   const wrapped = !stats.totalWorkouts ? null
-    : tm === 12 && td >= 15 ? { key: String(ty), label: `de ${ty}` }
+    : tm === 12 ? { key: String(ty), label: `de ${ty}` }
+    : tm === 1 && td <= 15 ? { key: String(ty - 1), label: `de ${ty - 1}` }
     : td <= 7 ? { key: tm === 1 ? `${ty - 1}-12` : `${ty}-${String(tm - 1).padStart(2, '0')}`, label: `de ${MES[(tm + 10) % 12]}` } : null;
   const invites = await pendingChallenges(db, user.id);
   const sinceWeigh = daysSinceWeighIn(await weightHistory(db, user.id), today);
