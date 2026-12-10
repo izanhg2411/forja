@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <h2>Dónde se guardan</h2>
         <p>La app se aloja en Vercel, la base de datos en Neon (PostgreSQL) y las fotos y vídeos de las publicaciones en Vercel Blob. Los correos de la cuenta (bienvenida, confirmar correo y cambiar contraseña) se envían con Resend. Todos actúan como proveedores de infraestructura. No se mandan correos de publicidad.</p>
         <h2>Tus derechos</h2>
-        <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong>. Para cualquier otra petición, escribe a través del <Link href="/contacto">formulario de contacto</Link>.</p>
+        <p>Puedes borrar tu cuenta y todos tus datos en cualquier momento desde <strong>Mi cuenta</strong> (<Link href="/eliminar-cuenta">cómo hacerlo y qué se borra</Link>). Para cualquier otra petición, escribe a través del <Link href="/contacto">formulario de contacto</Link>.</p>
         <p className="dim">Las cuentas de demostración se borran automáticamente a las 24 horas.</p>
         <p><Link href="/" className="btn btn-sm">Volver a IronRivals</Link></p>
       </article>
