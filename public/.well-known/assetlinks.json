@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.riftplay.ironrivals",
+      "sha256_cert_fingerprints": [
+        "E5:84:DD:59:0A:AF:BC:01:20:78:D4:77:94:7A:14:5D:BB:43:0F:17:F7:F4:68:A9:4F:3D:45:50:C5:0E:2E:80"
+      ]
+    }
+  }
+]
