@@ -50,6 +50,23 @@ export async function createWorkout(db: DB, userId: string, input: { date: strin
   return w;
 }
 
+/** Entrenamiento sin terminar de ese día (el que más series tiene), para continuarlo en vez de crear otro vacío. */
+export async function openWorkoutOn(db: DB, userId: string, date: string) {
+  const n = sql<number>`count(${sets.id})::int`;
+  const [w] = await db.select({ id: workouts.id, routineDayId: workouts.routineDayId, title: workouts.title, n }).from(workouts)
+    .leftJoin(sets, eq(sets.workoutId, workouts.id))
+    .where(and(eq(workouts.userId, userId), eq(workouts.date, date), isNull(workouts.finishedAt)))
+    .groupBy(workouts.id).orderBy(desc(n), desc(workouts.id)).limit(1);
+  return w ?? null;
+}
+
+/** «Empezar entrenamiento»: si ya hay uno sin terminar ese día, se sigue con ese. */
+export async function startWorkout(db: DB, userId: string, input: { date: string; title: string }) {
+  const open = await openWorkoutOn(db, userId, input.date);
+  if (open) return { id: open.id };
+  return createWorkout(db, userId, input);
+}
+
 export async function updateWorkout(db: DB, userId: string, id: number, patch: { date?: string; title?: string; notes?: string }) {
   await getOwnedWorkout(db, userId, id);
   const [w] = await db.update(workouts).set(patch).where(eq(workouts.id, id)).returning();

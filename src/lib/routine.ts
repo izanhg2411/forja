@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { DB } from '@/db';
 import { exercises, routineDays, routineItems, routines, sets, workouts } from '@/db/schema';
-import { HttpError } from './data';
+import { HttpError, openWorkoutOn } from './data';
 
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
 
@@ -128,6 +128,12 @@ export async function startFromRoutine(db: DB, userId: string, weekday: number, 
   const [already] = await db.select({ id: workouts.id }).from(workouts)
     .where(and(eq(workouts.userId, userId), eq(workouts.date, date), eq(workouts.routineDayId, d.id))).limit(1);
   if (already) return already;
+  // si ya habías empezado un entrenamiento libre ese día, se convierte en este día de la rutina
+  const open = await openWorkoutOn(db, userId, date);
+  if (open && !open.routineDayId) {
+    await db.update(workouts).set({ routineDayId: d.id, ...(open.title ? {} : { title: d.title || WEEKDAYS[weekday - 1] }) }).where(eq(workouts.id, open.id));
+    return { id: open.id };
+  }
   const [w] = await db.insert(workouts).values({ userId, date, title: d.title || WEEKDAYS[weekday - 1], routineDayId: d.id }).returning({ id: workouts.id });
   return w;
 }
