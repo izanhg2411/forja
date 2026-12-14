@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { DemoButton } from '@/components/DemoButton';
 import { IconChart, IconTimer, IconTrophy, Brand, Logo } from '@/components/icons';
 import { getUser } from '@/lib/auth';
 import styles from './landing.module.css';
+import { JsonLd } from '@/components/JsonLd';
+import { PublicFooter } from '@/components/PublicShell';
+import { brandGraph, pageMeta } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  ...pageMeta({ path: '/', title: 'IronRivals · Tu progreso en el gym: rangos, retos y liga', description: 'App gratis para apuntar tus entrenos del gimnasio: récords automáticos, rango de fuerza por músculo, retos contra tus amigos, liga semanal y tu resumen del año.' }),
+  title: { absolute: 'IronRivals · Tu progreso en el gym: rangos, retos y liga' },
+};
 
 const POINTS = [32, 34, 33.5, 36, 37, 38.5, 38, 40.5, 42, 43.5, 45];
 
@@ -14,6 +23,7 @@ export default async function Home() {
 
   return (
     <div className={styles.page}>
+      <JsonLd data={brandGraph()} />
       <header className="container row between" style={{ minHeight: 72 }}>
         <span className="logo"><Logo className="logo-mark" /><Brand /></span>
         <nav className="row" style={{ gap: '0.5rem' }}>
@@ -79,11 +89,12 @@ export default async function Home() {
             <p className="muted">Récords automáticos, racha que respeta tus días de descanso y un 1RM estimado realista: nadie llega a Élite con 60 kg × 24.</p>
           </article>
         </section>
+        <p className="container" style={{ paddingBottom: '1rem' }}>
+          También hay <Link href="/retos-con-amigos">retos 1 contra 1 con tus amigos</Link>, una liga semanal y tu resumen del año. <Link href="/funciones">Ver todas las funciones →</Link>
+        </p>
       </main>
 
-      <footer className="container dim" style={{ padding: '2.5rem 0', fontSize: '0.88rem' }}>
-        © IronRivals · <Link href="/contacto">Contacto</Link> · <Link href="/privacidad">Privacidad</Link> · <Link href="/terminos">Condiciones</Link>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

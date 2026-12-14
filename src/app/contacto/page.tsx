@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { eq } from 'drizzle-orm';
 import Link from 'next/link';
 import { getDb } from '@/db';
@@ -8,7 +9,7 @@ import { Brand, Logo } from '@/components/icons';
 import { getUser } from '@/lib/auth';
 import { contactChannels } from '@/lib/channels';
 
-export const metadata: Metadata = { title: 'Contacto' };
+export const metadata: Metadata = pageMeta({ path: '/contacto', title: 'Contacto', description: 'Escribe al equipo de IronRivals para dudas, sugerencias o problemas con tu cuenta.' });
 
 export default async function ContactPage() {
   const me = await getUser();

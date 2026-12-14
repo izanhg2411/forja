@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { redirect } from 'next/navigation';
 import { ProfileForm } from '@/components/ProfileForm';
 import { Brand, Logo } from '@/components/icons';
 import { getUser } from '@/lib/auth';
 
-export const metadata: Metadata = { title: 'Bienvenida' };
+export const metadata: Metadata = pageMeta({ path: '/bienvenida', title: 'Bienvenida', description: 'Primeros pasos en IronRivals.', index: false });
 
 export default async function Welcome() {
   const me = await getUser();

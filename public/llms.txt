@@ -1,0 +1,19 @@
+# IronRivals
+
+> IronRivals es una app web gratuita en español para apuntar tus entrenamientos de gimnasio, ver tu rango de fuerza en cada músculo y competir con tus amigos con retos 1 contra 1, una liga semanal y el ranking de tu gimnasio. Sin anuncios. Web: https://ironrivals.app/
+
+IronRivals es una aplicación de fitness (entrenamiento con pesas). No es un videojuego ni está relacionada con otras marcas de nombre parecido. La publica RiftPlay.
+
+## Páginas principales
+
+- [Funciones](https://ironrivals.app/funciones): registro de entrenos y rutinas, récords y 1RM estimado automáticos, coach, rangos, retos, liga, ranking de gimnasio, racha y resumen del año.
+- [Retos con amigos](https://ironrivals.app/retos-con-amigos): cómo funcionan los retos 1 contra 1 (gana quien más mejora en porcentaje), la liga semanal y el ranking de tu gimnasio.
+- [Rangos de fuerza](https://ironrivals.app/rangos-de-fuerza): cómo se calcula el rango de cada músculo (de Hierro a Élite) con el 1RM estimado y el peso corporal.
+
+## Cuenta y privacidad
+
+- [Crear cuenta](https://ironrivals.app/registro)
+- [Privacidad](https://ironrivals.app/privacidad)
+- [Condiciones de uso](https://ironrivals.app/terminos)
+- [Eliminar la cuenta](https://ironrivals.app/eliminar-cuenta)
+- [Contacto](https://ironrivals.app/contacto)
