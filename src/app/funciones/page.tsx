@@ -41,7 +41,7 @@ export default function FeaturesPage() {
           <li><strong><Link href="/retos-con-amigos">Retos 1 contra 1</Link>:</strong> eliges amigo, ejercicio y duración; gana quien más mejora en porcentaje, así que es justo aunque levantéis pesos distintos.</li>
           <li><strong>Liga semanal:</strong> sumas puntos por días entrenados y récords, y subes o bajas de división cada semana.</li>
           <li><strong>Ranking de tu gimnasio:</strong> compárate por músculo o en global con la gente de tu mismo gimnasio.</li>
-          <li><strong>Perfil y publicaciones:</strong> sigue a tus amigos, comparte entrenos y récords y elige qué marca destacar en cada músculo.</li>
+          <li><strong>Perfil y publicaciones:</strong> sigue a tus amigos, publica tus entrenos, fotos de progreso o vídeos de técnica, y elige qué marca destacar en cada músculo.</li>
         </ul>
 
         <h2>Privacidad</h2>

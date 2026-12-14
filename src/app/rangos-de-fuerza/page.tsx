@@ -26,7 +26,7 @@ export default function RanksInfoPage() {
         <h2>Cómo se calcula</h2>
         <ol>
           <li><strong>1RM estimado:</strong> de cada serie se estima el peso máximo que podrías levantar una vez. Las repeticiones cuentan hasta {E1RM_MAX_REPS}; a partir de ahí no suben más la estimación.</li>
-          <li><strong>Relativo a tu peso:</strong> ese 1RM se divide por tu peso corporal y se compara con una referencia para cada ejercicio (no es lo mismo un press banca que unas elevaciones laterales).</li>
+          <li><strong>Relativo a tu peso:</strong> ese 1RM se divide por tu peso corporal (si no lo has apuntado, se usa uno aproximado) y se compara con una referencia para cada ejercicio (no es lo mismo un press banca que unas elevaciones laterales).</li>
           <li><strong>Ajuste por género:</strong> si lo indicas, la referencia se ajusta; si no, se usa un punto intermedio.</li>
           <li><strong>Tu mejor marca por músculo:</strong> el rango de cada músculo sale de tu mejor ejercicio de ese grupo, y puedes elegir qué marca quieres que lo represente.</li>
         </ol>

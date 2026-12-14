@@ -38,7 +38,7 @@ export default function ChallengesInfoPage() {
           <li>{RULES.perPr} puntos por cada récord personal, hasta {RULES.maxPrs} por semana;</li>
           <li>{RULES.bonus} puntos extra si entrenas {RULES.bonusDays} días o más.</li>
         </ul>
-        <p>Hay {DIVISIONS.length} divisiones: {DIVISIONS.map((d) => d.name).join(', ')}. Con 6 o más personas en la división, los 3 primeros suben y los 3 últimos bajan; quien no suma ningún punto baja siempre. Unirte a la liga es opcional.</p>
+        <p>Hay {DIVISIONS.length} divisiones: {DIVISIONS.map((d) => d.name).join(', ')}. Con 6 o más personas en la división, los 3 primeros suben y los 3 últimos bajan; con menos, sube el primero. Para subir hay que sumar algún punto, y quien termina la semana con 0 puntos baja (salvo en Bronce, que es la primera). Unirte a la liga es opcional.</p>
 
         <h2>Ranking de tu gimnasio</h2>
         <p>Si indicas tu gimnasio en el perfil, ves la clasificación de la gente que entrena allí, en global o por músculo, usando el <Link href="/rangos-de-fuerza">rango de fuerza</Link> de cada uno. Aparecen las cuentas públicas de tu gimnasio y las privadas que sigues.</p>
