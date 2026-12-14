@@ -35,17 +35,24 @@ export default async function TrainPage() {
   const needsVerify = !user.isDemo && mailEnabled() && !(await db.select({ v: users.emailVerifiedAt }).from(users).where(eq(users.id, user.id)))[0]?.v;
   const today = todayMadrid();
   const [stats, recent, routine, streak, coach] = await Promise.all([dashboard(db, user.id, today), listWorkouts(db, user.id, 4), getRoutine(db, user.id), userStreak(db, user.id, today), loadCoach(db, user.id, today)]);
-  // resumen: la primera semana de cada mes, el del mes pasado; del 15 de diciembre en adelante, el del año
+  // resumen: todo diciembre y hasta el 15 de enero, el del año; la primera semana de cada mes, el del mes pasado
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const [ty, tm, td] = today.split('-').map(Number);
   const wrapped = !stats.totalWorkouts ? null
-    : tm === 12 && td >= 15 ? { key: String(ty), label: `de ${ty}` }
+    : tm === 12 ? { key: String(ty), label: `de ${ty}` }
+    : tm === 1 && td <= 15 ? { key: String(ty - 1), label: `de ${ty - 1}` }
     : td <= 7 ? { key: tm === 1 ? `${ty - 1}-12` : `${ty}-${String(tm - 1).padStart(2, '0')}`, label: `de ${MES[(tm + 10) % 12]}` } : null;
   const invites = await pendingChallenges(db, user.id);
   const sinceWeigh = daysSinceWeighIn(await weightHistory(db, user.id), today);
   const wd = weekdayOf(today);
   const plan = routine?.days.find((d) => d.weekday === wd) ?? null;
-  const todays = recent.find((w) => w.date === today);
+  // si hoy hay varios, el que tiene series (y sin terminar antes que terminado)
+  const todays = recent.filter((w) => w.date === today)
+    .sort((a, b) => b.setCount - a.setCount || Number(Boolean(a.finishedAt)) - Number(Boolean(b.finishedAt)))[0];
+  // descanso con un día de entreno pendiente: se ofrece recuperarlo hoy para no perder la racha
+  const debt = !plan?.items.length && !todays ? streak.debts[0] : undefined;
+  const recover = debt ? routine?.days.find((d) => d.weekday === weekdayOf(debt) && d.items.length) ?? null : null;
+  const ago = (d: string) => (d === shiftDate(today, -1) ? 'ayer' : `del ${DAYS[new Date(d + 'T12:00:00Z').getUTCDay()]}`);
   const doneToday = Boolean(todays?.finishedAt);
   // próximo día de entreno (desde mañana), con su fecha
   let nextDate: string | null = null;
@@ -56,9 +63,9 @@ export default async function TrainPage() {
   const nextPlan = nextDate ? routine!.days.find((x) => x.weekday === weekdayOf(nextDate!))! : null;
   // lo que se enseña: el plan de hoy mientras no lo hayas terminado; si no, el siguiente día de entreno
   const showToday = Boolean(plan?.items.length) && !doneToday;
-  const shown = showToday ? plan : nextPlan;
+  const shown = showToday ? plan : recover ?? nextPlan;
   const shownDate = showToday ? today : nextDate;
-  const goals = shown?.items.length && shownDate ? await goalsFor(db, user.id, shown.items, shownDate, showToday ? todays?.id : undefined) : [];
+  const goals = shown?.items.length && shownDate ? await goalsFor(db, user.id, shown.items, recover ? today : shownDate, showToday ? todays?.id : undefined) : [];
   const when = (d: string) => (d === shiftDate(today, 1) ? 'Mañana' : `El ${DAYS[new Date(d + 'T12:00:00Z').getUTCDay()]}`);
   const maxWeek = Math.max(3, ...stats.weeks.map((w) => w.count));
   const maxMuscle = Math.max(1, ...stats.muscles.map((m) => m.sets));
@@ -74,7 +81,9 @@ export default async function TrainPage() {
           ? <Link href={`/entrenar/${todays!.id}`} className="btn">Ver el de hoy{todays!.score != null && <span className="score-pill" style={{ background: scoreColor(todays!.score), width: '1.7rem', height: '1.7rem', minWidth: 0 }}>{todays!.score}</span>}</Link>
           : todays
           ? <Link href={`/entrenar/${todays.id}`} className="btn btn-primary">Continuar el de hoy</Link>
-          : plan?.items.length ? <StartRoutineDay weekday={wd} today={today} /> : <StartWorkout today={today} />}
+          : plan?.items.length ? <StartRoutineDay weekday={wd} today={today} />
+          : recover ? <StartRoutineDay weekday={recover.weekday} today={today} label={`Recuperar el ${ago(debt!)}`} />
+          : <StartWorkout today={today} />}
       </div>
 
       {(streak.status === 'at_risk' || streak.status === 'train_today' || streak.status === 'no_routine') && (
@@ -119,12 +128,14 @@ export default async function TrainPage() {
 
       <section className="card stack" style={{ gap: '0.7rem' }} aria-labelledby="hoy-toca">
         <div className="row between">
-          <h2 id="hoy-toca">{showToday ? <>Objetivos de hoy: <span style={{ color: 'var(--accent)' }}>{plan!.title || plan!.label}</span></>
+          <h2 id="hoy-toca">{recover ? <>Recupera el entreno {ago(debt!)}: <span style={{ color: 'var(--accent)' }}>{recover.title || recover.label}</span></>
+            : showToday ? <>Objetivos de hoy: <span style={{ color: 'var(--accent)' }}>{plan!.title || plan!.label}</span></>
             : shown && nextDate ? <>{when(nextDate)} te toca: <span style={{ color: 'var(--accent)' }}>{shown.title || shown.label}</span></>
             : routine ? 'Hoy descansas' : 'Tu rutina'}</h2>
           <Link href="/rutina" className="btn btn-ghost btn-sm">{routine ? 'Editar rutina' : 'Crear rutina'}</Link>
         </div>
-        {!showToday && routine && (doneToday || !plan?.items.length) && (
+        {recover && <p className="muted" style={{ fontSize: '0.92rem' }}>Hoy te toca descansar, pero si lo entrenas hoy no pierdes la racha.</p>}
+        {!recover && !showToday && routine && (doneToday || !plan?.items.length) && (
           <p className="muted" style={{ fontSize: '0.92rem' }}>
             {doneToday ? <>Hoy ya has entrenado{todays!.score != null && <> (nota <strong style={{ color: scoreColor(todays!.score) }}>{todays!.score}/10</strong>)</>}. </> : 'Hoy es tu día de descanso. '}
             {nextDate && nextDate !== shiftDate(today, 1) && 'Mañana descansas. '}

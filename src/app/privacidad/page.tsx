@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Brand, Logo } from '@/components/icons';
 
-export const metadata: Metadata = { title: 'Privacidad' };
+export const metadata: Metadata = pageMeta({ path: '/privacidad', title: 'Privacidad', description: 'Qué datos guarda IronRivals, para qué los usa y cómo puedes borrarlos.' });
 
 export default function PrivacyPage() {
   return (

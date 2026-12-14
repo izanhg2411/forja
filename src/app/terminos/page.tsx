@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Brand, Logo } from '@/components/icons';
 
-export const metadata: Metadata = { title: 'Condiciones de uso', alternates: { canonical: '/terminos' } };
+export const metadata: Metadata = pageMeta({ path: '/terminos', title: 'Condiciones de uso', description: 'Condiciones de uso de IronRivals, la app gratuita para registrar entrenamientos de gimnasio y competir con amigos.' });
 
 export default function TermsPage() {
   return (

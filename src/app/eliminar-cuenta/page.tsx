@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Brand, Logo } from '@/components/icons';
 
-export const metadata: Metadata = {
-  title: 'Eliminar tu cuenta',
-  description: 'Cómo borrar tu cuenta de IronRivals y qué datos se eliminan.',
-};
+export const metadata: Metadata = pageMeta({ path: '/eliminar-cuenta', title: 'Eliminar tu cuenta', description: 'Cómo borrar tu cuenta de IronRivals y qué datos se eliminan.' });
 
 export default function DeleteAccountInfoPage() {
   return (
